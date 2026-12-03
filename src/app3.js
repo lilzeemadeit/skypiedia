@@ -1,0 +1,163 @@
+/* Sheets, popup, lists, decks, leaders, settings, events */
+function sheet(title,html,id){
+  closeSheet(id);
+  const d=document.createElement('div');d.className='sheetbg';d.dataset.sheet=id||'s';
+  d.innerHTML=`<div class="sheet" role="dialog" aria-label="${esc(title)}"><div class="grab"></div><div class="hd"><h2>${esc(title)}</h2><button class="x" data-act="closesheet" aria-label="Close">×</button></div><div class="bd">${html}</div></div>`;
+  d.addEventListener('click',e=>{if(e.target===d)d.remove()});
+  document.body.appendChild(d);return d}
+function closeSheet(id){document.querySelectorAll('.sheetbg'+(id?`[data-sheet="${id}"]`:'')).forEach(x=>x.remove())}
+/* ---- list helpers ---- */
+const listById=id=>ST.lists.find(l=>l.id===id);
+function addCard(lid,cid,d){
+  const L=listById(lid);if(!L)return 0;
+  if(L.type==='buy'){const x=L.cards[cid]||(L.cards[cid]={need:0,have:0});x.need=Math.max(0,x.need+d);if(!x.need&&!x.have)delete L.cards[cid];L.ts=Date.now();save();return x.need}
+  let n=(L.cards[cid]||0)+d;
+  if(L.type==='deck')n=Math.min(4,n);
+  if(n<=0)delete L.cards[cid];else L.cards[cid]=n;
+  L.ts=Date.now();save();return Math.max(n,0)}
+function ownedN(id){return ST.owned[id]||0}
+/* ---- card popup ---- */
+function cardPopup(id,v,ctx={}){
+  const c=BY[id];v=v||c.ver[0][0];
+  const own=ownedN(id);
+  const tg=Object.entries(ST.tags).filter(([l,a])=>a.includes(id)).map(([l])=>l);
+  const html=`<img class="cardimg" id="pimg" src="${img(v)}" alt="${esc(c.name)}" onerror="this.style.opacity=.3">
+  ${c.ver.length>1?`<div class="hint">${c.ver.length} versions — tap to switch</div><div class="vers">${c.ver.map(x=>`<button class="ver ${x[0]===v?'on':''}" data-act="pv" data-id="${id}" data-v="${x[0]}"><img loading="lazy" src="${img(x[0])}" alt=""><small>${esc(x[1]||'')}<br>${esc(x[2]||'')}</small></button>`).join('')}</div>`:''}
+  <div style="font-size:12px;color:var(--muted)">${c.id} · ${c.cat}</div>
+  <h3 style="margin:2px 0 6px;font-size:22px">${esc(c.name)}</h3>
+  <div class="stats">${c.col.split('').map(x=>`<span class="pill" style="background:${HEX[x]};color:#fff">${CNAME[x]}</span>`).join('')}${c.cost!=null?`<span class="pill">Cost ${c.cost}</span>`:''}${c.power?`<span class="pill">Power ${c.power}</span>`:''}${c.counter?`<span class="pill">Counter +${c.counter}</span>`:''}${c.attrs.map(a=>`<span class="pill">${esc(a)}</span>`).join('')}<span class="pill" style="${legal(c)?'color:#1D7F45':'color:#B42318'}">${BANNED.has(c.id)?'Banned':legal(c)?'Legal':'Not legal'}</span></div>
+  ${c.types.length?`<div class="hint">${esc(c.types.join(' / '))}</div>`:''}
+  ${c.text?`<div class="efx">${esc(c.text)}</div>`:''}${c.trig?`<div class="efx">${esc(c.trig)}</div>`:''}
+  ${c.alias.length?`<div class="hint">Also counts as: ${c.alias.map(esc).join(', ')}</div>`:''}
+  <div class="cell" style="cursor:default"><span>I own</span><span class="v stepper"><button data-act="own" data-id="${id}" data-d="-1">−</button><b id="ownn">${own}</b><button data-act="own" data-id="${id}" data-d="1">+</button></span></div>
+  ${tg.length?`<div class="hint mt">Tagged to: ${tg.map(l=>`<a href="#" data-act="leader" data-id="${l}">${esc(BY[l].name)}</a>`).join(', ')}</div>`:''}
+  <div class="acts">
+    ${c.cat==='Leader'?`<button class="btn" data-act="leader" data-id="${id}">See cards for this Leader</button>`:`<button class="btn" data-act="addlist" data-id="${id}">Add to a list</button><button class="btn sec" data-act="tagleader" data-id="${id}">Tag to a Leader</button>`}
+    ${ctx.deck?`<button class="btn sec" data-act="cover" data-deck="${ctx.deck}" data-v="${v}">Use this art as the deck cover</button>`:''}
+    <a class="btn sec" href="${tcg(c)}" target="_blank" rel="noopener">TCGplayer ›</a>
+  </div>`;
+  sheet('Card',html,'card');
+  const bd=$('.sheetbg[data-sheet="card"] .bd');bd.dataset.ctx=JSON.stringify(ctx)}
+/* ---- pickers ---- */
+function listPicker(cid){
+  const ls=ST.lists.filter(l=>!l.archived);
+  sheet('Add to…',`${ls.map(l=>{const q=l.cards[cid];const n=typeof q==='object'?q.need:q||0;return `<div class="lrow" data-act="addto" data-l="${l.id}" data-id="${cid}"><span class="mid"><b>${esc(l.name)}</b><span class="hint">${n?n+' in this list':''}</span></span><span class="tag ${l.type}">${{deck:'Deck build',buy:'Buy list',wish:'Wish list'}[l.type]}</span></div>`}).join('')||'<div class="empty">No lists yet.</div>'}
+  <button class="btn line mt" data-act="newfromcard">+ New list</button>`,'pick')}
+function leaderPicker(next,pre){
+  const L=CARDS.filter(c=>c.cat==='Leader');
+  window._lp={L,next};
+  sheet(pre||'Pick a Leader',`<div class="inp plain"><span>🔍</span><input id="lq" placeholder="Leader name" autocomplete="off"></div><div id="ll" class="mt"></div>`,'leader');
+  paintLeaders('')}
+function paintLeaders(q){
+  const w=norm(q);const L=window._lp.L.filter(c=>!w||c.n.includes(w)||c.an.some(a=>a.includes(w)));
+  const mine=new Set(ST.lists.filter(l=>l.leader).map(l=>l.leader));
+  const sorted=[...L].sort((a,b)=>(mine.has(b.id)-mine.has(a.id))||a.name.localeCompare(b.name));
+  $('#ll').innerHTML=sorted.slice(0,60).map(c=>`<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img class="thumb" loading="lazy" src="${img(c.ver[0][0])}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="pickl" data-id="${c.id}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${colorNames(c)}${mine.has(c.id)?' · your leader':''}</span></div></div>`).join('')||'<div class="empty">No Leader found.</div>'}
+/* ---- lists screens ---- */
+let LT='all',DT='all';
+const dprog=l=>listCount(l);
+function leaderGroups(decks){
+  const m={};decks.forEach(d=>{(m[d.leader]=m[d.leader]||[]).push(d)});
+  return Object.entries(m).sort((a,b)=>BY[a[0]].name.localeCompare(BY[b[0]].name))}
+function tileHTML(d){
+  const n=dprog(d);const cv=d.cover||BY[d.leader].ver[0][0];
+  return `<button class="tile" data-act="open" data-id="${d.id}"><img loading="lazy" src="${img(cv)}" alt="" onerror="this.style.display='none'"><span class="sh"></span><span class="st ${d.status==='completed'?'c':''}">${d.status==='completed'?'COMPLETED':'COOKING'}</span><span class="bt"><b>${esc(d.name)}</b><span class="pb"><i style="width:${Math.min(100,n*2)}%"></i></span><span class="ct">${n}/50 · ${d.date||''}</span></span></button>`}
+function groupHTML(lid,decks){
+  const c=BY[lid];
+  return `<div class="grp"><div class="ghead" data-act="leader" data-id="${lid}">${skull(c.col.split(''))}<div><h2>${esc(c.name)}</h2><small>${c.col.split('').map(x=>`<span style="color:${HEX[x]}">${CNAME[x]}</span>`).join(' <span style="color:#888">·</span> ')}</small></div></div><div class="tiles">${decks.map(tileHTML).join('')}</div></div>`}
+SCREENS.lists=()=>{
+  const act=ST.lists.filter(l=>!l.archived);
+  const decks=act.filter(l=>l.type==='deck'),buys=act.filter(l=>l.type==='buy'),wish=act.filter(l=>l.type==='wish');
+  const chip=(k,t)=>`<button class="tab ${LT===k?'on':''}" data-act="ltab" data-v="${k}">${t}</button>`;
+  let body='';
+  const dk=DT==='all'?decks:decks.filter(d=>d.status===DT);
+  const sub=(LT==='deck')?`<div class="chips" style="padding-top:8px">${[['all','All'],['cooking','Cooking'],['completed','Completed']].map(a=>`<button class="tab ${DT===a[0]?'on':''}" data-act="dtab" data-v="${a[0]}">${a[1]}<small>${a[0]==='all'?decks.length:decks.filter(d=>d.status===a[0]).length}</small></button>`).join('')}</div>`:'';
+  const arch=ST.lists.filter(l=>l.archived).length;
+  if(LT==='all'||LT==='deck'){body+=leaderGroups(dk).map(([l,d])=>groupHTML(l,d)).join('')||(LT==='deck'?'<div class="empty">No deck builds here yet.</div>':'')}
+  if(LT==='all'||LT==='buy')body+=(LT==='all'&&buys.length?'<div class="lbl">Buy lists</div>':'')+buys.map(listRow).join('')+(LT==='buy'&&!buys.length?'<div class="empty">No buy lists yet.</div>':'');
+  if(LT==='all'||LT==='wish')body+=(LT==='all'&&wish.length?'<div class="lbl">Wish lists</div>':'')+wish.map(listRow).join('')+(LT==='wish'&&!wish.length?'<div class="empty">No wish lists yet.</div>':'');
+  if(LT==='all'&&!act.length)body='<div class="empty">No lists yet.<br>Tap “New” to make your first deck build.</div>';
+  return `<div class="top"><button class="back" data-act="back">‹</button><h1>Your lists</h1><button class="btn small" data-act="new">New</button></div>
+  <div class="chips">${chip('all','All lists')}${chip('deck','Deck builds')}${chip('buy','Buy lists')}${chip('wish','Wish lists')}</div>${sub}
+  <div class="pad" style="padding-bottom:30px">${body}${arch&&LT!=='buy'&&LT!=='wish'?`<div class="cell mt" data-act="archive"><span>Archive</span><span class="v">${arch} ›</span></div>`:''}</div>`};
+SCREENS.archive=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Archive</h1></div><div class="pad mt">${ST.lists.filter(l=>l.archived).map(l=>`<div class="lrow"><span class="mid"><b>${esc(l.name)}</b></span><button class="btn small sec" data-act="unarchive" data-id="${l.id}">Restore</button><button class="btn small danger" data-act="del" data-id="${l.id}">Delete</button></div>`).join('')||'<div class="empty">Nothing archived.</div>'}</div>`;
+SCREENS.new=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>New list</h1></div><div class="pad mt" style="display:flex;flex-direction:column;gap:12px">
+  <button class="big s" data-act="mk" data-t="deck"><span class="ic">🃏</span><span><b>Deck build</b><small>Pick a Leader, build 50 cards</small></span></button>
+  <button class="big s" data-act="mk" data-t="buy"><span class="ic">🛒</span><span><b>Buy list</b><small>Cards you need to get</small></span></button>
+  <button class="big s" data-act="mk" data-t="wish"><span class="ic">✨</span><span><b>Wish list</b><small>Cards you want someday</small></span></button></div>`;
+function mkList(type,leader,name){
+  const l={id:uid(),type,name:name||'Untitled',cards:{},ts:Date.now(),date:today()};
+  if(type==='deck'){l.leader=leader;l.status='cooking';l.name=name||BY[leader].name+' build'}
+  ST.lists.push(l);save();return l}
+/* ---- deck page ---- */
+let DTAB='cards',HAND=null;
+function deckCards(d){return Object.entries(d.cards).map(([id,n])=>({c:BY[id],n})).sort((a,b)=>(a.c.cost??99)-(b.c.cost??99)||a.c.name.localeCompare(b.c.name))}
+function deckCheck(d){
+  const issues=[];const n=dprog(d);const ld=BY[d.leader];
+  if(n!==50)issues.push(`${n} of 50 cards${n<50?` — ${50-n} to go`:` — ${n-50} too many`}`);
+  const lc=ld.col.split('');
+  Object.entries(d.cards).forEach(([id,k])=>{const c=BY[id];
+    if(k>4)issues.push(`${c.name}: more than 4 copies`);
+    if(!c.col.split('').some(x=>lc.includes(x)))issues.push(`${c.name} (${colorNames(c)}) doesn't match the Leader's colors`);
+    if(BANNED.has(id))issues.push(`${c.name} is banned`);else if(!legal(c))issues.push(`${c.name} isn't legal in Standard`)});
+  const ids=new Set([d.leader,...Object.keys(d.cards)]);
+  PAIRS.forEach(([a,b])=>{if(ids.has(a)&&ids.has(b))issues.push(`Banned pair: ${BY[a]?.name} + ${BY[b]?.name}`)});
+  if(BANNED.has(d.leader))issues.push(`${ld.name} (Leader) is banned`);
+  return issues}
+function deckStats(d){
+  const cs=deckCards(d);const curve=Array(11).fill(0);let ch=0,ev=0,st=0,trig=0,c1=0,c2=0,blk=0,rush=0,pw=0,pn=0;
+  cs.forEach(({c,n})=>{if(c.cost!=null)curve[Math.min(10,c.cost)]+=n;if(c.cat==='Character'){ch+=n;if(c.power){pw+=c.power*n;pn+=n}}if(c.cat==='Event')ev+=n;if(c.cat==='Stage')st+=n;if(c.has.includes('Trigger'))trig+=n;if(c.counter===1000)c1+=n;if(c.counter===2000)c2+=n;if(c.has.includes('Blocker'))blk+=n;if(c.has.includes('Rush'))rush+=n});
+  const mx=Math.max(1,...curve);
+  const pill=(a,b)=>`<span class="pill">${a} ${b}</span>`;
+  return `<div class="lbl">Cost curve</div><div class="curve">${curve.map((v,i)=>`<div>${v||''}<i style="height:${v/mx*80}px"></i>${i===10?'10+':i}</div>`).join('')}</div>
+  <div class="lbl">Card types</div><div class="stats">${pill('Characters',ch)}${pill('Events',ev)}${pill('Stages',st)}</div>
+  <div class="lbl">Counters & abilities</div><div class="stats">${pill('+1000 counter',c1)}${pill('+2000 counter',c2)}${pill('Trigger',trig)}${pill('Blocker',blk)}${pill('Rush',rush)}</div>
+  ${pn?`<div class="hint mt">Average Character power: ${Math.round(pw/pn).toLocaleString()}</div>`:''}`}
+function shuffleHand(d){const a=[];Object.entries(d.cards).forEach(([id,n])=>{for(let i=0;i<n;i++)a.push(id)});for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,5)}
+SCREENS.deck=p=>{
+  const d=listById(p.id);const ld=BY[d.leader];const n=dprog(d);const iss=deckCheck(d);
+  const tab=(k,t)=>`<button class="tab ${DTAB===k?'on':''}" data-act="dtabsw" data-v="${k}">${t}</button>`;
+  let body='';
+  if(DTAB==='cards')body=(deckCards(d).map(({c,n})=>`<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img class="thumb" loading="lazy" src="${img(c.ver[0][0])}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="card" data-id="${c.id}" data-deck="${d.id}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${c.cat}${c.cost!=null?' · cost '+c.cost:''}</span></div><span class="stepper"><button data-act="dec" data-deck="${d.id}" data-id="${c.id}">−</button><b>${n}</b><button data-act="inc" data-deck="${d.id}" data-id="${c.id}">+</button></span></div>`).join('')||'<div class="empty">No cards yet.<br>Tap “Add cards”.</div>');
+  else if(DTAB==='stats')body=deckStats(d);
+  else{if(!HAND)HAND=shuffleHand(d);body=n<5?'<div class="empty">Add at least 5 cards to try a sample hand.</div>':`<div class="hand">${HAND.map(id=>`<div data-act="card" data-id="${id}" data-deck="${d.id}"><img src="${img(BY[id].ver[0][0])}" alt="${esc(BY[id].name)}" onerror="this.style.opacity=.2"></div>`).join('')}</div><div class="hint c">${HAND.map(id=>esc(BY[id].name)).join(' · ')}</div><div class="acts2 mt"><button class="btn sec" data-act="hand">New hand</button><button class="btn sec" data-act="hand">Mulligan</button></div><div class="hint c mt">Mulligan: you may reshuffle and draw 5 new cards once.</div>`}
+  return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">${esc(d.name)}</h1><button class="x" data-act="deckmenu" data-id="${d.id}" aria-label="More">⋯</button></div>
+  <div class="pad"><div class="ghead mt" data-act="leader" data-id="${d.leader}">${skull(ld.col.split(''),38)}<div><h2 style="font-size:20px">${esc(ld.name)}</h2><small style="font-size:13px">${esc(colorNames(ld))} · see this Leader’s cards ›</small></div></div>
+  <div class="seg mt"><button class="${d.status==='cooking'?'on':''}" data-act="status" data-id="${d.id}" data-v="cooking">Cooking</button><button class="${d.status==='completed'?'on':''}" data-act="status" data-id="${d.id}" data-v="completed">Completed</button></div>
+  <div style="display:flex;align-items:center;gap:10px;margin-top:12px"><div style="flex:1;height:8px;border-radius:4px;background:#E5E5EA;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,n*2)}%;background:${n===50?'#1D7F45':'var(--accent)'}"></i></div><b>${n}/50</b></div>
+  ${iss.length?`<div class="warn"><b>Check:</b><br>${iss.map(esc).join('<br>')}</div>`:'<div class="good">✓ Legal 50-card deck (Standard, '+esc(DATA.asOf)+' list)</div>'}</div>
+  <div class="tabs">${tab('cards','Cards')}${tab('stats','Stats')}${tab('hand','Sample hand')}</div>
+  <div class="pad" style="padding-bottom:110px">${body}</div>
+  <div class="foot"><button class="btn" data-act="adddeck" data-id="${d.id}">Add cards</button></div>`};
+function deckMenu(id){
+  const d=listById(id);
+  sheet('Deck options',`<div class="acts"><button class="btn sec" data-act="rename" data-id="${id}">Rename</button><button class="btn sec" data-act="pickcover" data-id="${id}">Choose cover card</button><button class="btn sec" data-act="copylist" data-id="${id}">Copy deck list (text)</button><button class="btn sec" data-act="buyfrom" data-id="${id}">Make a buy list for what I’m missing</button><button class="btn danger" data-act="archiveit" data-id="${id}">Move to archive</button></div>`,'menu')}
+function exportText(d){const ld=BY[d.leader];return `1x${d.leader}\n`+deckCards(d).map(({c,n})=>`${n}x${c.id}`).join('\n')}
+/* ---- leader page ---- */
+SCREENS.leader=p=>{
+  const ld=BY[p.id];const decks=ST.lists.filter(l=>l.type==='deck'&&l.leader===p.id&&!l.archived);
+  const map={};
+  (ST.tags[p.id]||[]).forEach(id=>{(map[id]=map[id]||{tag:false,decks:[]}).tag=true});
+  decks.forEach(d=>Object.keys(d.cards).forEach(id=>{(map[id]=map[id]||{tag:false,decks:[]}).decks.push(d.name)}));
+  const items=Object.entries(map).map(([id,x])=>({c:BY[id],x})).sort((a,b)=>(a.c.cost??99)-(b.c.cost??99)||a.c.name.localeCompare(b.c.name));
+  return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">${esc(ld.name)}</h1><button class="btn small sec" data-act="card" data-id="${ld.id}">Leader card</button></div>
+  <div class="pad"><div class="ghead mt" style="cursor:default">${skull(ld.col.split(''))}<div><h2>${esc(ld.name)}</h2><small>${ld.col.split('').map(x=>`<span style="color:${HEX[x]}">${CNAME[x]}</span>`).join(' · ')}</small></div></div>
+  ${decks.length?`<div class="lbl">Deck builds</div><div class="tiles">${decks.map(tileHTML).join('')}</div>`:''}
+  <div class="lbl">Cards for this Leader (${items.length})</div><div class="hint">Everything tagged to ${esc(ld.name)} plus every card in a deck build under this Leader.</div>
+  ${items.map(({c,x})=>`<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img class="thumb" loading="lazy" src="${img(c.ver[0][0])}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="card" data-id="${c.id}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${c.cat}${c.cost!=null?' · cost '+c.cost:''}</span><span class="sub" style="color:var(--accent2)">${[x.tag?'Tagged':'',...x.decks.map(n=>'In '+n)].filter(Boolean).join(' · ')}</span></div>${x.tag?`<button class="plus" data-act="untag" data-l="${p.id}" data-id="${c.id}" aria-label="Remove tag" title="Remove tag">×</button>`:''}</div>`).join('')||'<div class="empty">Nothing yet.<br>Open any card and tap “Tag to a Leader”.</div>'}
+  <button class="btn line mt" data-act="tagsearch" data-id="${p.id}" style="margin-bottom:30px">Find cards to tag</button></div>`};
+/* ---- buy / wish ---- */
+SCREENS.simple=p=>{
+  const l=listById(p.id);const buy=l.type==='buy';
+  const rows=Object.entries(l.cards).map(([id,q])=>({c:BY[id],q})).sort((a,b)=>a.c.name.localeCompare(b.c.name));
+  return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">${esc(l.name)}</h1><button class="x" data-act="deckmenu2" data-id="${l.id}">⋯</button></div>
+  <div class="pad"><div class="hint mt">${buy?'Tap − / + for how many you have. Cards turn done when you have enough.':'Cards you want someday.'}</div>
+  ${rows.map(({c,q})=>buy?`<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img class="thumb" loading="lazy" src="${img(c.ver[0][0])}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="card" data-id="${c.id}"><span class="nm" style="${q.have>=q.need?'text-decoration:line-through;color:#86868B':''}">${esc(c.name)}</span><span class="sub">${q.have>=q.need?'Done':(q.need-q.have)+' more needed'} · need ${q.need}</span></div><span class="stepper"><button data-act="have" data-l="${l.id}" data-id="${c.id}" data-d="-1">−</button><b>${q.have}</b><button data-act="have" data-l="${l.id}" data-id="${c.id}" data-d="1">+</button></span></div>`:`<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img class="thumb" loading="lazy" src="${img(c.ver[0][0])}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="card" data-id="${c.id}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${c.cat}</span></div><button class="plus" data-act="rmcard" data-l="${l.id}" data-id="${c.id}" aria-label="Remove">×</button></div>`).join('')||'<div class="empty">Empty so far.</div>'}
+  <div style="height:100px"></div></div><div class="foot"><button class="btn" data-act="addsearch" data-id="${l.id}">Add cards</button></div>`};
+SCREENS.settings=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Settings</h1></div><div class="pad mt">
+  <div class="lbl">You</div><label class="inp plain"><input id="nm" placeholder="Your name" value="${esc(ST.name)}"></label>
+  <div class="lbl">Look</div><div class="cell"><span>Theme</span><span class="v">Default ›</span></div>
+  <div class="lbl">Card data</div><div class="cell" style="cursor:default"><span>Cards in the app</span><span class="v">${CARDS.length.toLocaleString()}</span></div><div class="cell" style="cursor:default"><span>Legal list checked</span><span class="v">${esc(DATA.asOf)}</span></div>
+  <div class="cell" style="cursor:default"><span>Cards I own</span><span class="v">${Object.values(ST.owned).reduce((a,b)=>a+b,0)}</span></div>
+  <div class="hint mt">Your lists are saved on this device. Syncing across devices comes with accounts, later.</div></div>`;
+AFTER.settings=scr=>{$('#nm',scr).addEventListener('input',e=>{ST.name=e.target.value;save()})};

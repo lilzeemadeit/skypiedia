@@ -1,0 +1,155 @@
+/* Screens: home, search, results, edit, advanced, popup */
+const app=()=>$('#app');
+function skull(cols,size=44){
+  const a=HEX[cols[0]]||'#888',b=HEX[cols[1]||cols[0]]||'#888';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><g stroke="${b}" stroke-width="5" stroke-linecap="round"><path d="M8 8l32 32M40 8L8 40"/></g><path d="M24 7c-8 0-13 5-13 12 0 4 2 7 5 9v5h16v-5c3-2 5-5 5-9 0-7-5-12-13-12z" fill="${a}" stroke="#fff" stroke-width="1.5"/><circle cx="19" cy="20" r="3.2" fill="#fff"/><circle cx="29" cy="20" r="3.2" fill="#fff"/><path d="M22 28h4" stroke="#fff" stroke-width="2"/></svg>`}
+function render(keep){
+  const t=stack[stack.length-1];const old=$('.screen',app());const sc=keep&&old?old.scrollTop:0;
+  const scr=document.createElement('div');scr.className='screen';
+  const f=SCREENS[t.name];scr.innerHTML=f(t.p);
+  if(old)old.remove();app().appendChild(scr);if(sc)scr.scrollTop=sc;
+  const after=AFTER[t.name];if(after)after(scr,t.p)}
+const SCREENS={},AFTER={};
+/* ---------- Home ---------- */
+SCREENS.home=()=>{
+  const recent=[...ST.lists].filter(l=>!l.archived).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,4);
+  const nb=ST.lists.filter(l=>l.type==='buy'&&!l.archived).length;
+  return `<div class="top"><h1>Hi${ST.name?', '+esc(ST.name):''}</h1><button class="x" data-act="settings" aria-label="Settings">${esc((ST.name||'S')[0].toUpperCase())}</button></div>
+  <div class="pad mt" style="display:flex;flex-direction:column;gap:12px">
+    <button class="big p" data-act="new"><span class="ic">＋</span><span><b>Create new list</b><small>Deck build, buy list or wish list</small></span></button>
+    <button class="big s" data-act="lists"><span class="ic">☰</span><span><b>Your lists</b><small>${ST.lists.filter(l=>!l.archived).length} lists · ${nb} buy lists</small></span></button>
+  </div>
+  <div class="pad" style="margin-top:26px"><button class="inp plain" data-act="search" style="width:100%;color:#86868B;font-size:16px;font-family:inherit;text-align:left">🔍&nbsp; Search every card</button></div>
+  <div class="pad"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:26px"><h2 style="margin:0;font-size:20px">Recent</h2>${recent.length?'<button class="link" data-act="lists">See all</button>':''}</div>
+  ${recent.length?recent.map(listRow).join(''):'<div class="empty">Nothing here yet.<br>Create a deck build to get started.</div>'}</div>`};
+function listRow(l){
+  const n=listCount(l);const T={deck:'Deck build',buy:'Buy list',wish:'Wish list'}[l.type];
+  const sub=l.type==='deck'?`${n}/50 · ${l.leader?esc(BY[l.leader].name):''}`:`${n} cards`;
+  return `<div class="lrow" data-act="open" data-id="${l.id}"><span class="mid"><b style="font-size:16px">${esc(l.name)}</b><span class="hint">${sub}</span></span><span class="tag ${l.type}">${T}</span></div>`}
+const listCount=l=>l.type==='buy'?Object.values(l.cards).reduce((a,x)=>a+x.need,0):Object.values(l.cards).reduce((a,x)=>a+x,0);
+/* ---------- Search ---------- */
+function dotsHTML(){return `<div class="dots">`+Object.keys(HEX).map(k=>`<button class="dot ${S.colors.includes(k)?'on':''}" style="background:${HEX[k]};--c:${HEX[k]}" data-act="color" data-k="${k}" aria-label="${CNAME[k]}">${S.colors.includes(k)?'✓':''}</button>`).join('')+`</div>`}
+function ddsHTML(){
+  const cl=(S.cost[0]>0||S.cost[1]<10),pw=!!S.power,ct=S.counter!=='any';
+  const cs=cl?'Cost '+(S.cost[0]===S.cost[1]?S.cost[0]:S.cost[0]+'–'+S.cost[1]):'Cost';
+  const ps=pw?'Power '+(S.power[0]/1000)+'k'+(S.power[0]===S.power[1]?'':'–'+S.power[1]/1000+'k'):'Power';
+  const ks=ct?'Counter '+(S.counter||'none'):'Counter';
+  return `<div class="dds"><button class="dd ${cl?'on':''}" data-act="panel" data-k="cost">${cs}<i>▾</i></button><button class="dd ${pw?'on':''}" data-act="panel" data-k="power">${ps}<i>▾</i></button>
+  <label class="dd ${ct?'on':''}">${ks}<i>▾</i><select data-act="counter" aria-label="Counter"><option value="any">Any</option><option value="0" ${S.counter===0?'selected':''}>None</option><option value="1000" ${S.counter===1000?'selected':''}>1000</option><option value="2000" ${S.counter===2000?'selected':''}>2000</option></select></label></div>`}
+function rangeSheet(k){
+  const opts=k==='cost'?[...Array(11).keys()]:[...Array(14).keys()].map(i=>i*1000);
+  const cur=k==='cost'?S.cost:(S.power||[0,13000]);
+  const fmt=v=>k==='cost'?v:v/1000+'k';
+  const sel=(id,v)=>`<select id="${id}" class="dd" style="flex:1;appearance:none">${opts.map(o=>`<option value="${o}" ${o===v?'selected':''}>${fmt(o)}</option>`).join('')}</select>`;
+  sheet(k==='cost'?'Cost':'Power',`<div style="display:flex;gap:10px;align-items:center"><span class="hint">From</span>${sel('r0',cur[0])}<span class="hint">To</span>${sel('r1',cur[1])}</div>
+  <p class="hint">Same number twice means exactly that.${k==='power'?' Events and Stages have no power, so they drop out.':''}</p>
+  <div class="acts2 mt"><button class="btn sec" data-act="rangeclear" data-k="${k}">Clear</button><button class="btn" data-act="rangedone" data-k="${k}">Done</button></div>`)}
+function termsBox(){
+  return S.groups.map((g,gi)=>{
+    const tm=g.terms.map((t,i)=>(i?`<button class="word" data-act="mode" data-g="${gi}">${g.mode}</button>`:'')+`<span class="term"><span>${termLabel(t)}:</span><b>${esc(termVal(t))}</b><button data-act="rm" data-g="${gi}" data-i="${i}" aria-label="Remove">×</button></span>`).join('');
+    return `<div class="box"><b style="font-size:15px">${gi?'Or else search for':'Search for'}</b><div class="inp"><span>🔍</span><input data-in="q" data-g="${gi}" placeholder="Name, type, ability, card text…" autocomplete="off" autocapitalize="off" value="${gi===S.gi?esc(S.q):''}"></div><div data-sug="${gi}"></div>
+    <div class="terms">${tm}</div>${g.terms.length>1?'<span class="hint">Tap “'+g.mode+'” to switch it to “'+(g.mode==='or'?'and':'or')+'”.</span>':''}</div>`}).join('')}
+function sugHTML(q,gi){
+  const sg=suggest(q);if(!q.trim()||!sg.length)return'';
+  return `<div class="sug">`+sg.map(g=>`<div class="h">${g.h.toUpperCase()}</div>`+g.items.map(it=>{const t={k:it.k,v:it.v};return `<button data-act="addterm" data-g="${gi}" data-k="${it.k}" data-v="${esc(it.v)}"><span>${termLabel(t)}:</span> <b>${esc(termVal(t))}</b>${it.k==='nameinc'?'<small>In the card’s name</small>':it.k==='text'?'<small>Anywhere in the card text</small>':''}</button>`}).join('')).join('')+`</div>`}
+function searchBody(){
+  const n=runSearch(S).length;
+  return `${dotsHTML()}<div class="mt">${ddsHTML()}</div><div class="seg mt"><button class="${S.legal?'':'on'}" data-act="legal" data-v="0">All cards</button><button class="${S.legal?'on':''}" data-act="legal" data-v="1">Legal cards</button></div>
+  <label class="inp plain mt" style="border-color:#D2D2D7"><span class="hint" style="white-space:nowrap">Name</span><input data-in="nameq" placeholder="Card name (optional)" autocomplete="off" value="${esc(S.nameQ)}"></label>
+  ${termsBox()}<button class="btn line mt" data-act="addgroup" style="height:46px;font-size:15px">+ Add another type of card</button>
+  <div class="reads"><small>Reads as</small><b>${esc(readsAs(S))}</b></div>
+  <div class="seg mt"><button class="${S.versions?'':'on'}" data-act="vers" data-v="0">One of each card</button><button class="${S.versions?'on':''}" data-act="vers" data-v="1">All versions</button></div>
+  <div class="hint mt" id="count">${n.toLocaleString()} cards match</div>`}
+SCREENS.search=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Search${S.addTo?' · adding':''}</h1><button class="link" data-act="adv">Advanced search ›</button></div>
+  <div class="pad" id="sbody" style="margin-top:14px">${searchBody()}</div><div class="grow"></div>
+  <div class="foot"><button class="btn" data-act="show" id="showbtn">Show ${runSearch(S).length.toLocaleString()} cards</button></div>`;
+/* ---------- Results ---------- */
+function tabsFor(){
+  const g=S.groups.filter(g=>g.terms.length);
+  if(g.length===1&&g[0].mode==='or'&&g[0].terms.length===2)return g[0].terms;return null}
+function filterTab(list){
+  const tt=tabsFor();if(!tt||S.tab==='all')return list;
+  if(S.tab==='both')return list.filter(c=>tt.every(t=>termTest(t,c)));
+  return list.filter(c=>termTest(tt[+S.tab],c))}
+function whyTags(c){
+  const g=S.groups.filter(g=>g.terms.length);if(!g.length||(g.length===1&&g[0].terms.length<2))return'';
+  return g.flatMap(x=>x.terms).filter(t=>termTest(t,c)).map(t=>termLabel(t)+': '+termVal(t)).join(' · ')}
+function rowHTML(x){
+  const c=x.c,cs=c.col.split('')[0];
+  const inList=S.addTo?(ST.lists.find(l=>l.id===S.addTo)||{cards:{}}).cards[c.id]:0;
+  let nn=typeof inList==='object'?inList.need:inList;
+  if(S.tagTo)nn=(ST.tags[S.tagTo]||[]).includes(c.id)?'✓':0;
+  const w=whyTags(c);
+  return `<div class="row"><span class="bar" style="background:${HEX[cs]||'#999'}"></span><img class="thumb" loading="lazy" src="${img(x.v)}" alt="" onerror="this.style.visibility='hidden'"><div class="mid" data-act="card" data-id="${c.id}" data-v="${x.v}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${c.cat}${c.cost!=null?' · cost '+c.cost:''}${c.power?' · '+c.power:''}${x.vl?' · '+esc(x.vl):''}</span>${w?`<span class="sub" style="color:var(--accent2)">${esc(w)}</span>`:''}</div>
+  <button class="plus ${nn?'n':''}" data-act="plus" data-id="${c.id}" data-v="${x.v}" aria-label="Add">${nn||'+'}</button></div>`}
+let SHOWN=60,CUR=[];
+function resultsInner(){
+  const base=runSearch(S);const tt=tabsFor();
+  const list=filterTab(base);CUR=expand(list,S);
+  const tabs=tt?`<div class="tabs">${[['all','All',base.length],['0',termVal(tt[0]).replace(/[“”]/g,''),base.filter(c=>termTest(tt[0],c)).length],['1',termVal(tt[1]).replace(/[“”]/g,''),base.filter(c=>termTest(tt[1],c)).length],['both','Both',base.filter(c=>tt.every(t=>termTest(t,c))).length]].map(a=>`<button class="tab ${S.tab===a[0]?'on':a[0]==='both'?'new':''}" data-act="tab" data-v="${a[0]}">${esc(a[1])}<small>${a[2]}</small></button>`).join('')}</div>`:'';
+  return {tabs,count:CUR.length}}
+SCREENS.results=()=>{
+  const r=resultsInner();
+  const sum=S.groups.filter(g=>g.terms.length).map(g=>g.terms.map(t=>`<span class="term sm"><span>${termLabel(t)}:</span><b>${esc(termVal(t))}</b></span>`).join(`<span class="word" style="cursor:default">${g.mode}</span>`)).join('<span class="hint"> or else </span>');
+  return `<div class="top"><button class="back" data-act="back">‹</button><h1>Results</h1><button class="btn line small" data-act="edit">Edit search ▾</button></div>
+  <div class="pad" style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:#424245"><span>${esc(readsAs({...S,groups:[]}))}${sum?' ·':''}</span>${sum}</div>
+  <div class="pad" style="text-align:right"><button class="link" data-act="adv">Advanced search ›</button></div>
+  ${S.tagTo?`<div class="mode">Tagging to <b>${esc(BY[S.tagTo].name)}</b> — tap + to tag or untag.</div>`:''}${S.addTo?`<div class="mode">Adding to <b>${esc((ST.lists.find(l=>l.id===S.addTo)||{}).name||'')}</b> — tap + to add a copy.</div>`:''}
+  <div id="tabs">${r.tabs}</div>
+  <div class="pad" id="rows"></div><div class="more" id="more"></div>`};
+function paintRows(scr,keep){
+  const rows=$('#rows',scr);if(!rows)return;
+  const box=CUR.slice(0,SHOWN);
+  rows.innerHTML=box.length?box.map(rowHTML).join(''):`<div class="empty">No cards match.<br>${S.groups.some(g=>g.mode==='and'&&g.terms.length>1)?'Try switching “and” to “or”.':'Try removing a filter.'}${S.legal?'<br>Legal cards only is on — try All cards.':''}</div>`;
+  $('#more',scr).innerHTML=CUR.length>SHOWN?`<button class="btn sec" data-act="more">Show more (${(CUR.length-SHOWN).toLocaleString()} left)</button>`:`<div class="hint c">${CUR.length.toLocaleString()} ${S.versions?'versions':'cards'}</div>`}
+AFTER.results=scr=>{SHOWN=60;paintRows(scr)};
+/* ---------- Edit sheet ---------- */
+function editSheet(){
+  sheet('Edit search',`<div id="ebody">${searchBody().replace(/<div class="hint mt" id="count">.*?<\/div>/,'')}</div>
+  <div class="c mt"><button class="link" data-act="adv">Advanced search ›</button></div>
+  <div class="acts2 mt"><button class="btn sec" data-act="reset">Reset</button><button class="btn" data-act="editdone">Update results</button></div>`,'edit')}
+/* ---------- Advanced ---------- */
+function parseAdv(txt){
+  const toks=[...txt.matchAll(/(-?)(\w+):("([^"]*)"|[^\s]+)|(-?)"([^"]+)"|(\bor\b)|(\S+)/gi)];
+  const filters={},terms=[];let mode='and';let sawOr=false;
+  for(const m of toks){
+    if(m[7]){sawOr=true;continue}
+    if(m[2]){
+      const key=m[2].toLowerCase(),val=(m[4]??m[3]).trim(),neg=m[1]==='-';
+      const find=(list)=>list.find(x=>norm(x)===norm(val))||list.find(x=>norm(x).startsWith(norm(val)));
+      let t=null;
+      if(key==='type'){const v=find(TYPES);t=v&&{k:'type',v}}
+      else if(key==='has'){const v=find(HAS);t=v&&{k:'has',v}}
+      else if(key==='attr'||key==='attribute'){const v=find(ATTRS);t=v&&{k:'attr',v}}
+      else if(key==='card'||key==='kind'){const v=find(CTYPES);t=v&&{k:'ctype',v}}
+      else if(key==='text'||key==='effect')t={k:'text',v:val};
+      else if(key==='name')t={k:'nameinc',v:val};
+      else if(key==='mention'){const v=find(HAS);t=v&&{k:'mention',v}}
+      else if(key==='power'||key==='cost'||key==='counter'){const r=range(val);if(r)filters[key]=r}
+      if(t)terms.push(neg?{k:'neg',of:t}:t);else if(!['power','cost','counter'].includes(key))terms.push({k:'bad',v:m[0]});
+    } else if(m[6]){terms.push({k:'text',v:m[6]})}
+    else if(m[8]){const w=m[8];const col=Object.entries(CNAME).find(([k,n])=>n.toLowerCase()===w.toLowerCase());if(col)filters.color=(filters.color||[]).concat(col[0]);else terms.push({k:'nameinc',v:w.replace(/^-/,'')})}
+  }
+  return {terms,filters,mode:sawOr?'or':'and'}}
+function range(v){
+  let m;v=v.replace(/k$/i,'000');
+  if(m=v.match(/^>=?(\d+)$/))return[+m[1],99999];if(m=v.match(/^<=?(\d+)$/))return[0,+m[1]];
+  if(m=v.match(/^(\d+)-(\d+)$/))return[+m[1],+m[2]];if(m=v.match(/^(\d+)$/))return[+m[1],+m[1]];return null}
+SCREENS.adv=p=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Advanced</h1><button class="link" data-act="simple">Simple ›</button></div>
+  <div class="pad mt"><div class="inp"><span>🔍</span><input id="advq" placeholder='type:rev army or has:trigger  power:>=5000' autocomplete="off" autocapitalize="off"></div>
+  <div id="advparsed"></div>
+  <div class="lbl">Shortcuts</div><div class="hint" style="line-height:1.9"><b>type:</b>rev army &nbsp; <b>has:</b>trigger &nbsp; <b>text:</b>"draw 1" &nbsp; <b>name:</b>nami<br><b>power:</b>&gt;=5000 &nbsp; <b>cost:</b>1-3 &nbsp; <b>counter:</b>2000 &nbsp; <b>attr:</b>slash<br><b>-has:</b>banish (leave out) &nbsp; <b>or</b> between terms · colors by name: red yellow</div></div>
+  <div class="grow"></div><div class="foot"><button class="btn" data-act="advshow">Show cards</button></div>`;
+AFTER.adv=scr=>{const i=$('#advq',scr);i.focus();advUpdate(scr)};
+function advUpdate(scr){
+  const r=parseAdv($('#advq',scr).value);const bad=r.terms.filter(t=>t.k==='bad');
+  const ok=r.terms.filter(t=>t.k!=='bad');
+  const s={...newS(),legal:S.legal,colors:r.filters.color||[],groups:[{terms:ok,mode:r.mode}]};
+  if(r.filters.cost)s.cost=[r.filters.cost[0],Math.min(10,r.filters.cost[1])];
+  if(r.filters.power)s.power=[r.filters.power[0],Math.min(13000,r.filters.power[1])];
+  if(r.filters.counter)s.counter=r.filters.counter[0];
+  SCREENS._adv=s;
+  const el=$('#advparsed',scr);
+  el.innerHTML=`<div class="terms mt">${ok.map(t=>t.k==='neg'?`<span class="term" style="background:#FDECEA"><span style="color:#B42318">Not:</span><b>${termLabel(t.of)}: ${esc(termVal(t.of))}</b></span>`:`<span class="term" style="padding-right:10px"><span>${termLabel(t)}:</span><b>${esc(termVal(t))}</b></span>`).join('')}</div>
+  ${bad.length?`<div class="warn">Didn’t understand: ${bad.map(b=>'<b>'+esc(b.v)+'</b>').join(', ')}. Check the spelling or pick from the shortcuts below.</div>`:''}
+  <div class="reads"><small>Reads as</small><b>${esc(readsAs(s)||'Everything')}</b><small>${runSearch(s).length.toLocaleString()} cards</small></div>`}

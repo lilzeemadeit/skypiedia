@@ -1,0 +1,104 @@
+/* Events + init */
+function updateCount(){const n=runSearch(S).length;const c=$('#count');if(c)c.textContent=n.toLocaleString()+' cards match';const b=$('#showbtn');if(b)b.textContent='Show '+n.toLocaleString()+' cards'}
+function refreshSearch(focus){
+  const sb=$('#sbody');if(sb)sb.innerHTML=searchBody();
+  const eb=$('#ebody');if(eb)eb.innerHTML=searchBody().replace(/<div class="hint mt" id="count">.*?<\/div>/,'');
+  updateCount();
+  if(focus){const i=document.querySelector(`input[data-in="q"][data-g="${S.gi||0}"]`);if(i)i.focus()}}
+function repaintResults(){const scr=$('.screen',app());const r=resultsInner();$('#tabs',scr).innerHTML=r.tabs;SHOWN=60;paintRows(scr)}
+function nameSheet(title,ph,val,cb){window._nameCb=cb;sheet(title,`<label class="inp"><input id="nmi" placeholder="${esc(ph)}" value="${esc(val||'')}" autocomplete="off"></label><button class="btn mt" data-act="namesave">Save</button>`,'name');setTimeout(()=>{const i=$('#nmi');i&&i.focus()},50)}
+function confirmSheet(msg,cb){window._cf=cb;sheet('Are you sure?',`<p style="font-size:16px;line-height:1.5">${esc(msg)}</p><div class="acts2"><button class="btn sec" data-act="closesheet">Cancel</button><button class="btn danger" data-act="confirmgo">Yes</button></div>`,'confirm')}
+function openList(id){const l=listById(id);if(l.type==='deck'){DTAB='cards';HAND=null;go('deck',{id})}else go('simple',{id})}
+function curId(){return stack[stack.length-1].p.id}
+function setSearch(extra){S=Object.assign(newS(),extra||{})}
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.in==='q'){S.q=t.value;S.gi=+t.dataset.g;const el=document.querySelector(`[data-sug="${S.gi}"]`);if(el)el.innerHTML=sugHTML(S.q,S.gi)}
+  else if(t.dataset.in==='nameq'){S.nameQ=t.value;updateCount()}
+  else if(t.id==='lq')paintLeaders(t.value);
+  else if(t.id==='advq')advUpdate($('.screen',app()));
+  else if(t.dataset.in==='q'){}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.act==='counter'){S.counter=t.value==='any'?'any':+t.value;refreshSearch()}});
+document.addEventListener('click',e=>{
+  const A=e.target.closest('[data-act]');if(!A||A.tagName==='SELECT')return;
+  const a=A.dataset.act,d=A.dataset,id=d.id;
+  if(a!=='leader'||A.tagName!=='A'){} if(A.tagName==='A'&&A.getAttribute('href')==='#')e.preventDefault();
+  switch(a){
+  case 'back':back();break;
+  case 'closesheet':closeSheet();break;
+  case 'settings':go('settings');break;
+  case 'new':go('new');break;
+  case 'lists':go('lists');break;
+  case 'search':setSearch();go('search');break;
+  case 'open':openList(id);break;
+  case 'adv':closeSheet();go('adv');break;
+  case 'simple':back();break;
+  case 'advshow':{const s=SCREENS._adv||newS();S=Object.assign(newS(),s,{addTo:S.addTo,tagTo:S.tagTo});stack.pop();if(stack.length&&stack[stack.length-1].name==='results')render();else go('results');break}
+  /* search */
+  case 'color':{const i=S.colors.indexOf(d.k);i<0?S.colors.push(d.k):S.colors.splice(i,1);refreshSearch();break}
+  case 'panel':rangeSheet(d.k);break;
+  case 'rangedone':{let a0=+$('#r0').value,a1=+$('#r1').value;if(a0>a1)[a0,a1]=[a1,a0];if(d.k==='cost')S.cost=[a0,a1];else S.power=(a0===0&&a1>=13000)?null:[a0,a1];closeSheet('s');refreshSearch();break}
+  case 'rangeclear':{if(d.k==='cost')S.cost=[0,10];else S.power=null;closeSheet('s');refreshSearch();break}
+  case 'legal':S.legal=d.v==='1';refreshSearch();break;
+  case 'vers':S.versions=d.v==='1';refreshSearch();break;
+  case 'mode':{const g=S.groups[+d.g];g.mode=g.mode==='or'?'and':'or';refreshSearch();break}
+  case 'rm':S.groups[+d.g].terms.splice(+d.i,1);refreshSearch();break;
+  case 'addterm':{S.groups[+d.g].terms.push({k:d.k,v:d.v});S.q='';S.gi=+d.g;refreshSearch(true);break}
+  case 'addgroup':{if(S.groups[S.groups.length-1].terms.length){S.groups.push({terms:[],mode:'or'});S.gi=S.groups.length-1;refreshSearch(true)}else toast('Add a term to the first box first');break}
+  case 'show':S.tab='all';go('results');break;
+  case 'reset':{setSearch({addTo:S.addTo,tagTo:S.tagTo});refreshSearch();break}
+  case 'edit':editSheet();break;
+  case 'editdone':closeSheet('edit');S.tab='all';render();break;
+  case 'tab':S.tab=d.v;repaintResults();break;
+  case 'more':{SHOWN+=60;paintRows($('.screen',app()));break}
+  case 'card':{const ctx={};if(d.deck)ctx.deck=d.deck;cardPopup(id,d.v,ctx);break}
+  case 'plus':{
+    if(S.tagTo){const arr=ST.tags[S.tagTo]=ST.tags[S.tagTo]||[];const i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1);save();A.textContent=i<0?'✓':'+';A.classList.toggle('n',i<0)}
+    else if(S.addTo){const n=addCard(S.addTo,id,1);A.textContent=n;A.classList.add('n');if(listById(S.addTo).type==='deck'&&n>=4)toast('4 copies — the maximum')}
+    else listPicker(id);break}
+  /* popup */
+  case 'pv':{$('#pimg').src=img(d.v);document.querySelectorAll('.ver').forEach(x=>x.classList.toggle('on',x.dataset.v===d.v));const cb=document.querySelector('[data-act="cover"]');if(cb)cb.dataset.v=d.v;break}
+  case 'own':{const n=Math.max(0,ownedN(id)+(+d.d));if(n)ST.owned[id]=n;else delete ST.owned[id];save();$('#ownn').textContent=n;break}
+  case 'addlist':listPicker(id);break;
+  case 'tagleader':leaderPicker(l=>{const arr=ST.tags[l]=ST.tags[l]||[];if(!arr.includes(id))arr.push(id);save();closeSheet('leader');toast('Tagged to '+BY[l].name)},'Tag to which Leader?');break;
+  case 'addto':{const n=addCard(d.l,id,1);closeSheet('pick');toast('Added to '+listById(d.l).name);break}
+  case 'newfromcard':closeSheet();go('new');break;
+  case 'leader':closeSheet();go('leader',{id});break;
+  case 'pickl':window._lp.next(id);break;
+  case 'untag':{ST.tags[d.l]=(ST.tags[d.l]||[]).filter(x=>x!==id);save();render(true);break}
+  case 'tagsearch':setSearch({tagTo:id});go('search');break;
+  case 'addsearch':{const l=listById(id);setSearch({addTo:id,legal:false});go('search');break}
+  case 'adddeck':{const l=listById(id);setSearch({addTo:id,colors:BY[l.leader].col.split('')});go('search');break}
+  /* lists */
+  case 'ltab':LT=d.v;render();break;
+  case 'dtab':DT=d.v;render();break;
+  case 'archive':go('archive');break;
+  case 'unarchive':listById(id).archived=false;save();render();break;
+  case 'del':confirmSheet('Delete this list for good?',()=>{ST.lists=ST.lists.filter(l=>l.id!==id);save();closeSheet();render()});break;
+  case 'mk':{
+    if(d.t==='deck')leaderPicker(l=>{closeSheet('leader');const L=mkList('deck',l);DTAB='cards';HAND=null;go('deck',{id:L.id},true)},'Pick your Leader');
+    else nameSheet(d.t==='buy'?'Name your buy list':'Name your wish list','e.g. '+(d.t==='buy'?'Locals Saturday':'Someday'),'',n=>{const L=mkList(d.t,null,n.trim()||(d.t==='buy'?'Buy list':'Wish list'));go('simple',{id:L.id},true)});break}
+  case 'namesave':{const v=$('#nmi').value;closeSheet('name');window._nameCb(v);break}
+  case 'confirmgo':closeSheet('confirm');window._cf();break;
+  /* deck */
+  case 'dtabsw':DTAB=d.v;render(true);break;
+  case 'status':{const l=listById(id);l.status=d.v;l.date=today();save();render(true);break}
+  case 'inc':case 'dec':{addCard(d.deck,id,a==='inc'?1:-1);render(true);break}
+  case 'hand':HAND=shuffleHand(listById(curId()));render(true);break;
+  case 'deckmenu':deckMenu(id);break;
+  case 'deckmenu2':{const l=listById(id);sheet('List options',`<div class="acts"><button class="btn sec" data-act="rename" data-id="${id}">Rename</button><button class="btn danger" data-act="archiveit" data-id="${id}">Move to archive</button></div>`,'menu');break}
+  case 'rename':{closeSheet('menu');const l=listById(id);nameSheet('Rename','Name',l.name,n=>{l.name=n.trim()||l.name;save();render(true)});break}
+  case 'archiveit':{listById(id).archived=true;save();closeSheet();stack.pop();render();toast('Moved to archive');break}
+  case 'pickcover':{closeSheet('menu');const l=listById(id);const ids=[l.leader,...Object.keys(l.cards)];sheet('Choose the cover',`<div class="hint">Tap a card. To use a specific art, open the card and pick “Use this art as the deck cover”.</div><div class="hand">${ids.map(i=>`<div data-act="cover" data-deck="${id}" data-v="${BY[i].ver[0][0]}"><img loading="lazy" src="${img(BY[i].ver[0][0])}" alt="${esc(BY[i].name)}"></div>`).join('')}</div>`,'cover');break}
+  case 'cover':{const l=listById(d.deck);l.cover=d.v;save();closeSheet();render(true);toast('Cover set');break}
+  case 'copylist':{closeSheet('menu');const t=exportText(listById(id));sheet('Deck list',`<textarea id="exp" readonly style="width:100%;height:220px;border:1px solid #D2D2D7;border-radius:12px;padding:10px;font:14px ui-monospace,Menlo,monospace">${esc(t)}</textarea><button class="btn mt" data-act="docopy">Copy</button><div class="hint mt">Format: count x card number, Leader first.</div>`,'exp');break}
+  case 'docopy':{const t=$('#exp');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}toast('Copied');break}
+  case 'buyfrom':{closeSheet('menu');const l=listById(id);const L=mkList('buy',null,'Buy: '+l.name);L.from=id;let k=0;Object.entries(l.cards).forEach(([cid,n])=>{const miss=Math.max(0,n-ownedN(cid));if(miss){L.cards[cid]={need:miss,have:0};k++}});if(!k){ST.lists.pop();save();toast('You own every card in this deck');break}save();go('simple',{id:L.id});break}
+  case 'have':{const l=listById(d.l);const x=l.cards[id];x.have=Math.max(0,x.have+(+d.d));save();render(true);break}
+  case 'rmcard':{delete listById(d.l).cards[id];save();render(true);break}
+  }});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+go('home');
