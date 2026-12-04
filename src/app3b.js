@@ -87,17 +87,32 @@ async function setDefaultTheme(dbid){
   const {id,dbid:_d,name,...spec}=t;
   await sbf('/rest/v1/sky_settings?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},json:{key:'default_theme',value:{id:dbid,name,spec},updated_at:new Date().toISOString()}});
   await loadDefaultTheme();toast('Now the default for everyone');render(true)}
-async function publishTheme(name){
-  const t=customBase();if(!name||!name.trim()){toast('Give it a name first');return}
-  let spec={dim:t.dim,px:t.px??50,py:t.py??50,zoom:t.zoom||1,panel:t.panel,op:t.op,text:t.text,textc:t.textc||null,accent:t.accent,bg:(t.img?'#444':t.bg)};
-  if(t.img){
+async function themeSpec(t){
+  const spec={dim:t.dim,px:t.px??50,py:t.py??50,zoom:t.zoom||1,panel:t.panel,op:t.op,text:t.text,textc:t.textc||null,mutedc:t.mutedc||null,accent:t.accent,bg:(t.img?'#444':t.bg)};
+  if(t.img&&/^https?:/.test(t.img))spec.img=t.img;
+  else if(t.img){
     const blob=await (await fetch(t.img)).blob();const path=`${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
     await refreshAuth();
     const r=await fetch(`${SB_URL}/storage/v1/object/sky-themes/${path}`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+AUTH.access,'Content-Type':'image/jpeg'},body:blob});
     if(!r.ok)throw new Error('Photo upload failed');
     spec.img=`${SB_URL}/storage/v1/object/public/sky-themes/${path}`}
-  await sbf('/rest/v1/sky_themes',{method:'POST',headers:{Prefer:'return=minimal'},json:{owner:AUTH.user.id,is_builtin:true,name:name.trim().slice(0,40),spec}});
-  await loadDbThemes();toast('Published for everyone')}
+  return spec}
+async function publishTheme(name,updateId){
+  const t=customBase();if(!name||!name.trim()){toast('Give it a name first');return}
+  const nm=name.trim().slice(0,40);const spec=await themeSpec(t);
+  if(updateId){
+    await sbf('/rest/v1/sky_themes?id=eq.'+updateId,{method:'PATCH',headers:{Prefer:'return=minimal'},json:{name:nm,spec}});
+    if(DEFID===updateId)await sbf('/rest/v1/sky_settings?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},json:{key:'default_theme',value:{id:updateId,name:nm,spec},updated_at:new Date().toISOString()}});
+    ST.myTheme={...t,img:spec.img||t.img,srcDb:updateId,srcName:nm};save();
+    await loadDbThemes();if(DEFID===updateId)await loadDefaultTheme();toast('Changes saved for everyone');render(true);return}
+  const rows=await sbf('/rest/v1/sky_themes',{method:'POST',headers:{Prefer:'return=representation'},json:{owner:AUTH.user.id,is_builtin:true,name:nm,spec}});
+  if(rows&&rows[0]){ST.myTheme={...t,img:spec.img||t.img,srcDb:rows[0].id,srcName:nm};save()}
+  await loadDbThemes();toast('Published for everyone');render(true)}
+function editDbTheme(dbid){
+  const x=DBTHEMES.find(q=>q.dbid===dbid);if(!x)return;
+  const {id,dbid:_d,name,...spec}=x;
+  const t={...spec,id:'custom',name:'My theme',srcDb:dbid,srcName:name};
+  ST.myTheme=t;setTheme(t);toast('Editing “'+name+'”');render(true)}
 async function deleteTheme(dbid){await sbf('/rest/v1/sky_themes?id=eq.'+dbid,{method:'DELETE'});await loadDbThemes();toast('Removed')}
 /* ---- account screen ---- */
 let AUTHMSG='';
