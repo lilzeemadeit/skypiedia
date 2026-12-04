@@ -51,7 +51,7 @@ document.addEventListener('click',e=>{
   case 'closesheet':closeSheet();break;
   case 'settings':go('settings');break;
   case 'new':go('new');break;
-  case 'lists':go('lists');break;
+  case 'lists':LT='all';go('lists');break;
   case 'search':setSearch();go('search');break;
   case 'open':openList(id);break;
   case 'editdeck':DTAB='cards';HAND=null;go('deck',{id});break
@@ -136,6 +136,7 @@ document.addEventListener('click',e=>{
   case 'addsearch':{const l=listById(id);setSearch({addTo:id,legal:false,colors:lockCols(id,null)});go('search');break}
   case 'adddeck':{const l=listById(id);setSearch({addTo:id,colors:BY[l.leader].col.split('')});go('search');break}
   /* lists */
+  case 'wishlists':LT='wish';go('lists');break;
   case 'ltab':LT=d.v;render();break;
   case 'dtab':DT=d.v;render();break;
   case 'archive':go('archive');break;
