@@ -60,7 +60,6 @@ function sugHTML(q,gi){
 function searchBody(){
   const n=runSearch(S).length;
   return `${dotsHTML()}<div class="mt">${ddsHTML()}</div><div class="seg mt"><button class="${S.legal?'':'on'}" data-act="legal" data-v="0">All cards</button><button class="${S.legal?'on':''}" data-act="legal" data-v="1">Legal cards</button></div>
-  <label class="inp plain mt" style="border-color:#D2D2D7"><span class="hint" style="white-space:nowrap">Name</span><input data-in="nameq" placeholder="Card name (optional)" autocomplete="off" value="${esc(S.nameQ)}"></label>
   ${termsBox()}<button class="btn line mt" data-act="addgroup" style="height:46px;font-size:15px">+ Add another type of card</button>
   <div class="reads"><small>Reads as</small><b>${esc(readsAs(S))}</b></div>
   <div class="seg mt"><button class="${S.versions?'':'on'}" data-act="vers" data-v="0">One of each card</button><button class="${S.versions?'on':''}" data-act="vers" data-v="1">All versions</button></div>
