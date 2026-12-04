@@ -73,7 +73,7 @@ document.addEventListener('click',e=>{
     else if(S.addTo){const n=addCard(S.addTo,id,1);A.textContent=n;A.classList.add('n');if(listById(S.addTo).type==='deck'&&n>=maxCopies(BY[id]))toast('4 copies — the maximum')}
     else listPicker(id);break}
   /* popup */
-  case 'pv':{$('#pimg').src=img(d.v);document.querySelectorAll('.ver').forEach(x=>x.classList.toggle('on',x.dataset.v===d.v));const cb=document.querySelector('[data-act="cover"]');if(cb)cb.dataset.v=d.v;break}
+  case 'pv':{$('#pimg').src=img(d.v);{const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');let cx={};try{cx=JSON.parse(bd.dataset.ctx||'{}')}catch(e){}if(cx.deck){const l=listById(cx.deck);if(l){(l.vers=l.vers||{})[d.id]=d.v;l.ts=Date.now();save();render(true)}}}document.querySelectorAll('.ver').forEach(x=>x.classList.toggle('on',x.dataset.v===d.v));const cb=document.querySelector('[data-act="cover"]');if(cb)cb.dataset.v=d.v;break}
   case 'own':{const n=Math.max(0,ownedN(id)+(+d.d));if(n)ST.owned[id]=n;else delete ST.owned[id];save();$('#ownn').textContent=n;break}
   case 'addlist':listPicker(id);break;
   case 'tagleader':leaderPicker(l=>{const arr=ST.tags[l]=ST.tags[l]||[];if(!arr.includes(id))arr.push(id);save();closeSheet('leader');toast('Tagged to '+BY[l].name)},'Tag to which Leader?');break;
