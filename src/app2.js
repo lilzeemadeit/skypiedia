@@ -35,8 +35,8 @@ SCREENS.home=()=>{
   return `<div class="top"><h1>Hi, ${esc(uname())}</h1><button class="x pill" data-act="settings" aria-label="Settings">${esc(uname())}</button></div>
   <div class="pad homebtns">
     <button class="big p" data-act="search"><span class="ic">🔍</span><span><b>Search cards</b><small>Browse the whole card library</small></span></button>
-    <button class="big s" data-act="new"><span class="ic">＋</span><span><b>Create new</b><small>A deck, or a wish or buy list</small></span></button>
-    <button class="big s" data-act="lists"><span class="ic">☰</span><span><b>Your decks</b><small>${nl.length?`${nd} deck${nd===1?'':'s'}${nb+nw?' · wish & buy lists inside':''}`:'Your builds and lists live here'}</small></span></button>
+    <div class="homepair"><button class="big s" data-act="new"><span><b>Create new</b><small>Deck or list</small></span></button>
+    <button class="big s" data-act="lists"><span><b>Your decks</b><small>${nd} deck${nd===1?'':'s'} &amp; lists</small></span></button></div>
   </div>`};
 function listRow(l){
   const n=listCount(l);const T={deck:'Deck build',buy:'Buy list',wish:'Wish list'}[l.type];
