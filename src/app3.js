@@ -8,11 +8,12 @@ function sheet(title,html,id){
 function closeSheet(id){document.querySelectorAll('.sheetbg'+(id?`[data-sheet="${id}"]`:'')).forEach(x=>x.remove())}
 /* ---- list helpers ---- */
 const listById=id=>ST.lists.find(l=>l.id===id);
+const maxCopies=c=>/you may have any number of this card in your deck/i.test(c.text||'')?Infinity:4;
 function addCard(lid,cid,d){
   const L=listById(lid);if(!L)return 0;
   if(L.type==='buy'){const x=L.cards[cid]||(L.cards[cid]={need:0,have:0});x.need=Math.max(0,x.need+d);if(!x.need&&!x.have)delete L.cards[cid];L.ts=Date.now();save();return x.need}
   let n=(L.cards[cid]||0)+d;
-  if(L.type==='deck')n=Math.min(4,n);
+  if(L.type==='deck'&&d>0)n=Math.min(Math.max(maxCopies(BY[cid]),L.cards[cid]||0),n);
   if(n<=0)delete L.cards[cid];else L.cards[cid]=n;
   L.ts=Date.now();save();return Math.max(n,0)}
 function ownedN(id){return ST.owned[id]||0}
@@ -105,7 +106,7 @@ function deckCheck(d){
   if(n!==50)issues.push(`${n} of 50 cards${n<50?` — ${50-n} to go`:` — ${n-50} too many`}`);
   const lc=ld.col.split('');
   Object.entries(d.cards).forEach(([id,k])=>{const c=BY[id];
-    if(k>4)issues.push(`${c.name}: more than 4 copies`);
+    if(k>maxCopies(c))issues.push(`${c.name}: ${k} copies (the limit is 4)`);
     if(!c.col.split('').some(x=>lc.includes(x)))issues.push(`${c.name} (${colorNames(c)}) doesn't match the Leader's colors`);
     if(BANNED.has(id))issues.push(`${c.name} is banned`);else if(!legal(c))issues.push(`${c.name} isn't legal in Standard`)});
   const ids=new Set([d.leader,...Object.keys(d.cards)]);
@@ -169,12 +170,12 @@ function runImport(id,mode){
   const r=parseDeckText(t);const ids=Object.keys(r.cards);
   if(!ids.length&&!r.leader){$('#impmsg').textContent='I couldn’t read any cards. Try the 4xOP01-016 style.';return}
   if(mode==='replace')d.cards={};
-  let n=0,capped=0;for(const cid of ids){const want=r.cards[cid];const have=d.cards[cid]||0;const to=Math.min(4,have+want);if(have+want>4)capped++;if(to>have){d.cards[cid]=to;n+=to-have}}
+  let n=0,capped=0;for(const cid of ids){const want=r.cards[cid];const have=d.cards[cid]||0;const to=have+want;if(to>maxCopies(BY[cid]))capped++;d.cards[cid]=to;n+=want}
   let lmsg='';
   if(r.leader&&r.leader!==d.leader){if(mode==='replace'||!Object.keys(d.cards).length||true){d.leader=r.leader;lmsg=` Leader set to ${BY[r.leader].name}.`}}
   d.ts=Date.now();save();closeSheet('imp');render(true);
   toast(`Added ${n} card${n===1?'':'s'}.${lmsg}`);
-  if(r.bad.length||capped)setTimeout(()=>sheet('Import notes',`${r.bad.length?`<div class="warn"><b>${r.bad.length} line${r.bad.length>1?'s':''} not recognised</b><br>${r.bad.slice(0,8).map(esc).join('<br>')}${r.bad.length>8?'<br>…':''}</div>`:''}${capped?`<div class="warn"><b>${capped} card${capped>1?'s':''} capped at 4 copies</b></div>`:''}`,'impnotes'),300)}
+  if(r.bad.length||capped)setTimeout(()=>sheet('Import notes',`${r.bad.length?`<div class="warn"><b>${r.bad.length} line${r.bad.length>1?'s':''} not recognised</b><br>${r.bad.slice(0,8).map(esc).join('<br>')}${r.bad.length>8?'<br>…':''}</div>`:''}${capped?`<div class="warn"><b>${capped} card${capped>1?'s have':' has'} more than 4 copies</b><br>I kept them all so nothing is lost. Cards that say you may have any number are fine. Anything else is flagged under “Check” on your deck.</div>`:''}`,'impnotes'),300)}
 function expText(d,f){
   const L=d.leader?[{c:BY[d.leader],n:1}]:[];const rows=[...L,...deckCards(d)];
   if(f==='sim')return rows.map(({c,n})=>`${n}x${c.id}`).join('\n');
