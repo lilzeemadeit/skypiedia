@@ -94,7 +94,7 @@ function leaderGroups(decks){
   return Object.entries(m).sort((a,b)=>BY[a[0]].name.localeCompare(BY[b[0]].name))}
 function tileHTML(d){
   const n=dprog(d);const cv=d.cover||BY[d.leader].ver[0][0];
-  return `<button class="tile" data-act="open" data-id="${d.id}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(cv)}" alt="" onerror="this.style.display='none'"><span class="sh"></span><span class="st ${d.status==='completed'?'c':''}">${d.status==='completed'?'COMPLETED':'COOKING'}</span><span class="bt"><b>${esc(d.name)}</b><span class="pb"><i style="width:${Math.min(100,n*2)}%"></i></span><span class="tct">${n}/50 · ${d.date||''}</span></span></button>`}
+  return `<button class="tile" data-act="open" data-id="${d.id}"><span class="tph"><img referrerpolicy="no-referrer" loading="lazy" src="${img(cv)}" alt="" onerror="this.style.display='none'"><span class="sh"></span><span class="st ${d.status==='completed'?'c':''}">${d.status==='completed'?'COMPLETED':'COOKING'}</span><span class="bt"><b>${esc(d.name)}</b></span></span><span class="pb"><i style="width:${Math.min(100,n*2)}%"></i></span><span class="tct">${n}/50 · ${d.date||''}</span></button>`}
 function groupHTML(lid,decks){
   const c=BY[lid];
   return `<div class="grp"><div class="ghead" data-act="leader" data-id="${lid}">${skull(c.col.split(''))}<div><h2>${esc(c.name)}</h2><small>${c.col.split('').map(x=>`<span style="color:${HEX[x]}">${CNAME[x]}</span>`).join(' <span style="color:#888">·</span> ')}</small></div></div><div class="tiles">${decks.map(tileHTML).join('')}</div></div>`}
