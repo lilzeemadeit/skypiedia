@@ -30,7 +30,7 @@ function cardPopup(id,v,ctx={}){
   const own=ownedN(id);
   const tg=Object.entries(ST.tags).filter(([l,a])=>a.includes(id)).map(([l])=>l);
   const dseq=ctx.deck?[listById(ctx.deck).leader,...deckCards(listById(ctx.deck)).map(x=>x.c.id)]:[];const di=dseq.indexOf(id);
-  const nav=dseq.length>1?`<button class="cnav l" data-act="cnav" data-d="-1" aria-label="Previous card">‹</button><button class="cnav r" data-act="cnav" data-d="1" aria-label="Next card">›</button>`:'';
+  const nav=(dseq.length>1||(!ctx.deck&&CARDSEQ&&CARDSEQ.length>1))?`<button class="cnav l" data-act="cnav" data-d="-1" aria-label="Previous card">‹</button><button class="cnav r" data-act="cnav" data-d="1" aria-label="Next card">›</button>`:'';
   const html=`<div class="cwrap">${nav}<img referrerpolicy="no-referrer" class="cardimg" id="pimg" src="${img(v)}" alt="${esc(c.name)}" onerror="this.style.opacity=.3"></div>
   ${ctx.deck&&c.cat!=='Leader'?`<div class="dnow"><span>In this deck</span><span class="stepper"><button data-act="dstep" data-id="${id}" data-deck="${ctx.deck}" data-d="-1" aria-label="Remove one">−</button><b id="dnum">${(listById(ctx.deck).cards[id])||0}</b><button data-act="dstep" data-id="${id}" data-deck="${ctx.deck}" data-d="1" aria-label="Add one">+</button></span></div>`:''}
   ${c.ver.length>1?`<div class="hint">${c.ver.length} versions — ${ctx.deck?'tap one to use it in this deck':'tap to switch'}</div><div class="vers">${c.ver.map(x=>`<button class="ver ${x[0]===v?'on':''}" data-act="pv" data-id="${id}" data-v="${x[0]}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(x[0])}" alt=""><small>${esc(x[1]||'')}<br>${esc(x[2]||'')}</small></button>`).join('')}</div>`:''}
@@ -50,9 +50,13 @@ function cardPopup(id,v,ctx={}){
   </div>`;
   const sh=sheet('Card',html,'card');sh.querySelector('.sheet').classList.add('glass','cardsheet');
   const bd=$('.sheetbg[data-sheet="card"] .bd');bd.dataset.ctx=JSON.stringify(ctx)}
+let CARDSEQ=null,CSI=0;
 function cardNav(dir){
   const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');if(!bd)return;
-  let ctx={};try{ctx=JSON.parse(bd.dataset.ctx||'{}')}catch(e){}if(!ctx.deck)return;
+  let ctx={};try{ctx=JSON.parse(bd.dataset.ctx||'{}')}catch(e){}
+  if(!ctx.deck){
+    if(!CARDSEQ||CARDSEQ.length<2)return;
+    CSI=(CSI+dir+CARDSEQ.length)%CARDSEQ.length;const x=CARDSEQ[CSI];cardPopup(x[0],x[1]||undefined,ctx);return}
   const l=listById(ctx.deck);if(!l)return;
   const seq=[l.leader,...deckCards(l).map(x=>x.c.id)];if(seq.length<2)return;
   const cur=(document.querySelector('.sheetbg[data-sheet="card"] [data-act="own"]')||{dataset:{}}).dataset.id;

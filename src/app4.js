@@ -67,7 +67,14 @@ document.addEventListener('click',e=>{
   case 'unhide':{S.colors=[];S.legal=false;S.cost=[0,10];S.power=null;S.counter='any';S.tab='all';render();break}
   case 'view':{VIEW=d.v;document.querySelectorAll('[data-act=view]').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));paintRows($('.screen',app()));break}
   case 'more':{SHOWN+=60;paintRows($('.screen',app()));break}
-  case 'card':{const ctx={};if(d.deck)ctx.deck=d.deck;cardPopup(id,d.v,ctx);break}
+  case 'card':{const ctx={};if(d.deck)ctx.deck=d.deck;
+    CARDSEQ=null;CSI=0;
+    if(!d.deck){
+      const scr=A.closest('.screen');
+      if(A.closest('#rows')&&CUR.length>1){CARDSEQ=CUR.map(x=>[x.c.id,x.v]);CSI=Math.max(0,CARDSEQ.findIndex(x=>x[0]===id&&(!d.v||x[1]===d.v)))}
+      else if(scr){const els=[...scr.querySelectorAll('[data-act="card"]')];CARDSEQ=els.map(e=>[e.dataset.id,e.dataset.v||null]);CSI=Math.max(0,els.indexOf(A))}
+      if(CARDSEQ&&CARDSEQ.length<2)CARDSEQ=null}
+    cardPopup(id,d.v,ctx);break}
   case 'plus':{
     if(S.tagTo){const arr=ST.tags[S.tagTo]=ST.tags[S.tagTo]||[];const i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1);save();A.textContent=i<0?'✓':'+';A.classList.toggle('n',i<0)}
     else if(S.addTo){const n=addCard(S.addTo,id,1);A.textContent=n;A.classList.add('n');if(listById(S.addTo).type==='deck'&&n>=maxCopies(BY[id]))toast('4 copies — the maximum')}
