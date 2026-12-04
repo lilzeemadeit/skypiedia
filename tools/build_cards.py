@@ -34,13 +34,6 @@ for base,vs in by.items():
         ver.append([vid,v.get('rarity') or '',plabel(v['pack_id'])])
     out.append([base,b['name'],CT.get(b['category'],b['category']),''.join(CL[c] for c in b['colors']),b.get('cost'),b.get('power'),b.get('counter'),max([v['block_number'] for v in vs if v.get('block_number') is not None] or [None],key=lambda x:-1 if x is None else x),eff,b.get('trigger') or '',b.get('types') or [],b.get('attributes') or [],sorted(has),al,ver])
 out.sort(key=lambda r:r[0])
-# The source data labels ~55 OP05 cards block 1 on every printing. Official rule: main sets OP01-04 = Block 1,
-# OP05-08 = Block 2, OP09-12 = Block 3, OP13-15 = Block 4, OP16-18 = Block 5. A card is never older than its set's block.
-for r in out:
-    m=re.match(r'OP(\d\d)-',r[0])
-    if m:
-        sb=(int(m.group(1))-1)//4+1
-        if r[7] is None or r[7]<sb: r[7]=sb
 print(len(out), sum(len(r[14]) for r in out))
 # legality
 leg=open('/home/claude/canvas/project/SearchB18.dc.html').read()
