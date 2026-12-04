@@ -301,6 +301,7 @@ SCREENS.settings=()=>`<div class="top"><button class="back" data-act="back">‹<
   <div class="lbl">You</div><label class="inp plain"><input id="nm" placeholder="Your name" value="${esc(ST.name)}"></label>
   <div class="lbl">Account</div><div class="cell" data-act="account"><span>${AUTH?'Signed in':'Sign in to sync'}</span><span class="v">${AUTH?esc(AUTH.user.email):'optional'} ›</span></div>
   <div class="lbl">Look</div><div class="cell" data-act="theme"><span>Theme</span><span class="v">${esc(curTheme().name)} ›</span></div>
+  <div class="lbl">App</div><div class="cell" style="cursor:default"><span>Version</span><span class="v">${esc(window.BUILD||'dev')}</span></div>
   <div class="lbl">Card data</div><div class="cell" style="cursor:default"><span>Cards in the app</span><span class="v">${CARDS.length.toLocaleString()}</span></div><div class="cell" style="cursor:default"><span>Legal list checked</span><span class="v">${esc(DATA.asOf)}</span></div>
   <div class="cell" style="cursor:default"><span>Cards I own</span><span class="v">${Object.values(ST.owned).reduce((a,b)=>a+b,0)}</span></div>
   <div class="hint mt">${AUTH?'Your lists sync to your account.':'Your lists are saved on this device. Sign in to sync them across devices.'}</div></div>`;
