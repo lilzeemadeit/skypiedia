@@ -138,7 +138,7 @@ html.themed body{background:#000}
 html.themed #app{background:var(--bgimg) center/cover;color:var(--text)}
 html.themed #app::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,var(--dim));pointer-events:none;z-index:0}
 html.themed .screen{background:transparent;color:var(--text);z-index:1}
-html.themed :is(.box,.reads,.ghead,.cell,.seg,.inp.plain,.inp,.dd,.tab,.efx,.pill,.stepper button,.plus,.btn.sec,.btn.line,.term,.empty,.lrow:hover){background:rgba(var(--panelrgb),var(--panelop));color:var(--text);border-color:var(--line)}
+html.themed :is(.big.s,.box,.reads,.ghead,.cell,.seg,.inp.plain,.inp,.dd,.tab,.efx,.pill,.stepper button,.plus,.btn.sec,.btn.line,.term,.empty,.lrow:hover){background:rgba(var(--panelrgb),var(--panelop));color:var(--text);border-color:var(--line)}
 html.themed .tab.on,html.themed .seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 html.themed .seg button{color:var(--text)}
 html.themed .tab.new{color:var(--accent);background:rgba(var(--panelrgb),var(--panelop))}
@@ -155,3 +155,10 @@ html.themed a{color:var(--accent)}
 .tg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .adots{display:flex;gap:10px}.adots button{width:34px;height:34px;border-radius:17px;border:2px solid #fff;box-shadow:0 0 0 1px #C7C7CC}.adots button.on{box-shadow:0 0 0 3px var(--c)}
+
+html.themed .big.p{background:var(--accent);color:#fff}
+html.themed .big.p small,html.themed .big.p b{color:#fff}
+html.themed .big.s .ic{background:rgba(var(--panelrgb),1);filter:brightness(1.12)}
+html.themed .big.s b{color:var(--text)}
+html.themed .big.s small{color:var(--muted);opacity:1}
+html.themed .big.s small:empty{display:none}

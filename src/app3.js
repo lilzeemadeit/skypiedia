@@ -194,10 +194,12 @@ SCREENS.theme=()=>{
   <button class="swatch ${cur.id==='custom'?'on':''}" style="height:120px;background:${swatchBg(c)}" data-act="pickthemeid" data-id="custom">${my?'My theme':'My theme (add a photo below)'}${cur.id==='custom'?' ✓':''}</button>
   <label class="btn sec mt" style="cursor:pointer">Choose a photo<input type="file" accept="image/*" data-in="tfile" style="display:none"></label>
   <div class="lbl">Photo dimming</div><input type="range" min="0" max="80" value="${Math.round((c.dim||0)*100)}" data-th="dim">
+  <div class="lbl">Panel shade <span class="hint" style="display:inline">(dark ↔ light)</span></div><input type="range" min="0" max="255" value="${shadeOf(c)}" data-th="shade">
   <div class="lbl">Panel see-through</div><input type="range" min="30" max="100" value="${Math.round((c.op||.6)*100)}" data-th="op"><div class="hint">Lower = more of your photo shows through the boxes.</div>
   <div class="lbl">Text</div><div class="seg"><button class="${c.text==='dark'?'on':''}" data-act="ttext" data-v="dark">Dark text</button><button class="${c.text==='light'?'on':''}" data-act="ttext" data-v="light">Light text</button></div>
   <div class="lbl">Accent color</div><div class="adots">${ACCENTS.map(a=>`<button class="${(c.accent||'#0066CC')===a?'on':''}" style="background:${a};--c:${a}" data-act="tacc" data-v="${a}" aria-label="${a}"></button>`).join('')}</div>
   <div class="hint mt">Themes are saved on this device. Admin-designed themes that everyone can pick need accounts, coming later.</div></div>`};
+function shadeOf(c){return (c.panel||'20,20,24').split(',')[0]|0}
 function customBase(){return ST.myTheme||{id:'custom',name:'My theme',bg:'#444',dim:.25,panel:'20,20,24',op:.6,text:'light',accent:'#0066CC'}}
 function updateCustom(patch){const t={...customBase(),...patch,id:'custom'};ST.myTheme=t;setTheme(t);const keep=$('.screen',app()).scrollTop;render();$('.screen',app()).scrollTop=keep}
 function photoToTheme(file){

@@ -13,7 +13,8 @@ function curId(){return stack[stack.length-1].p.id}
 function setSearch(extra){S=Object.assign(newS(),extra||{})}
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.dataset.th){const v=+t.value/100;const cb=customBase();if(t.dataset.th==='dim')setTheme(ST.myTheme={...cb,dim:v,id:'custom'});else setTheme(ST.myTheme={...cb,op:v,id:'custom'});return}
+  if(t.dataset.th){const v=+t.value/100;const cb=customBase();if(t.dataset.th==='shade'){const s=+t.value;setTheme(ST.myTheme={...cb,panel:`${s},${s},${s}`,id:'custom'});return}
+  if(t.dataset.th==='dim')setTheme(ST.myTheme={...cb,dim:v,id:'custom'});else setTheme(ST.myTheme={...cb,op:v,id:'custom'});return}
   if(t.dataset.in==='q'){S.q=t.value;S.gi=+t.dataset.g;const el=document.querySelector(`[data-sug="${S.gi}"]`);if(el)el.innerHTML=sugHTML(S.q,S.gi)}
   else if(t.dataset.in==='nameq'){S.nameQ=t.value;updateCount()}
   else if(t.id==='lq')paintLeaders(t.value);
