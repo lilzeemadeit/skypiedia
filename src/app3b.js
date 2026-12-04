@@ -1,7 +1,7 @@
 /* ---- accounts, sync, shared themes (Supabase: Deck Lab project, tables prefixed sky_) ---- */
 const SB_URL='https://zibtxtcuexvrtjarqujp.supabase.co',SB_KEY='sb_publishable_jjSTvIHU1F2ZG78CXw-pzg_P0o422jc';
 let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem('skypiedia.auth')||'null')}catch(e){}
-let ISADMIN=false,SYNCMSG='',DBTHEMES=[],BUSY=false;
+let DEFID=null,ISADMIN=false,SYNCMSG='',DBTHEMES=[],BUSY=false;
 const saveAuth=()=>{try{localStorage.setItem('skypiedia.auth',JSON.stringify(AUTH))}catch(e){}};
 const nowS=()=>Math.floor(Date.now()/1000);
 const niceErr=m=>{m=String(m||'');
@@ -68,6 +68,16 @@ async function loadDbThemes(){
   try{const rows=await sbf('/rest/v1/sky_themes?select=id,name,spec&is_builtin=eq.true&order=created_at');
     DBTHEMES=rows.map(r=>({id:'db-'+r.id,dbid:r.id,name:r.name,...r.spec}));
     const s=document.querySelector('.screen');if(s&&stack[stack.length-1].name==='theme')render(true)}catch(e){}}
+async function loadDefaultTheme(){
+  try{const rows=await sbf('/rest/v1/sky_settings?select=value&key=eq.default_theme');
+    if(rows[0]&&rows[0].value&&rows[0].value.spec){const v=rows[0].value;DEFID=v.id||null;DEFTHEME={id:'site',name:v.name||'Site default',...v.spec};try{localStorage.setItem('skypiedia.deftheme',JSON.stringify(DEFTHEME))}catch(e){}
+      if(!ST.theme)applyTheme()}
+    else{DEFID=null;DEFTHEME=null;try{localStorage.removeItem('skypiedia.deftheme')}catch(e){};if(!ST.theme)applyTheme()}}catch(e){}}
+async function setDefaultTheme(dbid){
+  const t=DBTHEMES.find(x=>x.dbid===dbid);if(!t)return;
+  const {id,dbid:_d,name,...spec}=t;
+  await sbf('/rest/v1/sky_settings?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},json:{key:'default_theme',value:{id:dbid,name,spec},updated_at:new Date().toISOString()}});
+  await loadDefaultTheme();toast('Now the default for everyone');render(true)}
 async function publishTheme(name){
   const t=customBase();if(!name||!name.trim()){toast('Give it a name first');return}
   let spec={dim:t.dim,px:t.px??50,py:t.py??50,zoom:t.zoom||1,panel:t.panel,op:t.op,text:t.text,textc:t.textc||null,accent:t.accent,bg:(t.img?'#444':t.bg)};
@@ -104,4 +114,4 @@ async function doAuth(kind){
   catch(e){AUTHMSG=niceErr(e.message);render(true)}}
 function signOut(){AUTH=null;saveAuth();ISADMIN=false;ST.syncedAt=null;ST.dirty=false;save0();SYNCMSG='';toast('Signed out');back()}
 /* startup */
-loadDbThemes();if(AUTH)syncNow(false);
+loadDbThemes();loadDefaultTheme();if(AUTH)syncNow(false);

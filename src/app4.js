@@ -114,7 +114,8 @@ document.addEventListener('click',e=>{
   case 'syncnow':SYNCMSG='Syncing…';render(true);syncNow(false);break
   case 'publish':publishTheme(($('#pubname')||{}).value).catch(e=>toast(niceErr(e.message)));break
   case 'deltheme':deleteTheme(id).catch(e=>toast(niceErr(e.message)));break
-  case 'pickthemeid':{if(id==='custom'){const t=customBase();ST.myTheme=t;setTheme(t)}else setTheme([...THEMES,...DBTHEMES].find(x=>x.id===id));render(true);break}
+  case 'setdefault':setDefaultTheme(id).catch(e=>toast(niceErr(e.message)));break
+  case 'pickthemeid':{if(id==='sitedefault'){delete ST.theme;save();applyTheme();render(true);break}if(id==='custom'){const t=customBase();ST.myTheme=t;setTheme(t)}else setTheme([...THEMES,...DBTHEMES].find(x=>x.id===id));render(true);break}
   case 'ttext':updateCustom({text:d.v,textc:null});break;
   case 'tacc':updateCustom({accent:d.v});break;
   case 'namesave':{const v=$('#nmi').value;closeSheet('name');window._nameCb(v);break}

@@ -263,14 +263,16 @@ SCREENS.simple=p=>{
 
 /* ---- themes ---- */
 const THEMES=[
- {id:'default',name:'Default',bg:'#fff',dim:0,panel:'245,245,247',op:1,text:'dark',accent:'#0066CC',plain:true},
+ {id:'default',name:'Plain white',bg:'#fff',dim:0,panel:'245,245,247',op:1,text:'dark',accent:'#0066CC',plain:true},
  {id:'night',name:'Night',bg:'#0F0F12',dim:0,panel:'30,30,36',op:.92,text:'light',accent:'#4DA3FF'},
  {id:'sky',name:'Sky',bg:'linear-gradient(160deg,#BFE3FF 0%,#FFF3D6 100%)',dim:0,panel:'255,255,255',op:.72,text:'dark',accent:'#0066CC'},
  {id:'sunset',name:'Sunset',bg:'linear-gradient(160deg,#FF9A76 0%,#7A4C9B 100%)',dim:.1,panel:'24,14,44',op:.6,text:'light',accent:'#FFB454'},
  {id:'sea',name:'Deep sea',bg:'linear-gradient(170deg,#0B3C5D 0%,#0B1F33 100%)',dim:0,panel:'8,28,48',op:.7,text:'light',accent:'#3DD6C6'},
  {id:'paper',name:'Paper',bg:'#EFE6D3',dim:0,panel:'250,244,230',op:.9,text:'dark',accent:'#B3472B'}];
 const ACCENTS=['#0066CC','#D92D20','#2E9E5B','#8A4FC7','#E8B400','#1D1D1F'];
-function curTheme(){return ST.theme||THEMES[0]}
+let DEFTHEME=null;try{DEFTHEME=JSON.parse(localStorage.getItem('skypiedia.deftheme')||'null')}catch(e){}
+const FALLBACK_THEME=()=>THEMES.find(t=>t.id==='sunset');
+function curTheme(){return ST.theme||DEFTHEME||FALLBACK_THEME()}
 function applyTheme(t){
   t=t||curTheme();const h=document.documentElement,s=h.style;
   h.classList.toggle('themed',!t.plain);
@@ -285,7 +287,7 @@ SCREENS.theme=()=>{
   const tile=t=>`<button class="swatch ${cur.id===t.id?'on':''}" style="background:${swatchBg(t)};${t.text==='dark'?'color:#1D1D1F;text-shadow:none':''}" data-act="pickthemeid" data-id="${t.id}">${esc(t.name)}${cur.id===t.id?' ✓':''}</button>`;
   const c=my||{id:'custom',name:'My theme',bg:'#444',dim:.25,panel:'20,20,24',op:.6,text:'light',accent:'#0066CC'};
   return `<div class="top"><button class="back" data-act="back">‹</button><h1>Theme</h1></div>
-  <div class="pad" style="padding-bottom:40px"><div class="lbl">Pick a theme</div><div class="tg">${[...THEMES,...DBTHEMES].map(tile).join('')}</div>
+  <div class="pad" style="padding-bottom:40px"><div class="lbl">Pick a theme</div><div class="tg">${(()=>{const sd={...(DEFTHEME||FALLBACK_THEME()),id:'sitedefault',name:'Site default'};const on=!ST.theme;return `<button class="swatch ${on?'on':''}" style="background:${swatchBg(sd)};${sd.text==='dark'?'color:#1D1D1F;text-shadow:none':''}" data-act="pickthemeid" data-id="sitedefault">Site default${on?' ✓':''}</button>`})()}${[...THEMES,...DBTHEMES].map(tile).join('')}</div>
   <div class="lbl">Make your own</div>
   <button class="swatch ${cur.id==='custom'?'on':''}" style="height:120px;background:${swatchBg(c)}" data-act="pickthemeid" data-id="custom">${my?'My theme':'My theme (add a photo below)'}${cur.id==='custom'?' ✓':''}</button>
   ${c.img?`<div class="lbl">Move the photo to pick what shows</div><div class="crop" id="crop"><div class="cl" style="--bgimg:url(${c.img});--bgpos:${c.px??50}% ${c.py??50}%;--zoom:${c.zoom||1}"></div></div><div class="hint c">Drag the picture. Use zoom to get closer.</div><div class="lbl">Zoom</div><input type="range" min="100" max="300" value="${Math.round((c.zoom||1)*100)}" data-th="zoom">`:''}
@@ -296,7 +298,7 @@ SCREENS.theme=()=>{
   <div class="lbl">Text</div><div class="seg"><button class="${c.text==='dark'?'on':''}" data-act="ttext" data-v="dark">Dark text</button><button class="${c.text==='light'?'on':''}" data-act="ttext" data-v="light">Light text</button></div>
   <div class="lbl">Text color</div><div class="cpick"><input type="color" value="${c.textc||(c.text==='light'?'#F5F5F7':'#1D1D1F')}" data-col="textc"><span>Any color</span></div>
   <div class="lbl">Accent color</div><div class="cpick"><input type="color" value="${c.accent||'#0066CC'}" data-col="accent"><span>Any color</span></div><div class="adots mt">${ACCENTS.map(a=>`<button class="${(c.accent||'#0066CC')===a?'on':''}" style="background:${a};--c:${a}" data-act="tacc" data-v="${a}" aria-label="${a}"></button>`).join('')}</div>
-  ${ISADMIN?`<div class="lbl">Admin: publish for everyone</div><label class="inp plain"><input id="pubname" placeholder="Theme name" maxlength="40"></label><button class="btn mt" data-act="publish">Publish “My theme” as a built-in theme</button>${DBTHEMES.length?`<div class="lbl">Published themes</div>${DBTHEMES.map(x=>`<div class="cell" style="cursor:default"><span>${esc(x.name)}</span><button class="link" data-act="deltheme" data-id="${x.dbid}">Remove</button></div>`).join('')}`:''}`:`<div class="hint mt">Your own theme saves on this device${AUTH?' and your account':''}. Sign in under Settings to sync it.</div>`}</div>`};
+  ${ISADMIN?`<div class="lbl">Admin: publish for everyone</div><label class="inp plain"><input id="pubname" placeholder="Theme name" maxlength="40"></label><button class="btn mt" data-act="publish">Publish “My theme” as a built-in theme</button>${DBTHEMES.length?`<div class="lbl">Published themes</div>${DBTHEMES.map(x=>`<div class="cell" style="cursor:default"><span>${esc(x.name)}</span><span><button class="link" data-act="setdefault" data-id="${x.dbid}">${DEFID===x.dbid?'✓ Default':'Make default'}</button> <button class="link" data-act="deltheme" data-id="${x.dbid}">Remove</button></span></div>`).join('')}`:''}`:`<div class="hint mt">Your own theme saves on this device${AUTH?' and your account':''}. Sign in under Settings to sync it.</div>`}</div>`};
 const rgbHex=p=>'#'+(p||'20,20,24').split(',').map(n=>(+n).toString(16).padStart(2,'0')).join('');
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
 function customBase(){return ST.myTheme||{id:'custom',name:'My theme',bg:'#444',dim:.25,panel:'20,20,24',op:.6,text:'light',accent:'#0066CC'}}
