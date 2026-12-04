@@ -275,3 +275,6 @@ html.themed .sheet.cardsheet{background:rgba(var(--panelrgb),calc(var(--panelop)
 .addhd .lft{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .addhd .lft .tn{flex:none}
 .addhd .lft .tl{font-size:11px}
+
+.linfo{margin:10px 0 4px}
+.linfo .stats{display:flex;flex-wrap:wrap;gap:6px}
