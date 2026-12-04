@@ -113,7 +113,12 @@ document.addEventListener('click',e=>{
   case 'archiveit':{listById(id).archived=true;save();closeSheet();stack.pop();render();toast('Moved to archive');break}
   case 'pickcover':{closeSheet('menu');const l=listById(id);const ids=[l.leader,...Object.keys(l.cards)];sheet('Choose the cover',`<div class="hint">Tap a card. To use a specific art, open the card and pick “Use this art as the deck cover”.</div><div class="hand">${ids.map(i=>`<div data-act="cover" data-deck="${id}" data-v="${BY[i].ver[0][0]}"><img loading="lazy" src="${img(BY[i].ver[0][0])}" alt="${esc(BY[i].name)}"></div>`).join('')}</div>`,'cover');break}
   case 'cover':{const l=listById(d.deck);l.cover=d.v;save();closeSheet();render(true);toast('Cover set');break}
-  case 'copylist':{closeSheet('menu');const t=exportText(listById(id));sheet('Deck list',`<textarea id="exp" readonly style="width:100%;height:220px;border:1px solid #D2D2D7;border-radius:12px;padding:10px;font:14px ui-monospace,Menlo,monospace">${esc(t)}</textarea><button class="btn mt" data-act="docopy">Copy</button><div class="hint mt">Format: count x card number, Leader first.</div>`,'exp');break}
+  case 'impdeck':importSheet(id);break
+  case 'doimport':runImport(id,d.m);break
+  case 'expdeck':exportSheet(id,'sim');break
+  case 'expfmt':exportSheet(id,d.v);break
+  case 'copylist':{closeSheet('menu');exportSheet(id,'sim');break}
+  case 'copylist_old':{closeSheet('menu');const t=exportText(listById(id));sheet('Deck list',`<textarea id="exp" readonly style="width:100%;height:220px;border:1px solid #D2D2D7;border-radius:12px;padding:10px;font:14px ui-monospace,Menlo,monospace">${esc(t)}</textarea><button class="btn mt" data-act="docopy">Copy</button><div class="hint mt">Format: count x card number, Leader first.</div>`,'exp');break}
   case 'docopy':{const t=$('#exp');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}toast('Copied');break}
   case 'buyfrom':{closeSheet('menu');const l=listById(id);const L=mkList('buy',null,'Buy: '+l.name);L.from=id;let k=0;Object.entries(l.cards).forEach(([cid,n])=>{const miss=Math.max(0,n-ownedN(cid));if(miss){L.cards[cid]={need:miss,have:0};k++}});if(!k){ST.lists.pop();save();toast('You own every card in this deck');break}save();go('simple',{id:L.id});break}
   case 'have':{const l=listById(d.l);const x=l.cards[id];x.have=Math.max(0,x.have+(+d.d));save();render(true);break}

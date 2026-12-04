@@ -617,6 +617,7 @@ SCREENS.deck=p=>{
   return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">${esc(d.name)}</h1><button class="x" data-act="deckmenu" data-id="${d.id}" aria-label="More">⋯</button></div>
   <div class="pad"><div class="ghead mt" data-act="leader" data-id="${d.leader}">${skull(ld.col.split(''),38)}<div><h2 style="font-size:20px">${esc(ld.name)}</h2><small style="font-size:13px">${esc(colorNames(ld))} · see this Leader’s cards ›${d.status==='completed'?' · ✓ Completed':''}</small></div></div>
   <div style="display:flex;align-items:center;gap:10px;margin-top:12px"><div style="flex:1;height:8px;border-radius:4px;background:#E5E5EA;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,n*2)}%;background:${n===50?'#1D7F45':'var(--accent)'}"></i></div><b>${n}/50</b></div>
+  <div class="acts2 mt"><button class="btn sec" data-act="impdeck" data-id="${d.id}">Import</button><button class="btn sec" data-act="expdeck" data-id="${d.id}">Export</button></div>
   ${iss.length?`<div class="warn"><b>Check:</b><br>${iss.map(esc).join('<br>')}</div>`:'<div class="good">✓ Legal 50-card deck (Standard, '+esc(DATA.asOf)+' list)</div>'}</div>
   <div class="tabs">${tab('cards','Cards')}${tab('stats','Stats')}${tab('hand','Sample hand')}</div>
   <div class="pad" style="padding-bottom:110px">${body}</div>
@@ -624,6 +625,58 @@ SCREENS.deck=p=>{
 function deckMenu(id){
   const d=listById(id);
   sheet('Deck options',`<div class="acts"><button class="btn sec" data-act="status" data-id="${id}" data-v="${d.status==='completed'?'cooking':'completed'}">${d.status==='completed'?'Move back to Cooking':'Mark as Completed'}</button><button class="btn sec" data-act="rename" data-id="${id}">Rename</button><button class="btn sec" data-act="pickcover" data-id="${id}">Choose cover card</button><button class="btn sec" data-act="copylist" data-id="${id}">Copy deck list (text)</button><button class="btn sec" data-act="buyfrom" data-id="${id}">Make a buy list for what I’m missing</button><button class="btn danger" data-act="archiveit" data-id="${id}">Move to archive</button></div>`,'menu')}
+
+/* ---- import / export ---- */
+let EXPF='sim';
+const NAMEIDX=(()=>{const m={},sc=c=>(c.cat!=='Leader')*4+legal(c)*2+(c.ver.length>2);for(const c of CARDS){const k=norm(c.name);if(!m[k]||sc(c)>sc(m[k]))m[k]=c}return m})();
+function normId(s){s=String(s).toUpperCase().replace(/_[PR]\d+$/,'');const m=s.match(/^([A-Z]{1,3})(\d{1,2})-(\d{3})$/);if(m)return m[1]+m[2].padStart(2,'0')+'-'+m[3];return s}
+function parseDeckText(text){
+  const out={cards:{},leader:null,bad:[]};const bump=(c,n)=>{if(c.cat==='Leader'){if(!out.leader)out.leader=c.id}else out.cards[c.id]=(out.cards[c.id]||0)+n};
+  let arr=null;try{const j=JSON.parse(text);if(Array.isArray(j))arr=j}catch(e){}
+  if(arr){for(const x of arr){const id=normId(typeof x==='string'?x:(x&&(x.id||x.cardNumber||x.card))||'');const c=BY[id];if(c)bump(c,(x&&x.count)||1);else out.bad.push(String(typeof x==='string'?x:JSON.stringify(x)).slice(0,40))}return out}
+  for(let line of text.split(/\r?\n/)){
+    line=line.trim().replace(/(\d)\s*[x×]\s*(?=[A-Za-z])/g,'$1 ');if(!line||/^(\/\/|#)/.test(line))continue;
+    if(/^(leader|characters?|events?|stages?|deck|main deck|extra|sideboard|don.*)\b[^a-z0-9]*[\d()\s]*$/i.test(line))continue;
+    const im=line.toUpperCase().match(/(?<![A-Z])([A-Z]{1,3}\d{1,2}-\d{3})(?:_[PR]\d+)?(?!\d)/);
+    let rest=im?line.replace(im[0],' ').replace(/\(\s*\)/g,' '):line;
+    const cm=rest.match(/(\d+)\s*[x×]|[x×]\s*(\d+)\b|^\s*(\d+)\b|\b(\d+)\s*$/i);
+    const n=cm?+(cm[1]||cm[2]||cm[3]||cm[4]):1;
+    let c=im?BY[normId(im[1])]:null;
+    if(!c){const nm=rest.replace(/(\d+)\s*[x×]|[x×]\s*(\d+)\b|^\s*\d+\b|\b\d+\s*$/gi,' ').replace(/[()\[\]:,]/g,' ');c=NAMEIDX[norm(nm.trim())]}
+    if(c)bump(c,Math.max(1,Math.min(n,50)));else out.bad.push(line.slice(0,40))}
+  return out}
+function importSheet(id){
+  sheet('Import a deck list',`<div class="hint">Paste a list from a deck builder or simulator. These all work: <b>4xOP01-016</b> · <b>4 OP01-016</b> · <b>4 Nami (OP01-016)</b> · <b>4 Nami</b> · a JSON list of card numbers. Put the Leader in the list too.</div>
+  <textarea id="imp" placeholder="1xOP11-040&#10;4xOP11-041&#10;..." style="width:100%;height:200px;margin-top:10px;border:1px solid #D2D2D7;border-radius:12px;padding:10px;font:14px ui-monospace,Menlo,monospace;background:rgba(255,255,255,.9);color:#1D1D1F"></textarea>
+  <div class="acts mt"><button class="btn" data-act="doimport" data-id="${id}" data-m="add">Add to this build</button><button class="btn sec" data-act="doimport" data-id="${id}" data-m="replace">Replace this build</button></div><div class="hint mt" id="impmsg"></div>`,'imp')}
+function runImport(id,mode){
+  const d=listById(id);const t=$('#imp').value;if(!t.trim()){$('#impmsg').textContent='Paste a list first.';return}
+  const r=parseDeckText(t);const ids=Object.keys(r.cards);
+  if(!ids.length&&!r.leader){$('#impmsg').textContent='I couldn’t read any cards. Try the 4xOP01-016 style.';return}
+  if(mode==='replace')d.cards={};
+  let n=0,capped=0;for(const cid of ids){const want=r.cards[cid];const have=d.cards[cid]||0;const to=Math.min(4,have+want);if(have+want>4)capped++;if(to>have){d.cards[cid]=to;n+=to-have}}
+  let lmsg='';
+  if(r.leader&&r.leader!==d.leader){if(mode==='replace'||!Object.keys(d.cards).length||true){d.leader=r.leader;lmsg=` Leader set to ${BY[r.leader].name}.`}}
+  d.ts=Date.now();save();closeSheet('imp');render(true);
+  toast(`Added ${n} card${n===1?'':'s'}.${lmsg}`);
+  if(r.bad.length||capped)setTimeout(()=>sheet('Import notes',`${r.bad.length?`<div class="warn"><b>${r.bad.length} line${r.bad.length>1?'s':''} not recognised</b><br>${r.bad.slice(0,8).map(esc).join('<br>')}${r.bad.length>8?'<br>…':''}</div>`:''}${capped?`<div class="warn"><b>${capped} card${capped>1?'s':''} capped at 4 copies</b></div>`:''}`,'impnotes'),300)}
+function expText(d,f){
+  const L=d.leader?[{c:BY[d.leader],n:1}]:[];const rows=[...L,...deckCards(d)];
+  if(f==='sim')return rows.map(({c,n})=>`${n}x${c.id}`).join('\n');
+  if(f==='names')return rows.map(({c,n})=>`${n} ${c.name} (${c.id})`).join('\n');
+  return rows.map(({c,n})=>`${n} ${c.name}`).join('\n')}
+function exportSheet(id,f){
+  const d=listById(id);EXPF=f||EXPF;
+  const T=[['sim','Sim (4xOP01-016)'],['names','Names + numbers'],['plain','Names only'],['image','Image']];
+  const tabs=`<div class="tabs" style="padding:0 0 10px;overflow-x:auto">${T.map(t=>`<button class="tab ${EXPF===t[0]?'on':''}" data-act="expfmt" data-id="${id}" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+  let body;
+  if(EXPF==='image'){
+    const cards=deckCards(d);
+    body=`<div id="expimg" style="background:#fff;color:#1D1D1F;border-radius:14px;padding:12px"><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><img referrerpolicy="no-referrer" src="${img(BY[d.leader].ver[0][0])}" style="width:64px;border-radius:6px"><div><b style="font-size:18px">${esc(d.name)}</b><br><span style="font-size:13px;color:#6E6E73">${esc(BY[d.leader].name)} · ${dprog(d)}/50 cards</span></div></div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">${cards.map(({c,n})=>`<div style="position:relative"><img referrerpolicy="no-referrer" src="${img(c.ver[0][0])}" style="width:100%;border-radius:4px;display:block;background:#E9E9ED;aspect-ratio:5/7;object-fit:cover"><b style="position:absolute;right:2px;bottom:2px;background:#000c;color:#fff;border-radius:9px;padding:0 6px;font-size:12px">×${n}</b></div>`).join('')}</div></div>
+    <div class="hint mt">Take a screenshot of the box above to save or share your deck. Card art is marked SAMPLE in this preview.</div>`}
+  else body=`<textarea id="exp" readonly style="width:100%;height:240px;border:1px solid #D2D2D7;border-radius:12px;padding:10px;font:14px ui-monospace,Menlo,monospace;background:rgba(255,255,255,.9);color:#1D1D1F">${esc(expText(d,EXPF))}</textarea><button class="btn mt" data-act="docopy">Copy</button>`;
+  sheet('Export deck',tabs+body,'exp')}
 function exportText(d){const ld=BY[d.leader];return `1x${d.leader}\n`+deckCards(d).map(({c,n})=>`${n}x${c.id}`).join('\n')}
 
 /* ---- builds hub for a Leader ---- */
@@ -822,7 +875,12 @@ document.addEventListener('click',e=>{
   case 'archiveit':{listById(id).archived=true;save();closeSheet();stack.pop();render();toast('Moved to archive');break}
   case 'pickcover':{closeSheet('menu');const l=listById(id);const ids=[l.leader,...Object.keys(l.cards)];sheet('Choose the cover',`<div class="hint">Tap a card. To use a specific art, open the card and pick “Use this art as the deck cover”.</div><div class="hand">${ids.map(i=>`<div data-act="cover" data-deck="${id}" data-v="${BY[i].ver[0][0]}"><img loading="lazy" src="${img(BY[i].ver[0][0])}" alt="${esc(BY[i].name)}"></div>`).join('')}</div>`,'cover');break}
   case 'cover':{const l=listById(d.deck);l.cover=d.v;save();closeSheet();render(true);toast('Cover set');break}
-  case 'copylist':{closeSheet('menu');const t=exportText(listById(id));sheet('Deck list',`<textarea id="exp" readonly style="width:100%;height:220px;border:1px solid #D2D2D7;border-radius:12px;padding:10px;font:14px ui-monospace,Menlo,monospace">${esc(t)}</textarea><button class="btn mt" data-act="docopy">Copy</button><div class="hint mt">Format: count x card number, Leader first.</div>`,'exp');break}
+  case 'impdeck':importSheet(id);break
+  case 'doimport':runImport(id,d.m);break
+  case 'expdeck':exportSheet(id,'sim');break
+  case 'expfmt':exportSheet(id,d.v);break
+  case 'copylist':{closeSheet('menu');exportSheet(id,'sim');break}
+  case 'copylist_old':{closeSheet('menu');const t=exportText(listById(id));sheet('Deck list',`<textarea id="exp" readonly style="width:100%;height:220px;border:1px solid #D2D2D7;border-radius:12px;padding:10px;font:14px ui-monospace,Menlo,monospace">${esc(t)}</textarea><button class="btn mt" data-act="docopy">Copy</button><div class="hint mt">Format: count x card number, Leader first.</div>`,'exp');break}
   case 'docopy':{const t=$('#exp');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}toast('Copied');break}
   case 'buyfrom':{closeSheet('menu');const l=listById(id);const L=mkList('buy',null,'Buy: '+l.name);L.from=id;let k=0;Object.entries(l.cards).forEach(([cid,n])=>{const miss=Math.max(0,n-ownedN(cid));if(miss){L.cards[cid]={need:miss,have:0};k++}});if(!k){ST.lists.pop();save();toast('You own every card in this deck');break}save();go('simple',{id:L.id});break}
   case 'have':{const l=listById(d.l);const x=l.cards[id];x.have=Math.max(0,x.have+(+d.d));save();render(true);break}
