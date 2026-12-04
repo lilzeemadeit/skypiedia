@@ -13,7 +13,7 @@ function curId(){return stack[stack.length-1].p.id}
 function setSearch(extra){S=Object.assign(newS(),extra||{})}
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.dataset.col){const cb=customBase(),v=t.value,k=t.dataset.col;setTheme(ST.myTheme={...cb,id:'custom',...(k==='panel'?{panel:hexRgb(v)}:k==='textc'?{textc:v}:{accent:v})});return}
+  if(t.dataset.col){const cb=customBase(),v=t.value,k=t.dataset.col;setTheme(ST.myTheme={...cb,id:'custom',...(k==='panel'?{panel:hexRgb(v)}:k==='textc'?{textc:v}:k==='mutedc'?{mutedc:v}:{accent:v})});return}
   if(t.dataset.th==='zoom'){const cb=customBase();const z=+t.value/100;setTheme(ST.myTheme={...cb,zoom:z,id:'custom'});const cl=document.querySelector('.crop .cl');if(cl)cl.style.setProperty('--zoom',z);return}
   if(t.dataset.th){const v=+t.value/100;const cb=customBase();if(t.dataset.th==='shade'){const s=+t.value;setTheme(ST.myTheme={...cb,panel:`${s},${s},${s}`,id:'custom'});return}
   if(t.dataset.th==='dim')setTheme(ST.myTheme={...cb,dim:v,id:'custom'});else setTheme(ST.myTheme={...cb,op:v,id:'custom'});return}
@@ -118,7 +118,8 @@ document.addEventListener('click',e=>{
   case 'deltheme':deleteTheme(id).catch(e=>toast(niceErr(e.message)));break
   case 'setdefault':setDefaultTheme(id).catch(e=>toast(niceErr(e.message)));break
   case 'pickthemeid':{if(id==='sitedefault'){delete ST.theme;save();applyTheme();render(true);break}if(id==='custom'){const t=customBase();ST.myTheme=t;setTheme(t)}else setTheme([...THEMES,...DBTHEMES].find(x=>x.id===id));render(true);break}
-  case 'ttext':updateCustom({text:d.v,textc:null});break;
+  case 'ttext':updateCustom({text:d.v,textc:null,mutedc:null});break;
+  case 'tmuted0':updateCustom({mutedc:null});break;
   case 'tacc':updateCustom({accent:d.v});break;
   case 'namesave':{const v=$('#nmi').value;closeSheet('name');window._nameCb(v);break}
   case 'confirmgo':closeSheet('confirm');window._cf();break;
