@@ -53,6 +53,7 @@ document.addEventListener('click',e=>{
   case 'edit':editSheet();break;
   case 'editdone':closeSheet('edit');S.tab='all';render();break;
   case 'tab':S.tab=d.v;repaintResults();break;
+  case 'unhide':{S.colors=[];S.legal=false;S.cost=[0,10];S.power=null;S.counter='any';S.tab='all';render();break}
   case 'view':{VIEW=d.v;document.querySelectorAll('[data-act=view]').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));paintRows($('.screen',app()));break}
   case 'more':{SHOWN+=60;paintRows($('.screen',app()));break}
   case 'card':{const ctx={};if(d.deck)ctx.deck=d.deck;cardPopup(id,d.v,ctx);break}

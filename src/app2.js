@@ -98,6 +98,22 @@ function tileHTML2(x){
     ${x.vl?`<span class="vtag">${esc(x.vl.split(' · ')[0])}</span>`:''}
     <button class="cplus ${nn?'n':''}" data-act="plus" data-id="${c.id}" data-v="${x.v}" aria-label="Add">${nn||'+'}</button>
     ${w?`<span class="why">${esc(w)}</span>`:''}</div>`}
+
+function hiddenInfo(){
+  const rel={...S,colors:[],legal:false,cost:[0,10],power:null,counter:'any',addTo:null};
+  const all=runSearch(rel);const vis=new Set(runSearch(S).map(c=>c.id));
+  const n={leader:0,color:0,legal:0,numbers:0};
+  const deckAdd=S.addTo&&(ST.lists.find(l=>l.id===S.addTo)||{}).type==='deck';
+  for(const c of all){if(vis.has(c.id))continue;
+    if(deckAdd&&c.cat==='Leader')n.leader++;
+    else if(S.colors.length&&!c.col.split('').some(x=>S.colors.includes(x)))n.color++;
+    else if(S.legal&&!legal(c))n.legal++;
+    else n.numbers++}
+  const tot=n.leader+n.color+n.legal+n.numbers;if(!tot)return'';
+  const bits=[];
+  if(n.color)bits.push(`${n.color} in other colors`);if(n.legal)bits.push(`${n.legal} not legal in Standard`);if(n.numbers)bits.push(`${n.numbers} outside your cost, power or counter`);if(n.leader)bits.push(`${n.leader} Leader${n.leader>1?'s':''} (can’t go in a deck)`);
+  const canShow=n.color+n.legal+n.numbers>0;
+  return `<div class="pad"><div class="warn" style="margin:8px 0 0"><b>${tot} more card${tot>1?'s':''} match${tot>1?'':'es'} your terms but ${tot>1?'are':'is'} hidden:</b> ${bits.join(', ')}.${canShow?` <button class="link" data-act="unhide" style="padding:0 0 0 6px">Show them</button>`:''}</div></div>`}
 let SHOWN=60,CUR=[];
 function resultsInner(){
   const base=runSearch(S);const tt=tabsFor();
@@ -112,7 +128,7 @@ SCREENS.results=()=>{
   <div class="pad" style="text-align:right"><button class="link" data-act="adv">Advanced search ›</button></div>
   ${S.tagTo?`<div class="mode">Tagging to <b>${esc(BY[S.tagTo].name)}</b> — tap + to tag or untag.</div>`:''}${S.addTo?`<div class="mode">Adding to <b>${esc((ST.lists.find(l=>l.id===S.addTo)||{}).name||'')}</b> — tap + to add a copy.</div>`:''}
   <div class="pad" style="display:flex;justify-content:flex-end;margin-top:6px"><div class="seg" style="width:150px"><button class="${VIEW==='grid'?'on':''}" data-act="view" data-v="grid">Cards</button><button class="${VIEW==='list'?'on':''}" data-act="view" data-v="list">List</button></div></div>
-  <div id="tabs">${r.tabs}</div>
+  <div id="tabs">${r.tabs}</div>${hiddenInfo()}
   <div class="pad" id="rows"></div><div class="more" id="more"></div>`};
 function paintRows(scr,keep){
   const rows=$('#rows',scr);if(!rows)return;
