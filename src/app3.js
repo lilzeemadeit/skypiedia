@@ -31,7 +31,7 @@ function cardPopup(id,v,ctx={}){
   const tg=Object.entries(ST.tags).filter(([l,a])=>a.includes(id)).map(([l])=>l);
   const dseq=ctx.deck?[listById(ctx.deck).leader,...deckCards(listById(ctx.deck)).map(x=>x.c.id)]:[];const di=dseq.indexOf(id);
   const nav=dseq.length>1?`<button class="cnav l" data-act="cnav" data-d="-1" aria-label="Previous card">‹</button><button class="cnav r" data-act="cnav" data-d="1" aria-label="Next card">›</button>`:'';
-  const html=`<div class="cwrap">${nav}<img referrerpolicy="no-referrer" class="cardimg" id="pimg" src="${img(v)}" alt="${esc(c.name)}" onerror="this.style.opacity=.3"></div>${dseq.length>1&&di>=0?`<div class="hint c" style="margin:-4px 0 8px">${di+1} of ${dseq.length} · swipe, tap the sides or use ← →</div>`:''}
+  const html=`<div class="cwrap">${nav}<img referrerpolicy="no-referrer" class="cardimg" id="pimg" src="${img(v)}" alt="${esc(c.name)}" onerror="this.style.opacity=.3"></div>
   ${c.ver.length>1?`<div class="hint">${c.ver.length} versions — ${ctx.deck?'tap one to use it in this deck':'tap to switch'}</div><div class="vers">${c.ver.map(x=>`<button class="ver ${x[0]===v?'on':''}" data-act="pv" data-id="${id}" data-v="${x[0]}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(x[0])}" alt=""><small>${esc(x[1]||'')}<br>${esc(x[2]||'')}</small></button>`).join('')}</div>`:''}
   <div style="font-size:12px;color:var(--muted)">${c.id} · ${c.cat}</div>
   <h3 style="margin:2px 0 6px;font-size:22px">${esc(c.name)}</h3>
