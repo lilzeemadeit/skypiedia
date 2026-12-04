@@ -278,3 +278,6 @@ html.themed .sheet.cardsheet{background:rgba(var(--panelrgb),calc(var(--panelop)
 
 .linfo{margin:10px 0 4px}
 .linfo .stats{display:flex;flex-wrap:wrap;gap:6px}
+
+.tlink{color:var(--accent,#0066CC);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer}
+a.pill.tlink{text-decoration:none;border:1px solid var(--accent,#0066CC)}

@@ -17,6 +17,17 @@ function addCard(lid,cid,d){
   if(n<=0)delete L.cards[cid];else L.cards[cid]=n;
   L.ts=Date.now();save();return Math.max(n,0)}
 function ownedN(id){return ST.owned[id]||0}
+/* ---- tappable card text ---- */
+let NAMESET=null;
+const tl=(k,v,label,cls)=>`<a href="#" class="tlink ${cls||''}" data-act="tlink" data-k="${k}" data-v="${esc(v)}">${label==null?esc(v):label}</a>`;
+function linkText(s){
+  if(!NAMESET)NAMESET=new Set(CARDS.map(c=>c.name));
+  return esc(s).replace(/\[([^\]]+)\]|\{([^}]+)\}/g,(m,b,t)=>{
+    if(t){const v=t.replace(/&#39;/g,"'").replace(/&amp;/g,'&');return '{'+tl('type',v,esc(v))+'}'}
+    const v=b.replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+    const k=HAS.includes(v)?'has':NAMESET.has(v)?'nameinc':'mention';
+    return '['+tl(k,v,esc(v))+']'})}
+const typeLinks=ts=>ts.map(t=>tl('type',t)).join(' / ');
 /* ---- card popup ---- */
 function legalWhy(c){
   const b=c.block==null?'no block listed':'Block '+c.block+' (highest of all printings)';
@@ -43,10 +54,10 @@ function cardPopup(id,v,ctx={}){
   ${c.ver.length>1?`<div class="hint">${c.ver.length} versions — ${ctx.deck?'tap one to use it in this deck':'tap to switch'}</div><div class="vers">${c.ver.map(x=>`<button class="ver ${x[0]===v?'on':''}" data-act="pv" data-id="${id}" data-v="${x[0]}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(x[0])}" alt=""><small>${esc(x[1]||'')}<br>${esc(x[2]||'')}</small></button>`).join('')}</div>`:''}
   <div style="font-size:12px;color:var(--muted)">${c.id} · ${c.cat}</div>
   <h3 style="margin:2px 0 6px;font-size:22px">${esc(c.name)}</h3>
-  <div class="stats">${c.col.split('').map(x=>`<span class="pill" style="background:${HEX[x]};color:#fff">${CNAME[x]}</span>`).join('')}${c.cost!=null?`<span class="pill">Cost ${c.cost}</span>`:''}${c.power?`<span class="pill">Power ${c.power}</span>`:''}${c.counter?`<span class="pill">Counter +${c.counter}</span>`:''}${c.attrs.map(a=>`<span class="pill">${esc(a)}</span>`).join('')}<span class="pill" style="${legal(c)?'color:#1D7F45':'color:#B42318'}">${BANNED.has(c.id)?'Banned':legal(c)?'Legal':'Not legal'}</span></div>
-  ${c.types.length?`<div class="hint">${esc(c.types.join(' / '))}</div>`:''}
+  <div class="stats">${c.col.split('').map(x=>`<span class="pill" style="background:${HEX[x]};color:#fff">${CNAME[x]}</span>`).join('')}${c.cost!=null?`<span class="pill">Cost ${c.cost}</span>`:''}${c.power?`<span class="pill">Power ${c.power}</span>`:''}${c.counter?`<span class="pill">Counter +${c.counter}</span>`:''}${c.attrs.map(a=>tl('attr',a,esc(a),'pill')).join('')}<span class="pill" style="${legal(c)?'color:#1D7F45':'color:#B42318'}">${BANNED.has(c.id)?'Banned':legal(c)?'Legal':'Not legal'}</span></div>
+  ${c.types.length?`<div class="hint">${typeLinks(c.types)}</div>`:''}
   ${(()=>{const w=legalWhy(c);return `<div class="${w.ok?'good':'warn'}" style="margin:8px 0">${w.ok?'✓':'✗'} ${esc(w.t)}</div>`})()}
-  ${c.text?`<div class="efx">${esc(c.text)}</div>`:''}${c.trig?`<div class="efx">${esc(c.trig)}</div>`:''}
+  ${c.text?`<div class="efx">${linkText(c.text)}</div>`:''}${c.trig?`<div class="efx">${linkText(c.trig)}</div>`:''}
   ${c.alias.length?`<div class="hint">Also counts as: ${c.alias.map(esc).join(', ')}</div>`:''}
   <div class="cell" style="cursor:default"><span>I own</span><span class="v stepper"><button data-act="own" data-id="${id}" data-d="-1">−</button><b id="ownn">${own}</b><button data-act="own" data-id="${id}" data-d="1">+</button></span></div>
   ${tg.length?`<div class="hint mt">Tagged to: ${tg.map(l=>`<a href="#" data-act="leader" data-id="${l}">${esc(BY[l].name)}</a>`).join(', ')}</div>`:''}
@@ -271,7 +282,7 @@ SCREENS.leader=p=>{
   const items=Object.entries(map).map(([id,x])=>({c:BY[id],x})).sort((a,b)=>(a.c.cost??99)-(b.c.cost??99)||a.c.name.localeCompare(b.c.name));
   return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">${esc(ld.name)}</h1><button class="btn small sec" data-act="card" data-id="${ld.id}">Leader card</button></div>
   <div class="pad"><div class="ghead mt" style="cursor:default">${skull(ld.col.split(''))}<div><h2>${esc(ld.name)}</h2><small>${ld.col.split('').map(x=>`<span style="color:${HEX[x]}">${CNAME[x]}</span>`).join(' · ')}</small></div></div>
-  <div class="linfo"><div class="stats">${ld.cost!=null?`<span class="pill">Life ${ld.cost}</span>`:''}${ld.power?`<span class="pill">Power ${ld.power}</span>`:''}${(ld.attrs||[]).map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div>${ld.types&&ld.types.length?`<div class="hint" style="margin:6px 2px">${esc(ld.types.join(' / '))}</div>`:''}${ld.text?`<div class="efx">${esc(ld.text)}</div>`:''}${ld.trig?`<div class="efx">${esc(ld.trig)}</div>`:''}${ld.alias&&ld.alias.length?`<div class="hint" style="margin:6px 2px">Also counts as: ${ld.alias.map(esc).join(', ')}</div>`:''}</div>
+  <div class="linfo"><div class="stats">${ld.cost!=null?`<span class="pill">Life ${ld.cost}</span>`:''}${ld.power?`<span class="pill">Power ${ld.power}</span>`:''}${(ld.attrs||[]).map(x=>tl('attr',x,esc(x),'pill')).join('')}</div>${ld.types&&ld.types.length?`<div class="hint" style="margin:6px 2px">${typeLinks(ld.types)}</div>`:''}${ld.text?`<div class="efx">${linkText(ld.text)}</div>`:''}${ld.trig?`<div class="efx">${linkText(ld.trig)}</div>`:''}${ld.alias&&ld.alias.length?`<div class="hint" style="margin:6px 2px">Also counts as: ${ld.alias.map(esc).join(', ')}</div>`:''}</div>
   <button class="btn mt" data-act="newbuild" data-l="${p.id}">＋ New build with ${esc(ld.name)}</button>
   ${decks.length?`<div class="lbl">Deck builds</div><div class="tiles">${decks.map(tileHTML).join('')}</div>`:''}
   <div class="lbl">Cards for this Leader (${items.length})</div><div class="hint">Everything tagged to ${esc(ld.name)} plus every card in a deck build under this Leader.</div>
