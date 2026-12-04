@@ -81,8 +81,13 @@ document.addEventListener('click',e=>{
   case 'unarchive':listById(id).archived=false;save();render();break;
   case 'del':confirmSheet('Delete this list for good?',()=>{ST.lists=ST.lists.filter(l=>l.id!==id);save();closeSheet();render()});break;
   case 'mk':{
-    if(d.t==='deck')leaderPicker(l=>{closeSheet('leader');const L=mkList('deck',l);DTAB='cards';HAND=null;go('deck',{id:L.id},true)},'Pick your Leader');
+    if(d.t==='deck')leaderPicker(l=>{closeSheet('leader');go('builds',{leader:l},true)},'Pick your Leader');
     else nameSheet(d.t==='buy'?'Name your buy list':'Name your wish list','e.g. '+(d.t==='buy'?'Locals Saturday':'Someday'),'',n=>{const L=mkList(d.t,null,n.trim()||(d.t==='buy'?'Buy list':'Wish list'));go('simple',{id:L.id},true)});break}
+  case 'newbuild':{const l=d.l;const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===l).length;nameSheet('Name your build','e.g. Locals deck',BY[l].name+' build'+(k?' '+(k+1):''),n=>{const L=mkList('deck',l,n.trim()||BY[l].name+' build');DTAB='cards';HAND=null;go('deck',{id:L.id})});break}
+  case 'changebuild':{const cur=listById(S.addTo);const opts=ST.lists.filter(x=>!x.archived&&x.type===cur.type&&(cur.type!=='deck'||x.leader===cur.leader));
+    sheet('Add to which '+({deck:'build',buy:'buy list',wish:'wish list'}[cur.type])+'?',opts.map(x=>`<div class="lrow" data-act="setbuild" data-id="${x.id}"><span class="mid"><b>${esc(x.name)}</b><span class="hint">${x.type==='deck'?dprog(x)+'/50':listCount(x)+' cards'}</span></span>${x.id===cur.id?'<span class="tag deck">Current</span>':''}</div>`).join('')+(cur.type==='deck'?`<button class="btn line mt" data-act="newbuildsearch" data-l="${cur.leader}">＋ New build</button>`:''),'pick');break}
+  case 'setbuild':{S.addTo=id;closeSheet();const top=stack[stack.length-1].name;if(top==='search'||top==='results')render();break}
+  case 'newbuildsearch':{closeSheet();const l=d.l;const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===l).length;nameSheet('Name your build','e.g. Locals deck',BY[l].name+' build '+(k+1),n=>{const L=mkList('deck',l,n.trim()||BY[l].name+' build');S.addTo=L.id;render()});break}
   case 'namesave':{const v=$('#nmi').value;closeSheet('name');window._nameCb(v);break}
   case 'confirmgo':closeSheet('confirm');window._cf();break;
   /* deck */

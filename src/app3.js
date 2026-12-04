@@ -128,11 +128,20 @@ SCREENS.deck=p=>{
   ${iss.length?`<div class="warn"><b>Check:</b><br>${iss.map(esc).join('<br>')}</div>`:'<div class="good">✓ Legal 50-card deck (Standard, '+esc(DATA.asOf)+' list)</div>'}</div>
   <div class="tabs">${tab('cards','Cards')}${tab('stats','Stats')}${tab('hand','Sample hand')}</div>
   <div class="pad" style="padding-bottom:110px">${body}</div>
-  <div class="foot"><button class="btn" data-act="adddeck" data-id="${d.id}">Add cards</button></div>`};
+  <div class="foot"><button class="btn" data-act="adddeck" data-id="${d.id}">Add cards to this build</button></div>`};
 function deckMenu(id){
   const d=listById(id);
   sheet('Deck options',`<div class="acts"><button class="btn sec" data-act="rename" data-id="${id}">Rename</button><button class="btn sec" data-act="pickcover" data-id="${id}">Choose cover card</button><button class="btn sec" data-act="copylist" data-id="${id}">Copy deck list (text)</button><button class="btn sec" data-act="buyfrom" data-id="${id}">Make a buy list for what I’m missing</button><button class="btn danger" data-act="archiveit" data-id="${id}">Move to archive</button></div>`,'menu')}
 function exportText(d){const ld=BY[d.leader];return `1x${d.leader}\n`+deckCards(d).map(({c,n})=>`${n}x${c.id}`).join('\n')}
+
+/* ---- builds hub for a Leader ---- */
+SCREENS.builds=p=>{
+  const ld=BY[p.leader];const ds=ST.lists.filter(l=>l.type==='deck'&&l.leader===p.leader&&!l.archived).sort((a,b)=>(b.ts||0)-(a.ts||0));
+  return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">Pick a build</h1></div>
+  <div class="pad"><div class="ghead mt" style="cursor:default">${skull(ld.col.split(''))}<div><h2>${esc(ld.name)}</h2><small>${ld.col.split('').map(x=>`<span style="color:${HEX[x]}">${CNAME[x]}</span>`).join(' <span style="color:#888">·</span> ')}</small></div></div>
+  <button class="big p mt" data-act="newbuild" data-l="${p.leader}" style="height:78px"><span class="ic">＋</span><span><b>New build</b><small>Start a fresh ${esc(ld.name)} deck</small></span></button>
+  <div class="lbl">${ds.length?'Or continue one of your builds':'No builds with this Leader yet'}</div>
+  ${ds.map(d=>`<div class="lrow" data-act="open" data-id="${d.id}"><span class="mid"><b style="font-size:16px">${esc(d.name)}</b><span class="hint">${dprog(d)}/50 cards · ${d.status==='completed'?'Completed':'Cooking'} · ${d.date||''}</span></span><span class="tag deck">Open ›</span></div>`).join('')}</div>`};
 /* ---- leader page ---- */
 SCREENS.leader=p=>{
   const ld=BY[p.id];const decks=ST.lists.filter(l=>l.type==='deck'&&l.leader===p.id&&!l.archived);
@@ -142,6 +151,7 @@ SCREENS.leader=p=>{
   const items=Object.entries(map).map(([id,x])=>({c:BY[id],x})).sort((a,b)=>(a.c.cost??99)-(b.c.cost??99)||a.c.name.localeCompare(b.c.name));
   return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">${esc(ld.name)}</h1><button class="btn small sec" data-act="card" data-id="${ld.id}">Leader card</button></div>
   <div class="pad"><div class="ghead mt" style="cursor:default">${skull(ld.col.split(''))}<div><h2>${esc(ld.name)}</h2><small>${ld.col.split('').map(x=>`<span style="color:${HEX[x]}">${CNAME[x]}</span>`).join(' · ')}</small></div></div>
+  <button class="btn mt" data-act="newbuild" data-l="${p.id}">＋ New build with ${esc(ld.name)}</button>
   ${decks.length?`<div class="lbl">Deck builds</div><div class="tiles">${decks.map(tileHTML).join('')}</div>`:''}
   <div class="lbl">Cards for this Leader (${items.length})</div><div class="hint">Everything tagged to ${esc(ld.name)} plus every card in a deck build under this Leader.</div>
   ${items.map(({c,x})=>`<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${img(c.ver[0][0])}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="card" data-id="${c.id}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${c.cat}${c.cost!=null?' · cost '+c.cost:''}</span><span class="sub" style="color:var(--accent2)">${[x.tag?'Tagged':'',...x.decks.map(n=>'In '+n)].filter(Boolean).join(' · ')}</span></div>${x.tag?`<button class="plus" data-act="untag" data-l="${p.id}" data-id="${c.id}" aria-label="Remove tag" title="Remove tag">×</button>`:''}</div>`).join('')||'<div class="empty">Nothing yet.<br>Open any card and tap “Tag to a Leader”.</div>'}

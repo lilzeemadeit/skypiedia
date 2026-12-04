@@ -27,6 +27,11 @@ function listRow(l){
   const sub=l.type==='deck'?`${n}/50 · ${l.leader?esc(BY[l.leader].name):''}`:`${n} cards`;
   return `<div class="lrow" data-act="open" data-id="${l.id}"><span class="mid"><b style="font-size:16px">${esc(l.name)}</b><span class="hint">${sub}</span></span><span class="tag ${l.type}">${T}</span></div>`}
 const listCount=l=>l.type==='buy'?Object.values(l.cards).reduce((a,x)=>a+x.need,0):Object.values(l.cards).reduce((a,x)=>a+x,0);
+
+function addBanner(){
+  if(!S.addTo)return'';const l=ST.lists.find(x=>x.id===S.addTo);if(!l)return'';
+  const T={deck:'build',buy:'buy list',wish:'wish list'}[l.type];
+  return `<div class="mode" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 20px 0;padding:10px 12px;border-radius:12px;background:#EAF3FF;color:#0B3F8C">Adding to ${T}: <b>${esc(l.name)}</b><button class="link" data-act="changebuild" style="padding:0;margin-left:auto">Change</button></div>`}
 /* ---------- Search ---------- */
 function dotsHTML(){return `<div class="dots">`+Object.keys(HEX).map(k=>`<button class="dot ${S.colors.includes(k)?'on':''}" style="background:${HEX[k]};--c:${HEX[k]}" data-act="color" data-k="${k}" aria-label="${CNAME[k]}">${S.colors.includes(k)?'✓':''}</button>`).join('')+`</div>`}
 function ddsHTML(){
@@ -61,6 +66,7 @@ function searchBody(){
   <div class="seg mt"><button class="${S.versions?'':'on'}" data-act="vers" data-v="0">One of each card</button><button class="${S.versions?'on':''}" data-act="vers" data-v="1">All versions</button></div>
   <div class="hint mt" id="count">${n.toLocaleString()} cards match</div>`}
 SCREENS.search=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Search${S.addTo?' · adding':''}</h1><button class="link" data-act="adv">Advanced search ›</button></div>
+  ${addBanner()}
   <div class="pad" id="sbody" style="margin-top:14px">${searchBody()}</div><div class="grow"></div>
   <div class="foot"><button class="btn" data-act="show" id="showbtn">Show ${runSearch(S).length.toLocaleString()} cards</button></div>`;
 /* ---------- Results ---------- */
