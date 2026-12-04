@@ -73,6 +73,7 @@ document.addEventListener('click',e=>{
     else if(S.addTo){const n=addCard(S.addTo,id,1);A.textContent=n;A.classList.add('n');if(listById(S.addTo).type==='deck'&&n>=maxCopies(BY[id]))toast('4 copies — the maximum')}
     else listPicker(id);break}
   /* popup */
+  case 'cnav':cardNav(+d.d);break
   case 'pv':{$('#pimg').src=img(d.v);{const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');let cx={};try{cx=JSON.parse(bd.dataset.ctx||'{}')}catch(e){}if(cx.deck){const l=listById(cx.deck);if(l){(l.vers=l.vers||{})[d.id]=d.v;l.ts=Date.now();save();render(true)}}}document.querySelectorAll('.ver').forEach(x=>x.classList.toggle('on',x.dataset.v===d.v));const cb=document.querySelector('[data-act="cover"]');if(cb)cb.dataset.v=d.v;break}
   case 'own':{const n=Math.max(0,ownedN(id)+(+d.d));if(n)ST.owned[id]=n;else delete ST.owned[id];save();$('#ownn').textContent=n;break}
   case 'addlist':listPicker(id);break;
@@ -142,7 +143,9 @@ document.addEventListener('click',e=>{
   case 'have':{const l=listById(d.l);const x=l.cards[id];x.have=Math.max(0,x.have+(+d.d));save();render(true);break}
   case 'rmcard':{delete listById(d.l).cards[id];save();render(true);break}
   }});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&document.querySelector('.sheetbg[data-sheet="card"]')&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')){e.preventDefault();cardNav(e.key==='ArrowRight'?1:-1)}});
+let _sx=null;document.addEventListener('touchstart',e=>{_sx=e.target.closest&&e.target.closest('.sheetbg[data-sheet="card"] .cwrap')?e.touches[0].clientX:null},{passive:true});
+document.addEventListener('touchend',e=>{if(_sx==null)return;const dx=e.changedTouches[0].clientX-_sx;_sx=null;if(Math.abs(dx)>50)cardNav(dx<0?1:-1)},{passive:true});
 applyTheme();
 go('home');
 

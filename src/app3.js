@@ -29,7 +29,9 @@ function cardPopup(id,v,ctx={}){
   const c=BY[id];v=v||(ctx.deck?dver(listById(ctx.deck),id):c.ver[0][0]);
   const own=ownedN(id);
   const tg=Object.entries(ST.tags).filter(([l,a])=>a.includes(id)).map(([l])=>l);
-  const html=`<img referrerpolicy="no-referrer" class="cardimg" id="pimg" src="${img(v)}" alt="${esc(c.name)}" onerror="this.style.opacity=.3">
+  const dseq=ctx.deck?[listById(ctx.deck).leader,...deckCards(listById(ctx.deck)).map(x=>x.c.id)]:[];const di=dseq.indexOf(id);
+  const nav=dseq.length>1?`<button class="cnav l" data-act="cnav" data-d="-1" aria-label="Previous card">‹</button><button class="cnav r" data-act="cnav" data-d="1" aria-label="Next card">›</button>`:'';
+  const html=`<div class="cwrap">${nav}<img referrerpolicy="no-referrer" class="cardimg" id="pimg" src="${img(v)}" alt="${esc(c.name)}" onerror="this.style.opacity=.3"></div>${dseq.length>1&&di>=0?`<div class="hint c" style="margin:-4px 0 8px">${di+1} of ${dseq.length} · swipe, tap the sides or use ← →</div>`:''}
   ${c.ver.length>1?`<div class="hint">${c.ver.length} versions — ${ctx.deck?'tap one to use it in this deck':'tap to switch'}</div><div class="vers">${c.ver.map(x=>`<button class="ver ${x[0]===v?'on':''}" data-act="pv" data-id="${id}" data-v="${x[0]}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(x[0])}" alt=""><small>${esc(x[1]||'')}<br>${esc(x[2]||'')}</small></button>`).join('')}</div>`:''}
   <div style="font-size:12px;color:var(--muted)">${c.id} · ${c.cat}</div>
   <h3 style="margin:2px 0 6px;font-size:22px">${esc(c.name)}</h3>
@@ -48,6 +50,13 @@ function cardPopup(id,v,ctx={}){
   </div>`;
   sheet('Card',html,'card');
   const bd=$('.sheetbg[data-sheet="card"] .bd');bd.dataset.ctx=JSON.stringify(ctx)}
+function cardNav(dir){
+  const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');if(!bd)return;
+  let ctx={};try{ctx=JSON.parse(bd.dataset.ctx||'{}')}catch(e){}if(!ctx.deck)return;
+  const l=listById(ctx.deck);if(!l)return;
+  const seq=[l.leader,...deckCards(l).map(x=>x.c.id)];if(seq.length<2)return;
+  const cur=(document.querySelector('.sheetbg[data-sheet="card"] [data-act="own"]')||{dataset:{}}).dataset.id;
+  const i=seq.indexOf(cur);cardPopup(seq[(i+dir+seq.length)%seq.length],undefined,ctx)}
 /* ---- pickers ---- */
 let PTAB='deck';
 const qtyIn=(l,cid)=>{const q=l.cards[cid];return typeof q==='object'?q.need:(q||0)};
