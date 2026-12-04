@@ -145,7 +145,8 @@ const ATTRS=[...new Set(CARDS.flatMap(c=>c.attrs))].sort();
 const HAS=['Trigger','Rush','Blocker','Banish','Double Attack','Unblockable','On Play','When Attacking','On K.O.','Activate: Main','Main','Counter','End of Your Turn',"On Your Opponent's Attack"];
 const CTYPES=['Character','Event','Stage','Leader'];
 /* state */
-let ST=JSON.parse(localStorage.getItem('skypiedia.v1')||'null')||{name:'',lists:[],tags:{},owned:{}};
+let ST=null;try{ST=JSON.parse(localStorage.getItem('skypiedia.v1')||'null')}catch(e){}
+ST=ST||{name:'',lists:[],tags:{},owned:{}};
 const save=()=>{try{localStorage.setItem('skypiedia.v1',JSON.stringify(ST))}catch(e){}};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
