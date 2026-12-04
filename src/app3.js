@@ -55,20 +55,27 @@ const cdots=cols=>[...cols].map(x=>`<i class="cd" style="background:${HEX[x]}"><
 function listPicker(cid,tab){
   PTAB=tab||PTAB;const c=BY[cid];const ls=ST.lists.filter(l=>!l.archived);
   const tabs=[['deck','Decks'],['wish','Wish lists'],['buy','Buy lists']];
-  const th=`<div class="tabs" style="padding:0 0 10px">${tabs.map(t=>`<button class="tab ${PTAB===t[0]?'on':''}" data-act="ptab" data-id="${cid}" data-v="${t[0]}">${t[1]}<small>${ls.filter(l=>l.type===t[0]).length}</small></button>`).join('')}</div>`;
-  const stepper=l=>`<span class="stepper"><button data-act="pstep" data-l="${l.id}" data-id="${cid}" data-d="-1" aria-label="Remove one">−</button><b data-pn="${l.id}">${qtyIn(l,cid)}</b><button data-act="pstep" data-l="${l.id}" data-id="${cid}" data-d="1" aria-label="Add one">+</button></span>`;
+  const th=`<div class="ptabs">${tabs.map(t=>`<button class="${PTAB===t[0]?'on':''}" data-act="ptab" data-id="${cid}" data-v="${t[0]}">${t[1]}<small>${ls.filter(l=>l.type===t[0]).length}</small></button>`).join('')}</div>`;
+  const stepper=l=>`<span class="pst"><button data-act="pstep" data-l="${l.id}" data-id="${cid}" data-d="-1" aria-label="Remove one">−</button><b data-pn="${l.id}">${qtyIn(l,cid)}</b><button data-act="pstep" data-l="${l.id}" data-id="${cid}" data-d="1" aria-label="Add one">+</button></span>`;
+  const drow=d=>`<div class="prow"><span class="mid"><span class="pn">${esc(d.name)}</span>${d.type==='deck'?`<span class="ps">${dprog(d)}/50</span>`:''}</span>${stepper(d)}</div>`;
   let body='';
   if(PTAB==='deck'){
     const decks=ls.filter(l=>l.type==='deck'&&l.leader&&BY[l.leader]);
     const groups={};decks.forEach(d=>(groups[d.leader]=groups[d.leader]||[]).push(d));
     const fits=L=>[...c.col].every(x=>BY[L].col.includes(x));
-    const keys=Object.keys(groups).sort((a,b)=>(fits(b)-fits(a))||BY[a].name.localeCompare(BY[b].name));
-    body=keys.length?keys.map((L,gi)=>{const ds=groups[L].sort((a,b)=>a.name.localeCompare(b.name));const ok=fits(L);const has=ds.some(d=>qtyIn(d,cid));
-      return `<details class="pgrp" ${(gi===0&&ok)||has?'open':''}><summary><span class="cds">${cdots(BY[L].col)}</span><span class="mid"><b>${esc(BY[L].name)}</b><span class="hint">${ok?'Colors match this card':'Different colors'} · ${ds.length} deck${ds.length>1?'s':''}</span></span><span class="chev">▾</span></summary>${ds.map(d=>`<div class="lrow" style="padding-left:6px"><span class="mid"><b style="font-size:16px">${esc(d.name)}</b><span class="hint">${dprog(d)}/50</span></span>${stepper(d)}</div>`).join('')}</details>`}).join(''):'<div class="empty">No deck builds yet.</div>';
+    const keys=Object.keys(groups).sort((a,b)=>BY[a].name.localeCompare(BY[b].name));
+    const grp=(L,open)=>{const ds=groups[L].sort((a,b)=>a.name.localeCompare(b.name));const has=ds.some(d=>qtyIn(d,cid));
+      return `<details class="pgrp" ${open||has?'open':''}><summary><span class="cds">${cdots(BY[L].col)}</span><span class="pn">${esc(BY[L].name)}</span><span class="ps">${ds.length} deck${ds.length>1?'s':''}</span><span class="chev">›</span></summary>${ds.map(drow).join('')}</details>`};
+    const match=keys.filter(fits),other=keys.filter(k=>!fits(k));
+    body=!keys.length?'<div class="pempty">No deck builds yet</div>':
+      (match.length?match.map((L,i)=>grp(L,i===0)).join(''):'<div class="pempty">No decks with matching colors</div>')+
+      (other.length?`<details class="pother" ${!match.length?'open':''}><summary>Decks in other colors <span class="ps">${other.reduce((n,k)=>n+groups[k].length,0)}</span><span class="chev">›</span></summary>${other.map(L=>grp(L,false)).join('')}</details>`:'');
   }else{
     const ws=ls.filter(l=>l.type===PTAB).sort((a,b)=>a.name.localeCompare(b.name));
-    body=ws.length?ws.map(l=>`<div class="lrow"><span class="mid"><b style="font-size:16px">${esc(l.name)}</b></span>${stepper(l)}</div>`).join(''):`<div class="empty">No ${PTAB==='wish'?'wish':'buy'} lists yet.</div>`}
-  sheet('Add '+c.name,`${th}${body}<div class="acts mt"><button class="btn line" data-act="newfromcard">+ New list</button><button class="btn" data-act="closesheet">Done</button></div>`,'pick')}
+    body=ws.length?ws.map(drow).join(''):`<div class="pempty">No ${PTAB==='wish'?'wish':'buy'} lists yet</div>`}
+  const d=sheet('',`${th}<div class="pbody">${body}</div><div class="pfoot"><button class="link" data-act="newfromcard">+ New list</button><button class="link" data-act="closesheet" style="font-weight:600">Done</button></div>`,'pick');
+  const sh=d.querySelector('.sheet');sh.classList.add('glass');
+  d.querySelector('.hd').outerHTML=`<div class="phead"><img referrerpolicy="no-referrer" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><div class="mid"><b>${esc(c.name)}</b><span>${c.id} · ${c.cat}${c.cost!=null?' · cost '+c.cost:''}</span><span>${esc(colorNames(c))}${c.types&&c.types.length?' · '+esc(c.types.slice(0,2).join(', ')):''}</span></div><button class="x sm" data-act="closesheet" aria-label="Close">×</button></div>`}
 function leaderPicker(next,pre){
   const L=CARDS.filter(c=>c.cat==='Leader');
   window._lp={L,next};
