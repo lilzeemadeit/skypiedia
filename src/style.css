@@ -162,3 +162,7 @@ html.themed .big.s .ic{background:rgba(var(--panelrgb),1);filter:brightness(1.12
 html.themed .big.s b{color:var(--text)}
 html.themed .big.s small{color:var(--muted);opacity:1}
 html.themed .big.s small:empty{display:none}
+
+html.themed .big.p{background:color-mix(in srgb,var(--accent) calc(var(--panelop)*100%),transparent)}
+.cpick{display:flex;align-items:center;gap:12px}.cpick input{width:56px;height:40px;border:0;padding:0;background:none}
+.cpick span{font-size:14px;color:var(--muted)}

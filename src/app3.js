@@ -180,7 +180,7 @@ function applyTheme(t){
   h.classList.toggle('themed',!t.plain);
   const bg=t.img?`url(${t.img})`:t.bg;
   s.setProperty('--bgimg',bg);s.setProperty('--dim',t.dim||0);s.setProperty('--panelrgb',t.panel);s.setProperty('--panelop',t.op);s.setProperty('--accent',t.accent||'#0066CC');
-  s.setProperty('--text',t.text==='light'?'#F5F5F7':'#1D1D1F');s.setProperty('--muted',t.text==='light'?'#C7C7CC':'#6E6E73');s.setProperty('--line',t.text==='light'?'rgba(255,255,255,.22)':'rgba(0,0,0,.12)');
+  s.setProperty('--text',t.textc||(t.text==='light'?'#F5F5F7':'#1D1D1F'));s.setProperty('--muted',t.text==='light'?'#C7C7CC':'#6E6E73');s.setProperty('--line',t.text==='light'?'rgba(255,255,255,.22)':'rgba(0,0,0,.12)');
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t.plain?'#ffffff':(t.text==='light'?'#111111':'#ffffff')}
 function setTheme(t){ST.theme=t;save();applyTheme(t)}
 const swatchBg=t=>t.img?`url(${t.img}) center/cover`:t.bg;
@@ -194,12 +194,14 @@ SCREENS.theme=()=>{
   <button class="swatch ${cur.id==='custom'?'on':''}" style="height:120px;background:${swatchBg(c)}" data-act="pickthemeid" data-id="custom">${my?'My theme':'My theme (add a photo below)'}${cur.id==='custom'?' ✓':''}</button>
   <label class="btn sec mt" style="cursor:pointer">Choose a photo<input type="file" accept="image/*" data-in="tfile" style="display:none"></label>
   <div class="lbl">Photo dimming</div><input type="range" min="0" max="80" value="${Math.round((c.dim||0)*100)}" data-th="dim">
-  <div class="lbl">Panel shade <span class="hint" style="display:inline">(dark ↔ light)</span></div><input type="range" min="0" max="255" value="${shadeOf(c)}" data-th="shade">
+  <div class="lbl">Panel color</div><div class="cpick"><input type="color" value="${rgbHex(c.panel)}" data-col="panel"><span>Tap to pick any color</span></div>
   <div class="lbl">Panel see-through</div><input type="range" min="30" max="100" value="${Math.round((c.op||.6)*100)}" data-th="op"><div class="hint">Lower = more of your photo shows through the boxes.</div>
   <div class="lbl">Text</div><div class="seg"><button class="${c.text==='dark'?'on':''}" data-act="ttext" data-v="dark">Dark text</button><button class="${c.text==='light'?'on':''}" data-act="ttext" data-v="light">Light text</button></div>
-  <div class="lbl">Accent color</div><div class="adots">${ACCENTS.map(a=>`<button class="${(c.accent||'#0066CC')===a?'on':''}" style="background:${a};--c:${a}" data-act="tacc" data-v="${a}" aria-label="${a}"></button>`).join('')}</div>
+  <div class="lbl">Text color</div><div class="cpick"><input type="color" value="${c.textc||(c.text==='light'?'#F5F5F7':'#1D1D1F')}" data-col="textc"><span>Any color</span></div>
+  <div class="lbl">Accent color</div><div class="cpick"><input type="color" value="${c.accent||'#0066CC'}" data-col="accent"><span>Any color</span></div><div class="adots mt">${ACCENTS.map(a=>`<button class="${(c.accent||'#0066CC')===a?'on':''}" style="background:${a};--c:${a}" data-act="tacc" data-v="${a}" aria-label="${a}"></button>`).join('')}</div>
   <div class="hint mt">Themes are saved on this device. Admin-designed themes that everyone can pick need accounts, coming later.</div></div>`};
-function shadeOf(c){return (c.panel||'20,20,24').split(',')[0]|0}
+const rgbHex=p=>'#'+(p||'20,20,24').split(',').map(n=>(+n).toString(16).padStart(2,'0')).join('');
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
 function customBase(){return ST.myTheme||{id:'custom',name:'My theme',bg:'#444',dim:.25,panel:'20,20,24',op:.6,text:'light',accent:'#0066CC'}}
 function updateCustom(patch){const t={...customBase(),...patch,id:'custom'};ST.myTheme=t;setTheme(t);const keep=$('.screen',app()).scrollTop;render();$('.screen',app()).scrollTop=keep}
 function photoToTheme(file){

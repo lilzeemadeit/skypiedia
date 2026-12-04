@@ -13,6 +13,7 @@ function curId(){return stack[stack.length-1].p.id}
 function setSearch(extra){S=Object.assign(newS(),extra||{})}
 document.addEventListener('input',e=>{
   const t=e.target;
+  if(t.dataset.col){const cb=customBase(),v=t.value,k=t.dataset.col;setTheme(ST.myTheme={...cb,id:'custom',...(k==='panel'?{panel:hexRgb(v)}:k==='textc'?{textc:v}:{accent:v})});return}
   if(t.dataset.th){const v=+t.value/100;const cb=customBase();if(t.dataset.th==='shade'){const s=+t.value;setTheme(ST.myTheme={...cb,panel:`${s},${s},${s}`,id:'custom'});return}
   if(t.dataset.th==='dim')setTheme(ST.myTheme={...cb,dim:v,id:'custom'});else setTheme(ST.myTheme={...cb,op:v,id:'custom'});return}
   if(t.dataset.in==='q'){S.q=t.value;S.gi=+t.dataset.g;const el=document.querySelector(`[data-sug="${S.gi}"]`);if(el)el.innerHTML=sugHTML(S.q,S.gi)}
@@ -93,7 +94,7 @@ document.addEventListener('click',e=>{
   case 'newbuildsearch':{closeSheet();const l=d.l;const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===l).length;nameSheet('Name your build','e.g. Locals deck',BY[l].name+' build '+(k+1),n=>{const L=mkList('deck',l,n.trim()||BY[l].name+' build');S.addTo=L.id;render()});break}
   case 'theme':go('theme');break;
   case 'pickthemeid':{if(id==='custom'){const t=customBase();ST.myTheme=t;setTheme(t)}else setTheme(THEMES.find(x=>x.id===id));render(true);break}
-  case 'ttext':updateCustom({text:d.v});break;
+  case 'ttext':updateCustom({text:d.v,textc:null});break;
   case 'tacc':updateCustom({accent:d.v});break;
   case 'namesave':{const v=$('#nmi').value;closeSheet('name');window._nameCb(v);break}
   case 'confirmgo':closeSheet('confirm');window._cf();break;
