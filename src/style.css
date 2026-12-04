@@ -17,8 +17,8 @@ a{color:var(--accent);text-decoration:none}
 .link{border:0;background:none;color:var(--accent);font-size:14px;font-weight:600;padding:8px 0}
 .lbl{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 6px}
 .dots{display:flex;justify-content:space-between}
-.dot{width:44px;height:44px;border-radius:22px;border:0;color:#fff;font-size:20px;font-weight:700;opacity:.28}
-.dot.on{opacity:1;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
+.dot{width:44px;height:44px;border-radius:22px;border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.18);background:color-mix(in srgb,var(--c) 62%,transparent);color:#fff;font-size:20px;font-weight:700}
+.dot.on{background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
 .dds{display:flex;gap:8px}
 .dd{flex:1;height:44px;border-radius:10px;border:1px solid #D2D2D7;background:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:space-between;padding:0 12px;position:relative}
 .dd.on{border-color:var(--accent);background:#EAF3FF;color:var(--accent2)}

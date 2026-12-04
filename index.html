@@ -21,8 +21,8 @@ a{color:var(--accent);text-decoration:none}
 .link{border:0;background:none;color:var(--accent);font-size:14px;font-weight:600;padding:8px 0}
 .lbl{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 6px}
 .dots{display:flex;justify-content:space-between}
-.dot{width:44px;height:44px;border-radius:22px;border:0;color:#fff;font-size:20px;font-weight:700;opacity:.28}
-.dot.on{opacity:1;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
+.dot{width:44px;height:44px;border-radius:22px;border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.18);background:color-mix(in srgb,var(--c) 62%,transparent);color:#fff;font-size:20px;font-weight:700}
+.dot.on{background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
 .dds{display:flex;gap:8px}
 .dd{flex:1;height:44px;border-radius:10px;border:1px solid #D2D2D7;background:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:space-between;padding:0 12px;position:relative}
 .dd.on{border-color:var(--accent);background:#EAF3FF;color:var(--accent2)}
@@ -184,7 +184,7 @@ function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ
 const STILL=new Set(DATA.still),BANNED=new Set(DATA.banned);
 const PAIRS=[['EB05-001','OP13-001'],['EB05-001','OP01-002'],['OP07-115','EB04-058'],['OP11-040','OP11-067'],['OP11-040','OP08-069']];
 const legal=c=>!BANNED.has(c.id)&&(c.block==null||c.block>=2||STILL.has(c.id));
-const HEX={R:'#D92D20',B:'#2F6FD6',G:'#2E9E5B',P:'#8A4FC7',Y:'#E8B400',K:'#1D1D1F'};
+const HEX={R:'#D92D20',Y:'#E8B400',G:'#2E9E5B',B:'#2F6FD6',P:'#8A4FC7',K:'#1D1D1F'};
 const CNAME={R:'Red',B:'Blue',G:'Green',P:'Purple',Y:'Yellow',K:'Black'};
 // Bandai blocks pictures shown inside other sites, so art goes through the Bounty Board card-img relay (same one the other builders use).
 const IMG_BASE='https://ebsgqefxokkgihfjrvvh.supabase.co/functions/v1/card-img?id=';
@@ -310,7 +310,7 @@ function addBanner(){
   const T={deck:'build',buy:'buy list',wish:'wish list'}[l.type];
   return `<div class="mode" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 20px 0;padding:10px 12px;border-radius:12px;background:#EAF3FF;color:#0B3F8C">Adding to ${T}: <b>${esc(l.name)}</b><button class="link" data-act="changebuild" style="padding:0;margin-left:auto">Change</button></div>`}
 /* ---------- Search ---------- */
-function dotsHTML(){return `<div class="dots">`+Object.keys(HEX).map(k=>`<button class="dot ${S.colors.includes(k)?'on':''}" style="background:${HEX[k]};--c:${HEX[k]}" data-act="color" data-k="${k}" aria-label="${CNAME[k]}">${S.colors.includes(k)?'✓':''}</button>`).join('')+`</div>`}
+function dotsHTML(){return `<div class="dots">`+Object.keys(HEX).map(k=>`<button class="dot ${S.colors.includes(k)?'on':''}" style="--c:${HEX[k]}" data-act="color" data-k="${k}" aria-label="${CNAME[k]}">${S.colors.includes(k)?'✓':''}</button>`).join('')+`</div>`}
 function ddsHTML(){
   const cl=(S.cost[0]>0||S.cost[1]<10),pw=!!S.power,ct=S.counter!=='any';
   const cs=cl?'Cost '+(S.cost[0]===S.cost[1]?S.cost[0]:S.cost[0]+'–'+S.cost[1]):'Cost';

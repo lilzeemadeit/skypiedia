@@ -33,7 +33,7 @@ function addBanner(){
   const T={deck:'build',buy:'buy list',wish:'wish list'}[l.type];
   return `<div class="mode" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 20px 0;padding:10px 12px;border-radius:12px;background:#EAF3FF;color:#0B3F8C">Adding to ${T}: <b>${esc(l.name)}</b><button class="link" data-act="changebuild" style="padding:0;margin-left:auto">Change</button></div>`}
 /* ---------- Search ---------- */
-function dotsHTML(){return `<div class="dots">`+Object.keys(HEX).map(k=>`<button class="dot ${S.colors.includes(k)?'on':''}" style="background:${HEX[k]};--c:${HEX[k]}" data-act="color" data-k="${k}" aria-label="${CNAME[k]}">${S.colors.includes(k)?'✓':''}</button>`).join('')+`</div>`}
+function dotsHTML(){return `<div class="dots">`+Object.keys(HEX).map(k=>`<button class="dot ${S.colors.includes(k)?'on':''}" style="--c:${HEX[k]}" data-act="color" data-k="${k}" aria-label="${CNAME[k]}">${S.colors.includes(k)?'✓':''}</button>`).join('')+`</div>`}
 function ddsHTML(){
   const cl=(S.cost[0]>0||S.cost[1]<10),pw=!!S.power,ct=S.counter!=='any';
   const cs=cl?'Cost '+(S.cost[0]===S.cost[1]?S.cost[0]:S.cost[0]+'–'+S.cost[1]):'Cost';
