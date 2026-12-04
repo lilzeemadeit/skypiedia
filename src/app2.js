@@ -80,7 +80,7 @@ function rowHTML(x){
   let nn=typeof inList==='object'?inList.need:inList;
   if(S.tagTo)nn=(ST.tags[S.tagTo]||[]).includes(c.id)?'✓':0;
   const w=whyTags(c);
-  return `<div class="row"><span class="bar" style="background:${HEX[cs]||'#999'}"></span><img class="thumb" loading="lazy" src="${img(x.v)}" alt="" onerror="this.style.visibility='hidden'"><div class="mid" data-act="card" data-id="${c.id}" data-v="${x.v}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${c.cat}${c.cost!=null?' · cost '+c.cost:''}${c.power?' · '+c.power:''}${x.vl?' · '+esc(x.vl):''}</span>${w?`<span class="sub" style="color:var(--accent2)">${esc(w)}</span>`:''}</div>
+  return `<div class="row"><span class="bar" style="background:${HEX[cs]||'#999'}"></span><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${img(x.v)}" alt="" onerror="this.style.visibility='hidden'"><div class="mid" data-act="card" data-id="${c.id}" data-v="${x.v}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${c.cat}${c.cost!=null?' · cost '+c.cost:''}${c.power?' · '+c.power:''}${x.vl?' · '+esc(x.vl):''}</span>${w?`<span class="sub" style="color:var(--accent2)">${esc(w)}</span>`:''}</div>
   <button class="plus ${nn?'n':''}" data-act="plus" data-id="${c.id}" data-v="${x.v}" aria-label="Add">${nn||'+'}</button></div>`}
 let SHOWN=60,CUR=[];
 function resultsInner(){

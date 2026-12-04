@@ -9,7 +9,9 @@ const PAIRS=[['EB05-001','OP13-001'],['EB05-001','OP01-002'],['OP07-115','EB04-0
 const legal=c=>!BANNED.has(c.id)&&(c.block==null||c.block>=2||STILL.has(c.id));
 const HEX={R:'#D92D20',B:'#2F6FD6',G:'#2E9E5B',P:'#8A4FC7',Y:'#E8B400',K:'#1D1D1F'};
 const CNAME={R:'Red',B:'Blue',G:'Green',P:'Purple',Y:'Yellow',K:'Black'};
-const img=v=>'https://en.onepiece-cardgame.com/images/cardlist/card/'+String(v).split('@')[0]+'.png';
+// Bandai blocks pictures shown inside other sites, so art goes through the Bounty Board card-img relay (same one the other builders use).
+const IMG_BASE='https://ebsgqefxokkgihfjrvvh.supabase.co/functions/v1/card-img?id=';
+const img=v=>IMG_BASE+encodeURIComponent(String(v).split('@')[0]);
 const tcg=c=>'https://www.tcgplayer.com/search/one-piece-card-game/product?q='+encodeURIComponent(c.name+' '+c.id)+'&view=grid';
 const colorNames=c=>c.col.split('').map(x=>CNAME[x]).join(' · ');
 /* catalog for suggestions */
