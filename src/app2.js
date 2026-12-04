@@ -17,7 +17,7 @@ function skull(cols,size=44){
 function render(keep){
   const t=stack[stack.length-1];const old=$('.screen',app());const sc=keep&&old?old.scrollTop:0;
   const scr=document.createElement('div');scr.className='screen';
-  const f=SCREENS[t.name];scr.innerHTML=f(t.p);
+  const f=SCREENS[t.name];scr.innerHTML=(t.name==='home'?'':'<button class="homelink" data-act="gohome" aria-label="Home"><span>⌂</span> Skypiedia</button>')+f(t.p);
   if(old)old.remove();app().appendChild(scr);if(sc)scr.scrollTop=sc;
   const after=AFTER[t.name];if(after)after(scr,t.p)}
 const SCREENS={},AFTER={};

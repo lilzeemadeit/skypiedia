@@ -112,6 +112,7 @@ document.addEventListener('click',e=>{
   case 'dosignin':doAuth('in');break
   case 'dosignup':doAuth('up');break
   case 'signout':signOut();break
+  case 'gohome':closeSheet();S.addTo=null;S.tagTo=null;stack.length=0;stack.push({name:'home',p:{}});render();break
   case 'syncinfo':toast(AUTH?'Your lists sync to your account automatically':'Saved on this device');break
   case 'syncnow':SYNCMSG='Syncing…';render(true);syncNow(false);break
   case 'pubsave':publishTheme(($('#pubname')||{}).value,customBase().srcDb).catch(e=>toast(niceErr(e.message)));break

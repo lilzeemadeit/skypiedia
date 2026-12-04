@@ -245,3 +245,7 @@ html.themed .sheet.cardsheet{background:rgba(var(--panelrgb),calc(var(--panelop)
 
 .homebtns{display:flex;flex-direction:column;gap:14px;justify-content:center;box-sizing:border-box;min-height:100dvh;margin-top:-76px;padding-top:76px;padding-bottom:76px;pointer-events:none}
 .homebtns>*{pointer-events:auto}
+
+.homelink{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px 0;font-size:15px;font-weight:700;letter-spacing:-.01em;color:var(--text,#1D1D1F)}
+.homelink span{font-size:17px;opacity:.8}
+.homelink+.top{padding-top:6px}
