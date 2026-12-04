@@ -10,6 +10,7 @@ function nameSheet(title,ph,val,cb){window._nameCb=cb;sheet(title,`<label class=
 function confirmSheet(msg,cb){window._cf=cb;sheet('Are you sure?',`<p style="font-size:16px;line-height:1.5">${esc(msg)}</p><div class="acts2"><button class="btn sec" data-act="closesheet">Cancel</button><button class="btn danger" data-act="confirmgo">Yes</button></div>`,'confirm')}
 function openList(id){const l=listById(id);if(l.type==='deck'){DTAB='cards';HAND=null;go('gallery',{id})}else go('simple',{id})}
 function curId(){return stack[stack.length-1].p.id}
+const lockCols=(addTo,tagTo)=>{const l=addTo&&listById(addTo);if(l&&l.type==='deck'&&BY[l.leader])return BY[l.leader].col.split('');if(tagTo&&BY[tagTo])return BY[tagTo].col.split('');return[]};
 function setSearch(extra){S=Object.assign(newS(),extra||{})}
 document.addEventListener('input',e=>{
   const t=e.target;
@@ -66,7 +67,7 @@ document.addEventListener('click',e=>{
   case 'addterm':{S.groups[+d.g].terms.push({k:d.k,v:d.v});S.q='';S.gi=+d.g;refreshSearch(true);break}
   case 'addgroup':{if(S.groups[S.groups.length-1].terms.length){S.groups.push({terms:[],mode:'or'});S.gi=S.groups.length-1;refreshSearch(true)}else toast('Add a term to the first box first');break}
   case 'show':S.tab='all';go('results');break;
-  case 'reset':{setSearch({addTo:S.addTo,tagTo:S.tagTo});refreshSearch();break}
+  case 'reset':{setSearch({addTo:S.addTo,tagTo:S.tagTo,colors:lockCols(S.addTo,S.tagTo)});refreshSearch();break}
   case 'edit':editSheet();break;
   case 'editdone':closeSheet('edit');S.tab='all';render();break;
   case 'tab':S.tab=d.v;repaintResults();break;
@@ -106,8 +107,8 @@ document.addEventListener('click',e=>{
   case 'leader':closeSheet();go('leader',{id});break;
   case 'pickl':window._lp.next(id);break;
   case 'untag':{ST.tags[d.l]=(ST.tags[d.l]||[]).filter(x=>x!==id);save();render(true);break}
-  case 'tagsearch':setSearch({tagTo:id});go('search');break;
-  case 'addsearch':{const l=listById(id);setSearch({addTo:id,legal:false});go('search');break}
+  case 'tagsearch':setSearch({tagTo:id,colors:lockCols(null,id)});go('search');break;
+  case 'addsearch':{const l=listById(id);setSearch({addTo:id,legal:false,colors:lockCols(id,null)});go('search');break}
   case 'adddeck':{const l=listById(id);setSearch({addTo:id,colors:BY[l.leader].col.split('')});go('search');break}
   /* lists */
   case 'ltab':LT=d.v;render();break;
@@ -122,7 +123,7 @@ document.addEventListener('click',e=>{
   case 'changebuild':{const cur=listById(S.addTo);const opts=ST.lists.filter(x=>!x.archived&&x.type===cur.type&&(cur.type!=='deck'||x.leader===cur.leader));
     sheet('Add to which '+({deck:'build',buy:'buy list',wish:'wish list'}[cur.type])+'?',opts.map(x=>`<div class="lrow" data-act="setbuild" data-id="${x.id}"><span class="mid"><b>${esc(x.name)}</b><span class="hint">${x.type==='deck'?dprog(x)+'/50':listCount(x)+' cards'}</span></span>${x.id===cur.id?'<span class="tag deck">Current</span>':''}</div>`).join('')+(cur.type==='deck'?`<button class="btn line mt" data-act="newbuildsearch" data-l="${cur.leader}">＋ New build</button>`:''),'pick');break}
   case 'setbuild':{S.addTo=id;closeSheet();const top=stack[stack.length-1].name;if(top==='search'||top==='results')render();break}
-  case 'newbuildsearch':{closeSheet();const l=d.l;const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===l).length;nameSheet('Name your build','e.g. Locals deck',BY[l].name+' build '+(k+1),n=>{const L=mkList('deck',l,n.trim()||BY[l].name+' build');S.addTo=L.id;render()});break}
+  case 'newbuildsearch':{closeSheet();const l=d.l;const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===l).length;nameSheet('Name your build','e.g. Locals deck',BY[l].name+' build '+(k+1),n=>{const L=mkList('deck',l,n.trim()||BY[l].name+' build');S.addTo=L.id;S.colors=lockCols(L.id,null);render()});break}
   case 'theme':go('theme');break;
   case 'account':go('account');break
   case 'dosignin':doAuth('in');break
