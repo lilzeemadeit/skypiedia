@@ -112,6 +112,7 @@ document.addEventListener('click',e=>{
   case 'dosignin':doAuth('in');break
   case 'dosignup':doAuth('up');break
   case 'signout':signOut();break
+  case 'syncinfo':toast(AUTH?'Your lists sync to your account automatically':'Saved on this device');break
   case 'syncnow':SYNCMSG='Syncing…';render(true);syncNow(false);break
   case 'publish':publishTheme(($('#pubname')||{}).value).catch(e=>toast(niceErr(e.message)));break
   case 'deltheme':deleteTheme(id).catch(e=>toast(niceErr(e.message)));break

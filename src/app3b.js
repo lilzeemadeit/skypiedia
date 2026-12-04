@@ -1,7 +1,7 @@
 /* ---- accounts, sync, shared themes (Supabase: Deck Lab project, tables prefixed sky_) ---- */
 const SB_URL='https://zibtxtcuexvrtjarqujp.supabase.co',SB_KEY='sb_publishable_jjSTvIHU1F2ZG78CXw-pzg_P0o422jc';
 let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem('skypiedia.auth')||'null')}catch(e){}
-let DEFID=null,ISADMIN=false,SYNCMSG='',DBTHEMES=[],BUSY=false;
+let DEFID=null,ISADMIN=false,SYNCMSG='',DBTHEMES=[],BUSY=false,SYNCERR=false;
 const saveAuth=()=>{try{localStorage.setItem('skypiedia.auth',JSON.stringify(AUTH))}catch(e){}};
 const nowS=()=>Math.floor(Date.now()/1000);
 const niceErr=m=>{m=String(m||'');
@@ -46,9 +46,9 @@ const pick=s=>{const o={};SYNCKEYS.forEach(k=>{if(s[k]!==undefined)o[k]=s[k]});r
 async function pushState(){
   if(!AUTH)return;const at=new Date().toISOString();
   await sbf('/rest/v1/sky_state?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},json:{user_id:AUTH.user.id,data:pick(ST),updated_at:at}});
-  ST.dirty=false;ST.syncedAt=at;try{localStorage.setItem('skypiedia.v1',JSON.stringify(ST))}catch(e){}SYNCMSG='Synced just now'}
+  ST.dirty=false;ST.syncedAt=at;try{localStorage.setItem('skypiedia.v1',JSON.stringify(ST))}catch(e){}SYNCMSG='Synced just now';SYNCERR=false;updateChips()}
 async function syncNow(first){
-  if(!AUTH||BUSY)return;BUSY=true;
+  if(!AUTH||BUSY)return;BUSY=true;updateChips();
   try{
     const rows=await sbf('/rest/v1/sky_state?select=data,updated_at&user_id=eq.'+AUTH.user.id);
     const cloud=rows[0];
@@ -58,11 +58,20 @@ async function syncNow(first){
     else if(new Date(cloud.updated_at)>new Date(ST.syncedAt)){Object.assign(ST,cloud.data||{});ST.syncedAt=cloud.updated_at;save0();applyTheme();SYNCMSG='Synced just now'}
     else SYNCMSG='Synced just now';
     try{const a=await sbf('/rest/v1/sky_admins?select=user_id');ISADMIN=a.length>0}catch(e){ISADMIN=false}
-  }catch(e){SYNCMSG='Couldn’t sync: '+niceErr(e.message)}
-  BUSY=false;const s=document.querySelector('.screen');if(s&&['account','home','lists','settings','theme'].includes(stack[stack.length-1].name))render(true)}
+  }catch(e){SYNCMSG='Couldn’t sync: '+niceErr(e.message);SYNCERR=true}
+  BUSY=false;updateChips();const s=document.querySelector('.screen');if(s&&['account','home','lists','settings','theme'].includes(stack[stack.length-1].name))render(true)}
 const save0=()=>{try{localStorage.setItem('skypiedia.v1',JSON.stringify(ST))}catch(e){}};
 let pushT=null;
-onSaved=()=>{if(!AUTH)return;ST.dirty=true;clearTimeout(pushT);pushT=setTimeout(()=>{pushState().catch(e=>{SYNCMSG='Couldn’t sync: '+niceErr(e.message)})},1500)};
+function syncChip(){
+  let k,t;
+  if(!AUTH){k='local';t='This device'}
+  else if(SYNCERR){k='err';t='Retry sync'}
+  else if(ST.dirty||BUSY){k='busy';t='Saving…'}
+  else{k='ok';t='Saved'}
+  const ic={local:'💾',err:'⚠',busy:'⟳',ok:'✓'}[k];
+  return `<button class="syncchip ${k}" data-act="${k==='err'?'syncnow':k==='local'?'account':'syncinfo'}"><i>${ic}</i> ${t}</button>`}
+function updateChips(){const h=syncChip();document.querySelectorAll('.syncchip').forEach(e=>e.outerHTML=h)}
+onSaved=()=>{updateChips();if(!AUTH)return;ST.dirty=true;SYNCERR=false;updateChips();clearTimeout(pushT);pushT=setTimeout(()=>{pushState().catch(e=>{SYNCMSG='Couldn’t sync: '+niceErr(e.message);SYNCERR=true;updateChips()})},1500)};
 /* ---- shared themes ---- */
 async function loadDbThemes(){
   try{const rows=await sbf('/rest/v1/sky_themes?select=id,name,spec&is_builtin=eq.true&order=created_at');
