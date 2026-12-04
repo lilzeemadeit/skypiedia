@@ -23,9 +23,18 @@ function render(keep){
 const SCREENS={},AFTER={};
 /* ---------- Home ---------- */
 SCREENS.home=()=>{
+  const uname=()=>ST.name||(AUTH&&AUTH.user&&AUTH.user.email?AUTH.user.email.split('@')[0]:'');
+  if(!AUTH){
+    return `<div class="top"><h1>Skypiedia</h1><button class="x pill" data-act="account" aria-label="Log in">Log in</button></div>
+  <div class="pad mt" style="display:flex;flex-direction:column;gap:14px;margin-top:22px">
+    <p class="hint" style="margin:0 2px;font-size:15px">Search every One Piece card, build decks and keep your buy and wish lists. Log in to save everything and sync it across your devices.</p>
+    <button class="big p" data-act="account"><span class="ic">👤</span><span><b>Log in or sign up</b><small>Free · saves and syncs your lists</small></span></button>
+    <button class="big s" data-act="search"><span class="ic">🔍</span><span><b>Search cards</b><small>Browse the whole card library</small></span></button>
+    <button class="link" data-act="new" style="align-self:center;padding:8px">Or start a list on this device only</button>
+  </div>`}
   const nl=ST.lists.filter(l=>!l.archived);const nd=nl.filter(l=>l.type==='deck').length,nb=nl.filter(l=>l.type==='buy').length,nw=nl.filter(l=>l.type==='wish').length;
   const sub=nl.length?`${nd} deck${nd===1?'':'s'} · ${nb} buy list${nb===1?'':'s'} · ${nw} wish list${nw===1?'':'s'}`:'Deck builds, buy lists and wish lists';
-  return `<div class="top"><h1>Hi${ST.name?', '+esc(ST.name):''}</h1><button class="x" data-act="settings" aria-label="Settings">${esc((ST.name||'S')[0].toUpperCase())}</button></div>
+  return `<div class="top"><h1>Hi, ${esc(uname())}</h1><button class="x pill" data-act="settings" aria-label="Settings">${esc(uname())}</button></div>
   <div class="pad mt" style="display:flex;flex-direction:column;gap:14px;margin-top:22px">
     <button class="big s" data-act="lists"><span class="ic">☰</span><span><b>Your lists</b><small>${sub}</small></span></button>
     <button class="big p" data-act="new"><span class="ic">＋</span><span><b>Create new list</b><small>Deck build, buy list or wish list</small></span></button>

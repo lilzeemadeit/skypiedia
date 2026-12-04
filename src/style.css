@@ -198,6 +198,8 @@ html.themed .sheet.glass{background:rgba(var(--panelrgb),calc(var(--panelop)*.8 
 .phead{display:flex;align-items:center;gap:12px;padding:6px 20px 12px 22px}
 .phead img{width:44px;aspect-ratio:5/7;object-fit:cover;border-radius:5px;background:rgba(128,128,128,.25);flex:none}
 .phead .mid{display:flex;flex-direction:column;min-width:0;flex:1}.phead b{font-size:16px;font-weight:600;line-height:1.2}.phead span{font-size:12px;color:var(--muted,#6E6E73);line-height:1.35}
+.x.pill{width:auto;max-width:44vw;padding:0 16px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1.5px solid rgba(128,128,140,.45);background:transparent}
+html.themed .x.pill{background:rgba(var(--panelrgb),1);border-color:var(--line)}
 .x.sm{width:30px;height:30px;font-size:18px;flex:none}
 .ptabs{display:flex;gap:18px;border-bottom:1px solid rgba(128,128,128,.28);margin-bottom:4px}
 .ptabs button{background:none;border:0;padding:8px 0;font-size:14px;font-weight:500;color:var(--muted,#6E6E73);border-bottom:2px solid transparent;margin-bottom:-1px;font-family:inherit}
