@@ -27,7 +27,7 @@ const save=()=>{try{localStorage.setItem('skypiedia.v1',JSON.stringify(ST))}catc
 const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
 /* search state */
-const newS=()=>({colors:[],cost:[0,10],power:null,counter:'any',legal:true,versions:false,groups:[{terms:[],mode:'or'}],q:'',nameQ:'',addTo:null,tab:'all'});
+const newS=()=>({colors:[],cost:[0,10],power:null,counter:'any',legal:true,versions:true,groups:[{terms:[],mode:'or'}],q:'',nameQ:'',addTo:null,tab:'all'});
 let S=newS();
 const termLabel=t=>({name:'Name',type:'Type',has:'Has',text:'Text includes',mention:'Text mentions',attr:'Attribute',ctype:'Card type',nameinc:'Name includes'}[t.k]);
 const termVal=t=>(t.k==='text'||t.k==='nameinc')?'“'+t.v+'”':t.k==='mention'?'['+t.v+']':t.v;
@@ -56,9 +56,9 @@ function groupTest(g,c){
   if(!g.terms.length)return true;
   return g.mode==='or'?g.terms.some(t=>termTest(t,c)):g.terms.every(t=>termTest(t,c))}
 const CORD={R:0,Y:1,G:2,B:3,P:4,K:5};
-const SORTS=[['colorcost','Color, then cost'],['cost','Cost'],['powerup','Power, low to high'],['powerdn','Power, high to low']];
+const SORTS=[['cost','Cost'],['colorcost','Color'],['powerup','Power, low to high'],['powerdn','Power, high to low']];
 function sortCards(list){
-  const mode=(ST&&ST.sort)||'colorcost';
+  const mode=(ST&&ST.sort)||'cost';
   const ck=c=>[...c.col].map(x=>CORD[x]??9);
   const cc=(a,b)=>{const x=ck(a),y=ck(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]??-1)-(y[i]??-1);if(d)return d}return 0};
   const co=(a,b)=>(a.cost??-1)-(b.cost??-1);

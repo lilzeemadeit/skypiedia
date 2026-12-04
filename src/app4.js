@@ -51,7 +51,7 @@ document.addEventListener('click',e=>{
   case 'rangedone':{let a0=+$('#r0').value,a1=+$('#r1').value;if(a0>a1)[a0,a1]=[a1,a0];if(d.k==='cost')S.cost=[a0,a1];else S.power=(a0===0&&a1>=13000)?null:[a0,a1];closeSheet('s');refreshSearch();break}
   case 'rangeclear':{if(d.k==='cost')S.cost=[0,10];else S.power=null;closeSheet('s');refreshSearch();break}
   case 'legal':S.legal=d.v==='1';refreshSearch();break;
-  case 'vers':S.versions=d.v==='1';refreshSearch();break;
+  case 'vers':S.versions=d.v==='1';if($('#rows'))render(true);else refreshSearch();break;
   case 'mode':{const g=S.groups[+d.g];g.mode=g.mode==='or'?'and':'or';refreshSearch();break}
   case 'rm':S.groups[+d.g].terms.splice(+d.i,1);refreshSearch();break;
   case 'addterm':{S.groups[+d.g].terms.push({k:d.k,v:d.v});S.q='';S.gi=+d.g;refreshSearch(true);break}
