@@ -100,7 +100,7 @@ document.addEventListener('click',e=>{
   case 'confirmgo':closeSheet('confirm');window._cf();break;
   /* deck */
   case 'dtabsw':DTAB=d.v;render(true);break;
-  case 'status':{const l=listById(id);l.status=d.v;l.date=today();save();render(true);break}
+  case 'status':{const l=listById(id);l.status=d.v;l.date=today();save();closeSheet('menu');render(true);toast(d.v==='completed'?'Marked Completed':'Moved back to Cooking');break}
   case 'inc':case 'dec':{addCard(d.deck,id,a==='inc'?1:-1);render(true);break}
   case 'hand':HAND=shuffleHand(listById(curId()));render(true);break;
   case 'deckmenu':deckMenu(id);break;
