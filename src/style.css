@@ -138,7 +138,7 @@ html.themed body{background:#000}
 html.themed #app{background:var(--bgimg) center/cover;color:var(--text)}
 html.themed #app::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,var(--dim));pointer-events:none;z-index:0}
 html.themed .screen{background:transparent;color:var(--text);z-index:1}
-html.themed :is(.big.s,.box,.reads,.ghead,.cell,.seg,.inp.plain,.inp,.dd,.tab,.efx,.pill,.stepper button,.plus,.btn.sec,.btn.line,.term,.empty,.lrow:hover){background:rgba(var(--panelrgb),var(--panelop));color:var(--text);border-color:var(--line)}
+html.themed :is(.rbox,.big.s,.box,.reads,.ghead,.cell,.seg,.inp.plain,.inp,.dd,.tab,.efx,.pill,.stepper button,.plus,.btn.sec,.btn.line,.term,.empty,.lrow:hover){background:rgba(var(--panelrgb),var(--panelop));color:var(--text);border-color:var(--line)}
 html.themed .tab.on,html.themed .seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 html.themed .seg button{color:var(--text)}
 html.themed .tab.new{color:var(--accent);background:rgba(var(--panelrgb),var(--panelop))}
@@ -169,3 +169,7 @@ html.themed .big.p{background:color-mix(in srgb,var(--accent) calc(var(--panelop
 
 html.themed :is(.warn,.good){background:rgba(var(--panelrgb),var(--panelop));color:var(--text)}
 html.themed .warn{border-color:#F2C46D}html.themed .good{border-color:#6CC58B}
+
+.rbox{background:#F5F5F7;border-radius:20px;padding:16px 18px 6px}
+.rbox .lrow:last-child{border-bottom:0}
+.rbox .empty{background:transparent!important;border:0!important}

@@ -16,12 +16,12 @@ SCREENS.home=()=>{
   const nb=ST.lists.filter(l=>l.type==='buy'&&!l.archived).length;
   return `<div class="top"><h1>Hi${ST.name?', '+esc(ST.name):''}</h1><button class="x" data-act="settings" aria-label="Settings">${esc((ST.name||'S')[0].toUpperCase())}</button></div>
   <div class="pad mt" style="display:flex;flex-direction:column;gap:12px">
-    <button class="big p" data-act="new"><span class="ic">＋</span><span><b>Create new list</b><small>Deck build, buy list or wish list</small></span></button>
     <button class="big s" data-act="lists"><span class="ic">☰</span><span><b>Your lists</b><small>${ST.lists.filter(l=>!l.archived).length} lists · ${nb} buy lists</small></span></button>
+    <button class="big p" data-act="new"><span class="ic">＋</span><span><b>Create new list</b><small>Deck build, buy list or wish list</small></span></button>
   </div>
   <div class="pad" style="margin-top:26px"><button class="inp plain" data-act="search" style="width:100%;color:#86868B;font-size:16px;font-family:inherit;text-align:left">🔍&nbsp; Search every card</button></div>
-  <div class="pad"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:26px"><h2 style="margin:0;font-size:20px">Recent</h2>${recent.length?'<button class="link" data-act="lists">See all</button>':''}</div>
-  ${recent.length?recent.map(listRow).join(''):'<div class="empty">Nothing here yet.<br>Create a deck build to get started.</div>'}</div>`};
+  <div class="pad" style="margin-top:26px"><div class="rbox"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:20px">Recent</h2>${recent.length?'<button class="link" data-act="lists">See all</button>':''}</div>
+  ${recent.length?recent.map(listRow).join(''):'<div class="empty">Nothing here yet.<br>Create a deck build to get started.</div>'}</div></div>`};
 function listRow(l){
   const n=listCount(l);const T={deck:'Deck build',buy:'Buy list',wish:'Wish list'}[l.type];
   const sub=l.type==='deck'?`${n}/50 · ${l.leader?esc(BY[l.leader].name):''}`:`${n} cards`;
