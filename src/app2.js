@@ -1,8 +1,19 @@
 /* Screens: home, search, results, edit, advanced, popup */
 const app=()=>$('#app');
+/* Split skull & crossbones (same drawing as Bounty Board): left half and right half in the Leader's two colors. */
+const JOLLY_BONES=(()=>{const C=20,E=14.5,k=[];
+  for(const [sx,sy] of [[-1,-1],[1,1],[1,-1],[-1,1]]){const ex=C+sx*E,ey=C+sy*E,px=-sy/Math.SQRT2,py=sx/Math.SQRT2;
+    for(const m of [-1,1])k.push(`<circle cx="${(ex+px*2.3*m).toFixed(2)}" cy="${(ey+py*2.3*m).toFixed(2)}" r="2.5"/>`)}
+  return `<g stroke-width="3.8" stroke-linecap="round" fill="none" stroke="currentColor"><line x1="${C-E}" y1="${C-E}" x2="${C+E}" y2="${C+E}"/><line x1="${C+E}" y1="${C-E}" x2="${C-E}" y2="${C+E}"/></g><g fill="currentColor">${k.join('')}</g>`})();
+const JOLLY_HEAD='<circle cx="20" cy="18.2" r="8.6"/><rect x="14.5" y="22.5" width="11" height="7.5" rx="2.6"/>';
+const JOLLY_HEX={R:'#D92D20',Y:'#E8B400',G:'#2E9E5B',B:'#2F6FD6',P:'#8A4FC7',K:'#3A4047'};
+const jollyCache=new Map();
 function skull(cols,size=44){
-  const a=HEX[cols[0]]||'#888',b=HEX[cols[1]||cols[0]]||'#888';
-  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><g stroke="${b}" stroke-width="5" stroke-linecap="round"><path d="M8 8l32 32M40 8L8 40"/></g><path d="M24 7c-8 0-13 5-13 12 0 4 2 7 5 9v5h16v-5c3-2 5-5 5-9 0-7-5-12-13-12z" fill="${a}" stroke="#fff" stroke-width="1.5"/><circle cx="19" cy="20" r="3.2" fill="#fff"/><circle cx="29" cy="20" r="3.2" fill="#fff"/><path d="M22 28h4" stroke="#fff" stroke-width="2"/></svg>`}
+  const a=JOLLY_HEX[cols[0]]||'#888',b=JOLLY_HEX[cols[1]||cols[0]]||'#888',key=a+b;
+  if(!jollyCache.has(key)){
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40"><defs><clipPath id="l"><rect width="20" height="40"/></clipPath><clipPath id="r"><rect x="20" width="20" height="40"/></clipPath><mask id="mb"><rect width="40" height="40" fill="#fff"/><circle cx="20" cy="18.2" r="10.2" fill="#000"/><rect x="12.9" y="20.9" width="14.2" height="10.7" rx="4" fill="#000"/></mask><mask id="mh"><rect width="40" height="40" fill="#fff"/><ellipse cx="16.7" cy="18.6" rx="2.3" ry="2.6" fill="#000"/><ellipse cx="23.3" cy="18.6" rx="2.3" ry="2.6" fill="#000"/><path d="M20 21.6l-1.3 2.1h2.6z" fill="#000"/><path d="M17.7 26.4v3.1M20 26.4v3.1M22.3 26.4v3.1" stroke="#000" stroke-width="1.1" stroke-linecap="round"/></mask><g id="s"><g mask="url(#mb)">${JOLLY_BONES}</g><g mask="url(#mh)" fill="currentColor">${JOLLY_HEAD}</g></g></defs><g clip-path="url(#l)"><use href="#s" style="color:${a}"/></g><g clip-path="url(#r)"><use href="#s" style="color:${b}"/></g></svg>`;
+    jollyCache.set(key,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg))}
+  return `<img class="jolly" alt="" aria-hidden="true" width="${size}" height="${size}" src="${jollyCache.get(key)}">`}
 function render(keep){
   const t=stack[stack.length-1];const old=$('.screen',app());const sc=keep&&old?old.scrollTop:0;
   const scr=document.createElement('div');scr.className='screen';

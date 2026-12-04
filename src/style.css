@@ -183,3 +183,5 @@ html.themed .warn{border-color:#F2C46D}html.themed .good{border-color:#6CC58B}
 
 .crop{width:170px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;position:relative;margin:10px auto 4px;touch-action:none;border:2px solid var(--accent);cursor:grab;background:#222}
 .crop .cl{position:absolute;inset:0;background:var(--bgimg) var(--bgpos,50% 50%)/cover;transform:scale(var(--zoom,1));transform-origin:var(--bgpos,50% 50%);pointer-events:none}
+
+.jolly{display:block;flex:none}
