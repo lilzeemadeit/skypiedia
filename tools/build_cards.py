@@ -32,7 +32,7 @@ for base,vs in by.items():
         if vid in seen: vid=vid+'@'+v['pack_id']
         seen.add(vid)
         ver.append([vid,v.get('rarity') or '',plabel(v['pack_id'])])
-    out.append([base,b['name'],CT.get(b['category'],b['category']),''.join(CL[c] for c in b['colors']),b.get('cost'),b.get('power'),b.get('counter'),b.get('block_number'),eff,b.get('trigger') or '',b.get('types') or [],b.get('attributes') or [],sorted(has),al,ver])
+    out.append([base,b['name'],CT.get(b['category'],b['category']),''.join(CL[c] for c in b['colors']),b.get('cost'),b.get('power'),b.get('counter'),max([v['block_number'] for v in vs if v.get('block_number') is not None] or [None],key=lambda x:-1 if x is None else x),eff,b.get('trigger') or '',b.get('types') or [],b.get('attributes') or [],sorted(has),al,ver])
 out.sort(key=lambda r:r[0])
 print(len(out), sum(len(r[14]) for r in out))
 # legality
