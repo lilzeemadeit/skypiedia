@@ -32,6 +32,7 @@ function cardPopup(id,v,ctx={}){
   const dseq=ctx.deck?[listById(ctx.deck).leader,...deckCards(listById(ctx.deck)).map(x=>x.c.id)]:[];const di=dseq.indexOf(id);
   const nav=dseq.length>1?`<button class="cnav l" data-act="cnav" data-d="-1" aria-label="Previous card">‹</button><button class="cnav r" data-act="cnav" data-d="1" aria-label="Next card">›</button>`:'';
   const html=`<div class="cwrap">${nav}<img referrerpolicy="no-referrer" class="cardimg" id="pimg" src="${img(v)}" alt="${esc(c.name)}" onerror="this.style.opacity=.3"></div>
+  ${ctx.deck&&c.cat!=='Leader'?`<div class="dnow"><span>In this deck</span><span class="stepper"><button data-act="dstep" data-id="${id}" data-deck="${ctx.deck}" data-d="-1" aria-label="Remove one">−</button><b id="dnum">${(listById(ctx.deck).cards[id])||0}</b><button data-act="dstep" data-id="${id}" data-deck="${ctx.deck}" data-d="1" aria-label="Add one">+</button></span></div>`:''}
   ${c.ver.length>1?`<div class="hint">${c.ver.length} versions — ${ctx.deck?'tap one to use it in this deck':'tap to switch'}</div><div class="vers">${c.ver.map(x=>`<button class="ver ${x[0]===v?'on':''}" data-act="pv" data-id="${id}" data-v="${x[0]}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(x[0])}" alt=""><small>${esc(x[1]||'')}<br>${esc(x[2]||'')}</small></button>`).join('')}</div>`:''}
   <div style="font-size:12px;color:var(--muted)">${c.id} · ${c.cat}</div>
   <h3 style="margin:2px 0 6px;font-size:22px">${esc(c.name)}</h3>
@@ -40,7 +41,6 @@ function cardPopup(id,v,ctx={}){
   ${(()=>{const w=legalWhy(c);return `<div class="${w.ok?'good':'warn'}" style="margin:8px 0">${w.ok?'✓':'✗'} ${esc(w.t)}</div>`})()}
   ${c.text?`<div class="efx">${esc(c.text)}</div>`:''}${c.trig?`<div class="efx">${esc(c.trig)}</div>`:''}
   ${c.alias.length?`<div class="hint">Also counts as: ${c.alias.map(esc).join(', ')}</div>`:''}
-  ${ctx.deck&&c.cat!=='Leader'?`<div class="cell" style="cursor:default"><span>In this deck</span><span class="v stepper"><button data-act="dstep" data-id="${id}" data-deck="${ctx.deck}" data-d="-1">−</button><b id="dnum">${(listById(ctx.deck).cards[id])||0}</b><button data-act="dstep" data-id="${id}" data-deck="${ctx.deck}" data-d="1">+</button></span></div>`:''}
   <div class="cell" style="cursor:default"><span>I own</span><span class="v stepper"><button data-act="own" data-id="${id}" data-d="-1">−</button><b id="ownn">${own}</b><button data-act="own" data-id="${id}" data-d="1">+</button></span></div>
   ${tg.length?`<div class="hint mt">Tagged to: ${tg.map(l=>`<a href="#" data-act="leader" data-id="${l}">${esc(BY[l].name)}</a>`).join(', ')}</div>`:''}
   <div class="acts">
@@ -48,7 +48,7 @@ function cardPopup(id,v,ctx={}){
     ${ctx.deck?`<button class="btn sec" data-act="cover" data-deck="${ctx.deck}" data-v="${v}">Use this art as the deck cover</button>`:''}
     <a class="btn sec" href="${tcg(c)}" target="_blank" rel="noopener">TCGplayer ›</a>
   </div>`;
-  sheet('Card',html,'card');
+  const sh=sheet('Card',html,'card');sh.querySelector('.sheet').classList.add('glass','cardsheet');
   const bd=$('.sheetbg[data-sheet="card"] .bd');bd.dataset.ctx=JSON.stringify(ctx)}
 function cardNav(dir){
   const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');if(!bd)return;

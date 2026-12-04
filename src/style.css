@@ -236,3 +236,9 @@ html.themed .x.pill{background:rgba(var(--panelrgb),1);border-color:var(--line)}
 .syncchip.busy i{display:inline-block;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 html.themed .syncchip{background:rgba(var(--panelrgb),1);color:var(--text)}
+
+.dnow{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 12px;font-weight:600}
+.dnow .stepper button{width:40px;height:40px;font-size:22px}
+.dnow .stepper b{min-width:30px;text-align:center;font-size:20px}
+.sheet.cardsheet{background:rgba(255,255,255,.62)}
+html.themed .sheet.cardsheet{background:rgba(var(--panelrgb),calc(var(--panelop)*.55))}
