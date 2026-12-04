@@ -17,6 +17,13 @@ function addCard(lid,cid,d){
   L.ts=Date.now();save();return Math.max(n,0)}
 function ownedN(id){return ST.owned[id]||0}
 /* ---- card popup ---- */
+function legalWhy(c){
+  const b=c.block==null?'no block listed':'Block '+c.block+' (highest of all printings)';
+  if(BANNED.has(c.id))return {ok:false,t:'Not legal — on Bandai’s banned list'};
+  if(c.block!=null&&c.block>=2)return {ok:true,t:'Legal in Standard — '+b};
+  if(c.block==null)return {ok:true,t:'Legal in Standard — '+b};
+  if(STILL.has(c.id))return {ok:true,t:'Legal in Standard — '+b+', but on Bandai’s permitted list'};
+  return {ok:false,t:'Not legal in Standard — '+b+', not on Bandai’s permitted lists'}}
 function cardPopup(id,v,ctx={}){
   const c=BY[id];v=v||c.ver[0][0];
   const own=ownedN(id);
@@ -27,6 +34,7 @@ function cardPopup(id,v,ctx={}){
   <h3 style="margin:2px 0 6px;font-size:22px">${esc(c.name)}</h3>
   <div class="stats">${c.col.split('').map(x=>`<span class="pill" style="background:${HEX[x]};color:#fff">${CNAME[x]}</span>`).join('')}${c.cost!=null?`<span class="pill">Cost ${c.cost}</span>`:''}${c.power?`<span class="pill">Power ${c.power}</span>`:''}${c.counter?`<span class="pill">Counter +${c.counter}</span>`:''}${c.attrs.map(a=>`<span class="pill">${esc(a)}</span>`).join('')}<span class="pill" style="${legal(c)?'color:#1D7F45':'color:#B42318'}">${BANNED.has(c.id)?'Banned':legal(c)?'Legal':'Not legal'}</span></div>
   ${c.types.length?`<div class="hint">${esc(c.types.join(' / '))}</div>`:''}
+  ${(()=>{const w=legalWhy(c);return `<div class="${w.ok?'good':'warn'}" style="margin:8px 0">${w.ok?'✓':'✗'} ${esc(w.t)}</div>`})()}
   ${c.text?`<div class="efx">${esc(c.text)}</div>`:''}${c.trig?`<div class="efx">${esc(c.trig)}</div>`:''}
   ${c.alias.length?`<div class="hint">Also counts as: ${c.alias.map(esc).join(', ')}</div>`:''}
   <div class="cell" style="cursor:default"><span>I own</span><span class="v stepper"><button data-act="own" data-id="${id}" data-d="-1">−</button><b id="ownn">${own}</b><button data-act="own" data-id="${id}" data-d="1">+</button></span></div>
