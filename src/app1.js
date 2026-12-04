@@ -27,7 +27,7 @@ const save=()=>{try{localStorage.setItem('skypiedia.v1',JSON.stringify(ST))}catc
 const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
 /* search state */
-const newS=()=>({colors:[],cost:[0,10],power:null,counter:'any',legal:true,versions:true,groups:[{terms:[],mode:'or'}],q:'',nameQ:'',addTo:null,tab:'all'});
+const newS=()=>({colors:[],cost:[0,10],power:null,counter:'any',legal:true,versions:true,groups:[{terms:[],mode:'and'}],q:'',nameQ:'',addTo:null,tab:'all'});
 let S=newS();
 const termLabel=t=>({name:'Name',type:'Type',has:'Has',text:'Text includes',mention:'Text mentions',attr:'Attribute',ctype:'Card type',nameinc:'Name includes'}[t.k]);
 const termVal=t=>(t.k==='text'||t.k==='nameinc')?'“'+t.v+'”':t.k==='mention'?'['+t.v+']':t.v;

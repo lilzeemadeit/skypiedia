@@ -67,7 +67,7 @@ document.addEventListener('click',e=>{
   case 'mode':{const g=S.groups[+d.g];g.mode=g.mode==='or'?'and':'or';refreshSearch();break}
   case 'rm':S.groups[+d.g].terms.splice(+d.i,1);refreshSearch();break;
   case 'addterm':{S.groups[+d.g].terms.push({k:d.k,v:d.v});S.q='';S.gi=+d.g;refreshSearch(true);break}
-  case 'addgroup':{if(S.groups[S.groups.length-1].terms.length){S.groups.push({terms:[],mode:'or'});S.gi=S.groups.length-1;refreshSearch(true)}else toast('Add a term to the first box first');break}
+  case 'addgroup':{if(S.groups[S.groups.length-1].terms.length){S.groups.push({terms:[],mode:'and'});S.gi=S.groups.length-1;refreshSearch(true)}else toast('Add a term to the first box first');break}
   case 'show':S.tab='all';go('results');break;
   case 'reset':{setSearch({addTo:S.addTo,tagTo:S.tagTo,colors:lockCols(S.addTo,S.tagTo)});refreshSearch();break}
   case 'edit':editSheet();break;
