@@ -231,6 +231,17 @@ function baseFilter(c,s){
 function groupTest(g,c){
   if(!g.terms.length)return true;
   return g.mode==='or'?g.terms.some(t=>termTest(t,c)):g.terms.every(t=>termTest(t,c))}
+const CORD={R:0,Y:1,G:2,B:3,P:4,K:5};
+const SORTS=[['colorcost','Color, then cost'],['cost','Cost'],['powerup','Power, low to high'],['powerdn','Power, high to low']];
+function sortCards(list){
+  const mode=(ST&&ST.sort)||'colorcost';
+  const ck=c=>[...c.col].map(x=>CORD[x]??9);
+  const cc=(a,b)=>{const x=ck(a),y=ck(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]??-1)-(y[i]??-1);if(d)return d}return 0};
+  const co=(a,b)=>(a.cost??-1)-(b.cost??-1);
+  const pw=dir=>(a,b)=>{const x=a.power,y=b.power;if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return dir*(x-y)};
+  const nm=(a,b)=>a.name<b.name?-1:a.name>b.name?1:0;
+  const cmp={colorcost:[cc,co],cost:[co,cc],powerup:[pw(1),cc,co],powerdn:[pw(-1),cc,co]}[mode]||[cc,co];
+  return list.slice().sort((a,b)=>{for(const f of cmp){const d=f(a,b);if(d)return d}return nm(a,b)})}
 function runSearch(s){
   const used=s.groups.filter(g=>g.terms.length);
   const out=[];
@@ -238,7 +249,7 @@ function runSearch(s){
     if(!baseFilter(c,s))continue;
     if(used.length&&!used.some(g=>groupTest(g,c)))continue;
     out.push(c)}
-  return out}
+  return sortCards(out)}
 function expand(list,s){
   if(!s.versions)return list.map(c=>({c,v:c.ver[0][0],vl:''}));
   const o=[];list.forEach(c=>c.ver.forEach((v,i)=>o.push({c,v:v[0],vl:i?(v[1]+' · '+v[2]):''})));return o}
@@ -409,7 +420,7 @@ SCREENS.results=()=>{
   <div class="pad" style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:#424245"><span>${esc(readsAs({...S,groups:[]}))}${sum?' ·':''}</span>${sum}</div>
   <div class="pad" style="text-align:right"><button class="link" data-act="adv">Advanced search ›</button></div>
   ${S.tagTo?`<div class="mode">Tagging to <b>${esc(BY[S.tagTo].name)}</b> — tap + to tag or untag.</div>`:''}${S.addTo?`<div class="mode">Adding to <b>${esc((ST.lists.find(l=>l.id===S.addTo)||{}).name||'')}</b> — tap + to add a copy.</div>`:''}
-  <div class="pad" style="display:flex;justify-content:flex-end;margin-top:6px"><div class="seg" style="width:150px"><button class="${VIEW==='grid'?'on':''}" data-act="view" data-v="grid">Cards</button><button class="${VIEW==='list'?'on':''}" data-act="view" data-v="list">List</button></div></div>
+  <div class="pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><label class="dd" style="flex:1;max-width:210px;position:relative;margin:0;height:40px"><span style="font-size:13px;color:var(--muted)">Sort:</span> ${esc((SORTS.find(x=>x[0]===((ST.sort)||'colorcost'))||SORTS[0])[1])}<i>▾</i><select data-sort="1">${SORTS.map(x=>`<option value="${x[0]}" ${x[0]===((ST.sort)||'colorcost')?'selected':''}>${x[1]}</option>`).join('')}</select></label><div class="seg" style="width:150px"><button class="${VIEW==='grid'?'on':''}" data-act="view" data-v="grid">Cards</button><button class="${VIEW==='list'?'on':''}" data-act="view" data-v="list">List</button></div></div>
   <div id="tabs">${r.tabs}</div>${hiddenInfo()}
   <div class="pad" id="rows"></div><div class="more" id="more"></div>`};
 function paintRows(scr,keep){
@@ -711,6 +722,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.sort){ST.sort=t.value;save();render(true);return}
   if(t.dataset.in==='tfile'&&t.files[0]){photoToTheme(t.files[0]);return}
   if(t.dataset.act==='counter'){S.counter=t.value==='any'?'any':+t.value;refreshSearch()}});
 document.addEventListener('click',e=>{

@@ -54,6 +54,17 @@ function baseFilter(c,s){
 function groupTest(g,c){
   if(!g.terms.length)return true;
   return g.mode==='or'?g.terms.some(t=>termTest(t,c)):g.terms.every(t=>termTest(t,c))}
+const CORD={R:0,Y:1,G:2,B:3,P:4,K:5};
+const SORTS=[['colorcost','Color, then cost'],['cost','Cost'],['powerup','Power, low to high'],['powerdn','Power, high to low']];
+function sortCards(list){
+  const mode=(ST&&ST.sort)||'colorcost';
+  const ck=c=>[...c.col].map(x=>CORD[x]??9);
+  const cc=(a,b)=>{const x=ck(a),y=ck(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]??-1)-(y[i]??-1);if(d)return d}return 0};
+  const co=(a,b)=>(a.cost??-1)-(b.cost??-1);
+  const pw=dir=>(a,b)=>{const x=a.power,y=b.power;if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return dir*(x-y)};
+  const nm=(a,b)=>a.name<b.name?-1:a.name>b.name?1:0;
+  const cmp={colorcost:[cc,co],cost:[co,cc],powerup:[pw(1),cc,co],powerdn:[pw(-1),cc,co]}[mode]||[cc,co];
+  return list.slice().sort((a,b)=>{for(const f of cmp){const d=f(a,b);if(d)return d}return nm(a,b)})}
 function runSearch(s){
   const used=s.groups.filter(g=>g.terms.length);
   const out=[];
@@ -61,7 +72,7 @@ function runSearch(s){
     if(!baseFilter(c,s))continue;
     if(used.length&&!used.some(g=>groupTest(g,c)))continue;
     out.push(c)}
-  return out}
+  return sortCards(out)}
 function expand(list,s){
   if(!s.versions)return list.map(c=>({c,v:c.ver[0][0],vl:''}));
   const o=[];list.forEach(c=>c.ver.forEach((v,i)=>o.push({c,v:v[0],vl:i?(v[1]+' · '+v[2]):''})));return o}
