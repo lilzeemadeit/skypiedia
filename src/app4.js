@@ -3,7 +3,7 @@ function updateCount(){const n=runSearch(S).length;const c=$('#count');if(c)c.te
 function refreshSearch(focus){
   const sb=$('#sbody');if(sb)sb.innerHTML=searchBody();
   const eb=$('#ebody');if(eb)eb.innerHTML=searchBody().replace(/<div class="hint mt" id="count">.*?<\/div>/,'');
-  updateCount();
+  updateCount();if($('#advbody'))advPaint();
   if(focus){const i=document.querySelector(`input[data-in="q"][data-g="${S.gi||0}"]`);if(i)i.focus()}}
 function repaintResults(){const scr=$('.screen',app());const r=resultsInner();$('#tabs',scr).innerHTML=r.tabs;SHOWN=60;paintRows(scr)}
 function nameSheet(title,ph,val,cb){window._nameCb=cb;sheet(title,`<label class="inp"><input id="nmi" placeholder="${esc(ph)}" value="${esc(val||'')}" autocomplete="off"></label><button class="btn mt" data-act="namesave">Save</button>`,'name');setTimeout(()=>{const i=$('#nmi');i&&i.focus()},50)}
@@ -21,7 +21,9 @@ document.addEventListener('input',e=>{
   if(t.dataset.in==='q'){S.q=t.value;S.gi=+t.dataset.g;const el=document.querySelector(`[data-sug="${S.gi}"]`);if(el)el.innerHTML=sugHTML(S.q,S.gi)}
   else if(t.dataset.in==='nameq'){S.nameQ=t.value;updateCount()}
   else if(t.id==='lq')paintLeaders(t.value);
-  else if(t.id==='advq')advUpdate($('.screen',app()));
+  else if(t.id==='avq'){ADV.q=t.value;const l=$('#avlive');if(l)l.innerHTML=advLive()}
+  else if(t.id==='avnq')ADV.nq=t.value;
+  else if(t.id==='avtyped')ADV.typed=t.value;
   else if(t.dataset.in==='q'){}
 });
 document.addEventListener('change',e=>{
@@ -32,6 +34,11 @@ document.addEventListener('change',e=>{
       st.innerHTML=`<button data-act="tstep" data-id="${t.dataset.id}" data-d="-1" aria-label="Remove one">−</button><b id="tnum">${qtyIn(l,t.dataset.id)}</b><button data-act="tstep" data-id="${t.dataset.id}" data-d="1" aria-label="Add one">+</button>`}
     if($('#rows')){const sc=$('.screen',app()).scrollTop;paintRows($('.screen',app()),true);$('.screen',app()).scrollTop=sc}
     return}
+  if(t.dataset.av){const k=t.dataset.k,st=numState(k);
+    if(t.dataset.av==='nop'){const op=t.value,a=st.a??(k==='cost'?3:5000),b=st.b??(k==='cost'?6:8000);setNum(k,op,a,b)}
+    else if(t.dataset.av==='na')setNum(k,st.op,+t.value,st.b);
+    else if(t.dataset.av==='nb')setNum(k,st.op,st.a??0,+t.value);
+    refreshSearch();return}
   if(t.dataset.sort){ST.sort=t.value;save();render(true);return}
   if(t.dataset.in==='tfile'&&t.files[0]){photoToTheme(t.files[0]);return}
   if(t.dataset.act==='counter'){S.counter=t.value==='any'?'any':+t.value;refreshSearch()}});
@@ -57,7 +64,22 @@ document.addEventListener('click',e=>{
   case 'dstep':{const n=addCard(d.deck,id,+d.d);const e=$('#dnum');if(e)e.textContent=n;render(true);break}
   case 'adv':closeSheet();go('adv');break;
   case 'simple':back();break;
-  case 'advshow':{const s=SCREENS._adv||newS();S=Object.assign(newS(),s,{addTo:S.addTo,tagTo:S.tagTo});stack.pop();if(stack.length&&stack[stack.length-1].name==='results')render();else go('results');break}
+  case 'advshow':{S.tab='all';stack.pop();if(stack.length&&stack[stack.length-1].name==='results')render();else go('results');break}
+  case 'avw':ADV.w=d.v;refreshSearch();break;
+  case 'avm':ADV.m=d.v;refreshSearch();break;
+  case 'avadd':{const v=(ADV.q||'').trim();if(!v){toast('Type a word or phrase first');break}
+    if(!pn(v).trim()){toast('Use letters or numbers');break}
+    const t={k:'text',v,w:ADV.w,m:ADV.m};if(!inList(S.groups[0].terms,t))S.groups[0].terms.push(t);ADV.q='';refreshSearch();break}
+  case 'avnot':{const v=(ADV.nq||'').trim();if(!v){toast('Type what to leave out first');break}
+    const t={k:'text',v,w:ADV.w,m:ADV.m};if(!inList(S.x.not,t))S.x.not.push(t);ADV.nq='';refreshSearch();break}
+  case 'avkw':toggleIn(S.groups[0].terms,kwTerm(d.v));refreshSearch();break;
+  case 'avfx':toggleIn(S.groups[0].terms,fxTerm(d.v));refreshSearch();break;
+  case 'avnkw':toggleIn(S.x.not,kwTerm(d.v));refreshSearch();break;
+  case 'avnrm':S.x.not.splice(+d.i,1);refreshSearch();break;
+  case 'avt':{const a=S.x[d.k],i=a.indexOf(d.v);i<0?a.push(d.v):a.splice(i,1);refreshSearch();break}
+  case 'avs':S.x[d.k]=d.v;refreshSearch();break;
+  case 'avtype':{const txt=ADV.typed.trim();if(!txt){toast('Type a shortcut first');break}const bad=applyTyped(txt);ADV.typed=bad.join(' ');if(bad.length)toast('Didn’t understand: '+bad.join(' '));refreshSearch();break}
+  case 'avclear':{setSearch({addTo:S.addTo,tagTo:S.tagTo,colors:lockCols(S.addTo,S.tagTo)});ADV.q=ADV.nq=ADV.typed='';refreshSearch();break}
   /* search */
   case 'color':{const i=S.colors.indexOf(d.k);i<0?S.colors.push(d.k):S.colors.splice(i,1);refreshSearch();break}
   case 'panel':rangeSheet(d.k);break;
@@ -181,4 +203,4 @@ document.addEventListener('pointermove',e=>{if(!CROP)return;const k=1.6;const px
 const endCrop=()=>{if(!CROP)return;const c=CROP.cur;CROP=null;setTheme(ST.myTheme={...customBase(),px:c.px,py:c.py,id:'custom'})};
 document.addEventListener('pointerup',endCrop);document.addEventListener('pointercancel',endCrop);
 
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='pnewname'){const b=document.querySelector('[data-act=pcreate]');if(b)b.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target){const m={avq:'avadd',avnq:'avnot',avtyped:'avtype'}[e.target.id];if(m){e.preventDefault();const b=document.querySelector('[data-act='+m+']');if(b)b.click()}}if(e.key==='Enter'&&e.target&&e.target.id==='pnewname'){const b=document.querySelector('[data-act=pcreate]');if(b)b.click()}});

@@ -2,7 +2,9 @@
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CARDS=DATA.cards.map(r=>({id:r[0],name:r[1],cat:r[2],col:r[3],cost:r[4],power:r[5],counter:r[6],block:r[7],text:r[8],trig:r[9],types:r[10],attrs:r[11],has:r[12],alias:r[13],ver:r[14]}));
-const BY={};CARDS.forEach(c=>{c.n=norm(c.name);c.an=c.alias.map(norm);c.tl=(c.text+' '+c.trig).toLowerCase();BY[c.id]=c});
+const BY={};CARDS.forEach(c=>{c.n=norm(c.name);c.an=c.alias.map(norm);c.tl=(c.text+' '+c.trig).toLowerCase();c.pe=pn(c.text);c.pt=pn(c.trig);BY[c.id]=c});
+/* normalised card text: "[On K.O.]" -> " on ko ", "-2000 power" -> " minus 2000 power " so players can type it loosely */
+function pn(s){return ' '+String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b([a-z])\.(?=[a-z]\b)/g,'$1').replace(/[−–]\s*(?=\d)/g,' minus ').replace(/\+/g,' plus ').replace(/(^|\s)-(?=\d)/g,'$1 minus ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim()+' '}
 function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'')}
 const STILL=new Set(DATA.still),BANNED=new Set(DATA.banned);
 const PAIRS=[['EB05-001','OP13-001'],['EB05-001','OP01-002'],['OP07-115','EB04-058'],['OP11-040','OP11-067'],['OP11-040','OP08-069']];
@@ -27,10 +29,31 @@ const save=()=>{try{localStorage.setItem('skypiedia.v1',JSON.stringify(ST))}catc
 const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
 /* search state */
-const newS=()=>({colors:[],cost:[0,10],power:null,counter:'any',legal:true,versions:true,groups:[{terms:[],mode:'and'}],q:'',nameQ:'',addTo:null,tab:'all'});
+const newX=()=>({ctypes:[],attrs:[],cmode:'any',dual:'any',trig:'any',sets:[],rars:[],not:[],ops:{}});
+const newS=()=>({colors:[],cost:[0,10],power:null,counter:'any',legal:true,versions:true,groups:[{terms:[],mode:'and'}],q:'',nameQ:'',addTo:null,tab:'all',x:newX()});
+const hasX=s=>{const x=s.x;return !!x&&(x.ctypes.length||x.attrs.length||x.cmode!=='any'||x.dual!=='any'||x.trig!=='any'||x.sets.length||x.rars.length||x.not.length)};
+const RARS=[['Common','C'],['Uncommon','UC'],['Rare','R'],['SuperRare','SR'],['SecretRare','SEC'],['Special','SP'],['TreasureRare','TR'],['Promo','P'],['Leader','L']];
+const SETS=[...new Set(CARDS.flatMap(c=>c.ver.map(v=>v[2])))].sort((a,b)=>{const k=x=>(/^OP-/.test(x)?0:/^EB/.test(x)?1:/^ST-/.test(x)?2:/^PRB/.test(x)?3:4)+x.replace(/\D/g,'').padStart(3,'0');return k(a)<k(b)?-1:1});
+/* what a card DOES — patterns calibrated against the real card text */
+const FX=[['draw','Draws cards',/draw \d+ cards?/i],['search','Looks at the top of your deck',/look at \d+ cards? from the top of your deck/i],['ko','K.O.s a Character',/k\.o\. up to \d+ of your opponent/i],['rest','Rests an opponent’s Character',/rest up to \d+ of your opponent/i],['bounce','Returns Characters to hand',/return (up to \d+ )?.{0,80}to the owner['’]s hand/i],['costdown','Gives −cost',/[−-]\d+ cost/i],['powerup','Gives +power',/\+\d{3,5} power/i],['powerdown','Gives −power',/[−-]\d{3,5} power/i],['donadd','Adds DON!! (ramp)',/add up to \d+ don!! card/i],['donminus','DON!! −N cost',/don!! [−-]\d/i],['playhand','Plays from hand',/play up to \d+ .{0,80}from your hand/i],['playtrash','Plays from trash',/play up to \d+ .{0,80}from your trash/i],['trashhand','Trashes cards from hand',/trash \d+ cards? from your hand/i],['trashdeck','Trashes from top of deck',/trash \d+ cards? from the top of your deck/i],['life','Touches Life cards',/life cards?|top of your life|your life/i],['noko','Can’t be K.O.’d',/cannot be k\.o\.['’]d|can['’]t be k\.o\.|not be k\.o\.['’]d/i],['unblock','Can’t be blocked',/cannot be blocked|can['’]t be blocked/i],['unlimited','Any number in a deck',/any number of (cards named|this card)|deck can have any number/i]];
+const FXBY=Object.fromEntries(FX.map(f=>[f[0],f]));
 let S=newS();
-const termLabel=t=>({name:'Name',type:'Type',has:'Has',text:'Text includes',mention:'Text mentions',attr:'Attribute',ctype:'Card type',nameinc:'Name includes'}[t.k]);
-const termVal=t=>(t.k==='text'||t.k==='nameinc')?'“'+t.v+'”':t.k==='mention'?'['+t.v+']':t.v;
+const WL={any:'Text',eff:'Effect text',trg:'Trigger text',name:'Name',type:'Type line'};
+const termLabel=t=>t.k==='text'?(WL[t.w||'any']+({all:' has all of',anyw:' has any of'}[t.m]||' includes')):t.k==='mention'?({eff:'Effect mentions',trg:'Trigger mentions'}[t.w]||'Text mentions'):t.k==='fx'?({eff:'Effect does',trg:'Trigger does'}[t.w]||'Card does'):({name:'Name',type:'Type',has:'Has',attr:'Attribute',ctype:'Card type',nameinc:'Name includes'}[t.k]);
+const termVal=t=>(t.k==='text'||t.k==='nameinc')?'“'+t.v+'”':t.k==='mention'?'['+t.v+']':t.k==='fx'?(FXBY[t.v]||[0,t.v])[1]:t.v;
+function textHit(c,t){
+  const w=t.w||'any',m=t.m||'phrase',v=t.v;
+  if(w==='name'||w==='type'){
+    const hay=w==='name'?[c.n,...c.an]:c.types.map(norm);
+    const ws=m==='phrase'?[norm(v)]:String(v).split(/\s+/).map(norm).filter(Boolean);if(!ws.length||!ws[0])return false;
+    const one=x=>hay.some(h=>h.includes(x));
+    return m==='anyw'?ws.some(one):m==='all'?ws.every(x=>w==='name'?hay.some(h=>h.includes(x)):one(x)):one(ws[0])}
+  const f=w==='eff'?[c.pe]:w==='trg'?[c.pt]:[c.pe,c.pt];
+  const qn=pn(v);if(qn.trim()==='')return false;
+  if(m==='phrase')return f.some(h=>h.includes(qn));
+  const ws=qn.trim().split(' ').map(x=>' '+x+' ');
+  return m==='anyw'?ws.some(x=>f.some(h=>h.includes(x))):ws.every(x=>f.some(h=>h.includes(x)))}
+const fields=(c,w)=>w==='eff'?[c.text]:w==='trg'?[c.trig]:[c.text,c.trig];
 function termTest(t,c){
   const v=t.v,q=norm(v);
   switch(t.k){
@@ -38,8 +61,9 @@ function termTest(t,c){
     case 'has':return c.has.includes(v);
     case 'attr':return c.attrs.includes(v);
     case 'ctype':return c.cat===v;
-    case 'mention':return c.text.includes('['+v+']')||c.trig.includes('['+v+']');
-    case 'text':return c.tl.includes(v.toLowerCase());
+    case 'mention':return fields(c,t.w).some(f=>f.includes('['+v+']'));
+    case 'fx':{const f=FXBY[v];return !!f&&fields(c,t.w).some(x=>f[2].test(x))}
+    case 'text':return textHit(c,t);
     case 'nameinc':return c.n.includes(q)||c.an.some(a=>a.includes(q));
     case 'neg':return !termTest(t.of,c);
   }return false}
@@ -51,7 +75,17 @@ function baseFilter(c,s){
   if(s.counter!=='any'){if(s.counter===0?(c.counter||0)!==0:c.counter!==s.counter)return false}
   if(s.nameQ){const q=norm(s.nameQ);if(!(c.n.includes(q)||c.an.some(a=>a.includes(q))))return false}
   if(s.addTo){const L=ST.lists.find(l=>l.id===s.addTo);if(L&&L.type==='deck'&&c.cat==='Leader')return false}
+  const x=s.x;if(x&&hasX(s)){
+    if(x.ctypes.length&&!x.ctypes.includes(c.cat))return false;
+    if(x.attrs.length&&!c.attrs.some(a=>x.attrs.includes(a)))return false;
+    const cc=c.col.split('');
+    if(x.dual==='mono'&&cc.length!==1)return false;if(x.dual==='multi'&&cc.length<2)return false;
+    if(s.colors.length){if(x.cmode==='all'&&!s.colors.every(k=>cc.includes(k)))return false;if(x.cmode==='only'&&!(cc.length===s.colors.length&&cc.every(k=>s.colors.includes(k))))return false}
+    if(x.trig==='yes'&&!c.trig)return false;if(x.trig==='no'&&c.trig)return false;
+    if((x.sets.length||x.rars.length)&&!c.ver.some(v=>verOK(v,x)))return false;
+    if(x.not.length&&x.not.some(t=>termTest(t,c)))return false}
   return true}
+const verOK=(v,x)=>(!x.sets.length||x.sets.includes(v[2]))&&(!x.rars.length||x.rars.includes(v[1]));
 function groupTest(g,c){
   if(!g.terms.length)return true;
   return g.mode==='or'?g.terms.some(t=>termTest(t,c)):g.terms.every(t=>termTest(t,c))}
@@ -75,8 +109,10 @@ function runSearch(s){
     out.push(c)}
   return sortCards(out)}
 function expand(list,s){
-  if(!s.versions)return list.map(c=>({c,v:c.ver[0][0],vl:''}));
-  const o=[];list.forEach(c=>c.ver.forEach((v,i)=>o.push({c,v:v[0],vl:i?(v[1]+' · '+v[2]):''})));return o}
+  const f=s.x&&(s.x.sets.length||s.x.rars.length);
+  const vs=c=>{const a=f?c.ver.filter(v=>verOK(v,s.x)):c.ver;return a.length?a:c.ver};
+  if(!s.versions)return list.map(c=>{const v=vs(c)[0];return {c,v:v[0],vl:f?(v[1]+' · '+v[2]):''}});
+  const o=[];list.forEach(c=>vs(c).forEach((v,i)=>o.push({c,v:v[0],vl:(i||f)?(v[1]+' · '+v[2]):''})));return o}
 function readsAs(s){
   const parts=[];
   if(s.colors.length)parts.push(s.colors.map(x=>CNAME[x]).join(' or '));
@@ -84,9 +120,18 @@ function readsAs(s){
   if(s.cost[0]>0||s.cost[1]<10)parts.push('cost '+(s.cost[0]===s.cost[1]?s.cost[0]:s.cost[0]+'–'+s.cost[1]));
   if(s.power)parts.push('power '+(s.power[0]===s.power[1]?s.power[0]:s.power[0]+'–'+s.power[1]));
   if(s.counter!=='any')parts.push('counter '+(s.counter||'none'));
+  const x=s.x;if(x&&hasX(s)){
+    if(x.ctypes.length)parts.push(x.ctypes.join('/')+'s only');
+    if(x.attrs.length)parts.push(x.attrs.join('/')+' attribute');
+    if(x.dual==='mono')parts.push('one color');if(x.dual==='multi')parts.push('two colors');
+    if(x.cmode==='all'&&s.colors.length>1)parts.push('all of those colors');if(x.cmode==='only'&&s.colors.length)parts.push('only those colors');
+    if(x.trig==='yes')parts.push('has a [Trigger]');if(x.trig==='no')parts.push('no [Trigger]');
+    if(x.sets.length)parts.push('from '+x.sets.join(', '));
+    if(x.rars.length)parts.push(x.rars.map(r=>(RARS.find(a=>a[0]===r)||[0,r])[1]).join('/')+' printings')}
   const g=s.groups.filter(g=>g.terms.length).map(g=>g.terms.map(t=>termLabel(t)+': '+termVal(t)).join(' '+g.mode+' '));
   let r=parts.join(', ');
-  if(g.length)r+=' that are '+g.join(', or else ');
+  if(g.length)r+=' where '+g.join(', or else ');
+  if(x&&x.not.length)r+=' — leaving out '+x.not.map(t=>termLabel(t).toLowerCase()+' '+termVal(t)).join(', ');
   return r}
 /* suggestions */
 function suggest(q){

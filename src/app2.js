@@ -164,47 +164,111 @@ function editSheet(){
   <div class="c mt"><button class="link" data-act="adv">Advanced search ›</button></div>
   <div class="acts2 mt"><button class="btn sec" data-act="reset">Reset</button><button class="btn" data-act="editdone">Update results</button></div>`,'edit')}
 /* ---------- Advanced ---------- */
-function parseAdv(txt){
+const ADV={q:'',nq:'',w:'any',m:'phrase',typed:''};
+const AWH=[['any','Anywhere'],['eff','Effect text'],['trg','Trigger text'],['name','Name'],['type','Type line']];
+const AMT=[['phrase','Exact phrase'],['all','All the words'],['anyw','Any of the words']];
+const tkey=t=>[t.k,t.v,t.w||'',t.m||''].join('|');
+const kwScope=()=>['eff','trg'].includes(ADV.w)?ADV.w:'any';
+const kwTerm=v=>{const w=kwScope();return w==='any'?{k:'has',v}:{k:'mention',v,w}};
+const fxTerm=v=>{const w=kwScope();return w==='any'?{k:'fx',v}:{k:'fx',v,w}};
+const inList=(arr,t)=>arr.some(x=>tkey(x)===tkey(t));
+function toggleIn(arr,t){const i=arr.findIndex(x=>tkey(x)===tkey(t));i<0?arr.push(t):arr.splice(i,1)}
+const ropt=(op,a,b,mx)=>op==='ge'?[a,mx]:op==='le'?[0,a]:op==='eq'?[a,a]:[Math.min(a,b),Math.max(a,b)];
+function numState(k){
+  const mx=k==='cost'?10:13000,r=k==='cost'?(S.cost[0]===0&&S.cost[1]>=10?null:S.cost):S.power;
+  if(!r)return{op:'any'};
+  const o=S.x.ops[k];if(o){const q=ropt(o.op,o.a,o.b,mx);if(q[0]===r[0]&&q[1]===r[1])return o}
+  if(r[0]===r[1])return{op:'eq',a:r[0]};if(r[1]>=mx)return{op:'ge',a:r[0]};if(r[0]===0)return{op:'le',a:r[1]};return{op:'bt',a:r[0],b:r[1]}}
+function setNum(k,op,a,b){
+  const mx=k==='cost'?10:13000;
+  if(op==='any'){if(k==='cost')S.cost=[0,10];else S.power=null;delete S.x.ops[k];return}
+  const q=ropt(op,a,b,mx);S.x.ops[k]={op,a,b};if(k==='cost')S.cost=q;else S.power=q}
+const OPN=[['any','Any'],['ge','At least'],['le','At most'],['eq','Exactly'],['bt','Between']];
+function numRow(k){
+  const st=numState(k),opts=k==='cost'?[...Array(11).keys()]:[...Array(14).keys()].map(i=>i*1000);
+  const sel=(w,v)=>`<select class="av-sel" data-av="n${w}" data-k="${k}" aria-label="${k} value">${opts.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
+  return `<div class="av-num"><b>${k==='cost'?'Cost':'Power'}</b><select class="av-sel" data-av="nop" data-k="${k}" aria-label="${k} comparison">${OPN.map(o=>`<option value="${o[0]}" ${o[0]===st.op?'selected':''}>${o[1]}</option>`).join('')}</select>${st.op!=='any'?sel('a',st.a??0):''}${st.op==='bt'?'<span class="hint">and</span>'+sel('b',st.b??opts[opts.length-1]):''}</div>`}
+const pill=(on,attrs,txt,cls)=>`<button class="av-p ${cls||''} ${on?'on':''}" ${attrs}>${esc(txt)}</button>`;
+const termChip=(t,rm)=>`<span class="term"><span>${esc(termLabel(t))}:</span><b>${esc(termVal(t))}</b>${rm?`<button ${rm} aria-label="Remove">×</button>`:''}</span>`;
+function advWords(){
+  const g=S.groups.filter(g=>g.terms.length);
+  const chips=S.groups.map((gr,gi)=>gr.terms.map((t,i)=>(i?`<button class="word" data-act="mode" data-g="${gi}">${gr.mode}</button>`:(gi?'<span class="hint">or else</span>':''))+termChip(t,`data-act="rm" data-g="${gi}" data-i="${i}"`)).join('')).join('');
+  return `<div class="av-sec"><h3 class="av-h">Words on the card</h3><p class="av-sub">Pick <b>where</b> to look — so “K.O.” in the <i>Trigger</i> isn’t mixed up with “K.O.” in the main effect.</p>
+  <div class="av-lab">Look in</div><div class="av-row">${AWH.map(a=>pill(ADV.w===a[0],`data-act="avw" data-v="${a[0]}"`,a[1])).join('')}</div>
+  <div class="av-lab">Match</div><div class="av-row">${AMT.map(a=>pill(ADV.m===a[0],`data-act="avm" data-v="${a[0]}"`,a[1])).join('')}</div>
+  <div class="av-add mt"><label class="inp"><input id="avq" placeholder="e.g. K.O.   ·   draw 1 card   ·   Straw Hat" value="${esc(ADV.q)}" autocomplete="off" autocapitalize="off"></label><button class="btn" data-act="avadd" style="width:auto;padding:0 18px">Add</button></div>
+  <div class="av-live" id="avlive">${advLive()}</div>
+  ${chips?`<div class="terms mt">${chips}</div>${S.groups[0].terms.length>1?'<span class="hint">Tap “'+S.groups[0].mode+'” to switch between and / or.</span>':''}`:''}</div>`}
+function advLive(){
+  const v=ADV.q.trim();if(!v)return'';
+  const t={k:'text',v,w:ADV.w,m:ADV.m};
+  const n=runSearch({...S,groups:[{terms:[t],mode:'and'}]}).length;
+  return `“${esc(v)}” in ${esc(WL[ADV.w].toLowerCase())}: <b>${n.toLocaleString()} card${n===1?'':'s'}</b>`}
+function advBody(){
+  const x=S.x,kwHas=HAS.filter(h=>h!=='Trigger'),sc=kwScope();
+  const scTxt=sc==='eff'?'Effect text only':sc==='trg'?'Trigger text only':'Anywhere on the card';
+  const grp=S.groups[0].terms;
+  const colsOn=S.colors.length>1;
+  return `<div class="reads" style="margin-top:0"><small>Reads as</small><b>${esc(readsAs(S)||'Everything')}</b></div>
+  ${advWords()}
+  <div class="av-sec"><h3 class="av-h">Keywords &amp; timing</h3><p class="av-sub">Tap to require. Looking in: <b>${scTxt}</b> (change “Look in” above — Effect or Trigger).</p>
+  <div class="av-row">${kwHas.map(h=>pill(inList(grp,kwTerm(h)),`data-act="avkw" data-v="${esc(h)}"`,h)).join('')}</div></div>
+  <div class="av-sec"><h3 class="av-h">What the card does</h3><p class="av-sub">Reads the effect for you. Looking in: <b>${scTxt}</b>.</p>
+  <div class="av-row">${FX.map(f=>pill(inList(grp,fxTerm(f[0])),`data-act="avfx" data-v="${f[0]}"`,f[1])).join('')}</div></div>
+  <div class="av-sec"><h3 class="av-h">Numbers</h3><p class="av-sub">Leaders’ cost is their Life.</p>${numRow('cost')}${numRow('power')}
+  <div class="av-num"><b>Counter</b><select class="av-sel" data-act="counter" aria-label="Counter"><option value="any">Any</option><option value="0" ${S.counter===0?'selected':''}>None</option><option value="1000" ${S.counter===1000?'selected':''}>1000</option><option value="2000" ${S.counter===2000?'selected':''}>2000</option></select></div></div>
+  <div class="av-sec"><h3 class="av-h">Colors</h3>${dotsHTML()}
+  <div class="av-lab">Card has${colsOn?'':' (pick two or more colors to use this)'}</div>
+  <div class="av-row">${[['any','Any of them'],['all','All of them'],['only','Only those']].map(a=>pill(x.cmode===a[0],`data-act="avs" data-k="cmode" data-v="${a[0]}"`,a[1])).join('')}</div>
+  <div class="av-lab">Colors on the card</div><div class="av-row">${[['any','Any'],['mono','One color'],['multi','Two colors']].map(a=>pill(x.dual===a[0],`data-act="avs" data-k="dual" data-v="${a[0]}"`,a[1])).join('')}</div></div>
+  <div class="av-sec"><h3 class="av-h">Card details</h3>
+  <div class="av-lab">Card type</div><div class="av-row">${CTYPES.map(v=>pill(x.ctypes.includes(v),`data-act="avt" data-k="ctypes" data-v="${v}"`,v)).join('')}</div>
+  <div class="av-lab">Attribute</div><div class="av-row">${ATTRS.map(v=>pill(x.attrs.includes(v),`data-act="avt" data-k="attrs" data-v="${esc(v)}"`,v)).join('')}</div>
+  <div class="av-lab">[Trigger]</div><div class="av-row">${[['any','Either'],['yes','Has a Trigger'],['no','No Trigger']].map(a=>pill(x.trig===a[0],`data-act="avs" data-k="trig" data-v="${a[0]}"`,a[1])).join('')}</div></div>
+  <div class="av-sec"><h3 class="av-h">Printings</h3><p class="av-sub">Narrows which <b>versions</b> show — handy for finding a card’s alt art or its original print.</p>
+  <div class="av-lab">Rarity</div><div class="av-row">${RARS.map(r=>pill(x.rars.includes(r[0]),`data-act="avt" data-k="rars" data-v="${r[0]}"`,r[1]+' · '+r[0].replace(/([a-z])([A-Z])/g,'$1 $2'))).join('')}</div>
+  <details class="av-det"><summary>Set${x.sets.length?' · '+x.sets.length+' picked':''}</summary><div class="av-row" style="margin-top:8px">${SETS.map(v=>pill(x.sets.includes(v),`data-act="avt" data-k="sets" data-v="${esc(v)}"`,v.replace('Promotion card','Promo').replace('Other Product Card','Other'))).join('')}</div></details></div>
+  <div class="av-sec"><h3 class="av-h">Leave out</h3><p class="av-sub">Cards that match any of these are dropped. Uses the same “Look in” and “Match” as above.</p>
+  <div class="av-add"><label class="inp"><input id="avnq" placeholder="Word or phrase to leave out" value="${esc(ADV.nq)}" autocomplete="off" autocapitalize="off"></label><button class="btn sec" data-act="avnot" style="width:auto;padding:0 18px">Leave out</button></div>
+  <div class="av-lab">Or leave out a keyword</div><div class="av-row">${kwHas.map(h=>pill(inList(x.not,kwTerm(h)),`data-act="avnkw" data-v="${esc(h)}"`,h,'neg')).join('')}</div>
+  ${x.not.length?`<div class="terms mt">${x.not.map((t,i)=>termChip(t,`data-act="avnrm" data-i="${i}"`)).join('')}</div>`:''}</div>
+  <div class="av-sec"><h3 class="av-h">Legality &amp; versions</h3><div class="seg"><button class="${S.legal?'':'on'}" data-act="legal" data-v="0">All cards</button><button class="${S.legal?'on':''}" data-act="legal" data-v="1">Legal cards</button></div>
+  <div class="seg mt"><button class="${S.versions?'on':''}" data-act="vers" data-v="1">All versions</button><button class="${S.versions?'':'on'}" data-act="vers" data-v="0">One per card</button></div></div>
+  <details class="av-det av-sec"><summary>Type it instead</summary><p class="av-sub" style="margin-top:8px">Shortcuts: <b>type:</b>rev army · <b>has:</b>banish · <b>effect:</b>"K.O." · <b>trigger:</b>"draw" · <b>name:</b>nami · <b>does:</b>draw · <b>power:</b>&gt;=5000 · <b>cost:</b>1-3 · <b>counter:</b>2000 · <b>set:</b>op-05 · <b>rarity:</b>sr · <b>-has:</b>blocker (leave out) · colors by name</p>
+  <div class="av-add"><label class="inp"><input id="avtyped" placeholder='effect:"on k.o." -has:blocker power:>=5000' value="${esc(ADV.typed)}" autocomplete="off" autocapitalize="off"></label><button class="btn sec" data-act="avtype" style="width:auto;padding:0 18px">Apply</button></div></details>
+  <div class="c mt"><button class="link" data-act="avclear">Clear everything</button></div>`}
+function range(v){
+  let m;v=v.replace(/k$/i,'000');
+  if(m=v.match(/^>=?(\d+)$/))return[+m[1],99999];if(m=v.match(/^<=?(\d+)$/))return[0,+m[1]];
+  if(m=v.match(/^(\d+)-(\d+)$/))return[+m[1],+m[2]];if(m=v.match(/^(\d+)$/))return[+m[1],+m[1]];return null}
+/* typed shortcuts -> the same state the buttons edit */
+function applyTyped(txt){
   const toks=[...txt.matchAll(/(-?)(\w+):("([^"]*)"|[^\s]+)|(-?)"([^"]+)"|(\bor\b)|(\S+)/gi)];
-  const filters={},terms=[];let mode='and';let sawOr=false;
+  const bad=[];let sawOr=false;
+  const put=(t,neg)=>{const arr=neg?S.x.not:S.groups[0].terms;if(!inList(arr,t))arr.push(t)};
   for(const m of toks){
     if(m[7]){sawOr=true;continue}
     if(m[2]){
-      const key=m[2].toLowerCase(),val=(m[4]??m[3]).trim(),neg=m[1]==='-';
-      const find=(list)=>list.find(x=>norm(x)===norm(val))||list.find(x=>norm(x).startsWith(norm(val)));
+      const key=m[2].toLowerCase(),val=(m[4]??m[3]).trim(),neg=m[1]==='-',nv=norm(val);
+      const find=list=>list.find(x=>norm(x)===nv)||list.find(x=>norm(x).startsWith(nv));
       let t=null;
       if(key==='type'){const v=find(TYPES);t=v&&{k:'type',v}}
       else if(key==='has'){const v=find(HAS);t=v&&{k:'has',v}}
       else if(key==='attr'||key==='attribute'){const v=find(ATTRS);t=v&&{k:'attr',v}}
       else if(key==='card'||key==='kind'){const v=find(CTYPES);t=v&&{k:'ctype',v}}
-      else if(key==='text'||key==='effect')t={k:'text',v:val};
-      else if(key==='name')t={k:'nameinc',v:val};
+      else if(key==='text'||key==='effect'||key==='trigger'||key==='name')t={k:'text',v:val,w:{text:'any',effect:'eff',trigger:'trg',name:'name'}[key],m:'phrase'};
       else if(key==='mention'){const v=find(HAS);t=v&&{k:'mention',v}}
-      else if(key==='power'||key==='cost'||key==='counter'){const r=range(val);if(r)filters[key]=r}
-      if(t)terms.push(neg?{k:'neg',of:t}:t);else if(!['power','cost','counter'].includes(key))terms.push({k:'bad',v:m[0]});
-    } else if(m[6]){terms.push({k:'text',v:m[6]})}
-    else if(m[8]){const w=m[8];const col=Object.entries(CNAME).find(([k,n])=>n.toLowerCase()===w.toLowerCase());if(col)filters.color=(filters.color||[]).concat(col[0]);else terms.push({k:'nameinc',v:w.replace(/^-/,'')})}
-  }
-  return {terms,filters,mode:sawOr?'or':'and'}}
-function range(v){
-  let m;v=v.replace(/k$/i,'000');
-  if(m=v.match(/^>=?(\d+)$/))return[+m[1],99999];if(m=v.match(/^<=?(\d+)$/))return[0,+m[1]];
-  if(m=v.match(/^(\d+)-(\d+)$/))return[+m[1],+m[2]];if(m=v.match(/^(\d+)$/))return[+m[1],+m[1]];return null}
-SCREENS.adv=p=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Advanced</h1><button class="link" data-act="simple">Simple ›</button></div>
-  <div class="pad mt"><div class="inp"><span>🔍</span><input id="advq" placeholder='type:rev army or has:trigger  power:>=5000' autocomplete="off" autocapitalize="off"></div>
-  <div id="advparsed"></div>
-  <div class="lbl">Shortcuts</div><div class="hint" style="line-height:1.9"><b>type:</b>rev army &nbsp; <b>has:</b>trigger &nbsp; <b>text:</b>"draw 1" &nbsp; <b>name:</b>nami<br><b>power:</b>&gt;=5000 &nbsp; <b>cost:</b>1-3 &nbsp; <b>counter:</b>2000 &nbsp; <b>attr:</b>slash<br><b>-has:</b>banish (leave out) &nbsp; <b>or</b> between terms · colors by name: red yellow</div></div>
-  <div class="grow"></div><div class="foot"><button class="btn" data-act="advshow">Show cards</button></div>`;
-AFTER.adv=scr=>{const i=$('#advq',scr);i.focus();advUpdate(scr)};
-function advUpdate(scr){
-  const r=parseAdv($('#advq',scr).value);const bad=r.terms.filter(t=>t.k==='bad');
-  const ok=r.terms.filter(t=>t.k!=='bad');
-  const s={...newS(),legal:S.legal,colors:r.filters.color||[],groups:[{terms:ok,mode:r.mode}]};
-  if(r.filters.cost)s.cost=[r.filters.cost[0],Math.min(10,r.filters.cost[1])];
-  if(r.filters.power)s.power=[r.filters.power[0],Math.min(13000,r.filters.power[1])];
-  if(r.filters.counter)s.counter=r.filters.counter[0];
-  SCREENS._adv=s;
-  const el=$('#advparsed',scr);
-  el.innerHTML=`<div class="terms mt">${ok.map(t=>t.k==='neg'?`<span class="term" style="background:#FDECEA"><span style="color:#B42318">Not:</span><b>${termLabel(t.of)}: ${esc(termVal(t.of))}</b></span>`:`<span class="term" style="padding-right:10px"><span>${termLabel(t)}:</span><b>${esc(termVal(t))}</b></span>`).join('')}</div>
-  ${bad.length?`<div class="warn">Didn’t understand: ${bad.map(b=>'<b>'+esc(b.v)+'</b>').join(', ')}. Check the spelling or pick from the shortcuts below.</div>`:''}
-  <div class="reads"><small>Reads as</small><b>${esc(readsAs(s)||'Everything')}</b><small>${runSearch(s).length.toLocaleString()} cards</small></div>`}
+      else if(key==='does'){const f=FX.find(f=>f[0]===val.toLowerCase())||FX.find(f=>norm(f[1]).includes(nv));t=f&&{k:'fx',v:f[0]}}
+      else if(key==='set'){const v=SETS.find(x=>norm(x)===nv)||SETS.find(x=>norm(x).includes(nv));if(v){if(!S.x.sets.includes(v))S.x.sets.push(v);continue}}
+      else if(key==='rarity'){const r=RARS.find(a=>a[1].toLowerCase()===val.toLowerCase())||RARS.find(a=>norm(a[0]).startsWith(nv));if(r){if(!S.x.rars.includes(r[0]))S.x.rars.push(r[0]);continue}}
+      else if(key==='power'||key==='cost'){const r=range(val);if(r){if(key==='cost'){S.cost=[r[0],Math.min(10,r[1])];S.x.ops.cost=null}else{S.power=[r[0],Math.min(13000,r[1])];S.x.ops.power=null}continue}}
+      else if(key==='counter'){const r=range(val);if(r&&r[0]===r[1]&&[0,1000,2000].includes(r[0])){S.counter=r[0];continue}}
+      if(t)put(t,neg);else bad.push(m[0])}
+    else if(m[6])put({k:'text',v:m[6],w:'any',m:'phrase'});
+    else if(m[8]){const w=m[8];const col=Object.entries(CNAME).find(([k,n])=>n.toLowerCase()===w.toLowerCase());if(col){if(!S.colors.includes(col[0]))S.colors.push(col[0])}else put({k:'nameinc',v:w.replace(/^-/,'')},w.startsWith('-'))}}
+  if(sawOr)S.groups[0].mode='or';
+  return bad}
+SCREENS.adv=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Advanced</h1><button class="link" data-act="simple">Simple ›</button></div>
+  <div class="pad" id="advbody" style="margin-top:12px">${advBody()}</div>
+  <div class="grow"></div><div class="foot"><button class="btn" data-act="advshow" id="showbtn">Show ${runSearch(S).length.toLocaleString()} cards</button></div>`;
+function advPaint(){const ab=$('#advbody');if(!ab)return;const ae=document.activeElement;const id=ae&&ae.id;ab.innerHTML=advBody();if(id&&/^av(q|nq|typed)$/.test(id)){const e=$('#'+id);if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}}}
