@@ -38,6 +38,7 @@ function cardPopup(id,v,ctx={}){
   ${(()=>{const w=legalWhy(c);return `<div class="${w.ok?'good':'warn'}" style="margin:8px 0">${w.ok?'✓':'✗'} ${esc(w.t)}</div>`})()}
   ${c.text?`<div class="efx">${esc(c.text)}</div>`:''}${c.trig?`<div class="efx">${esc(c.trig)}</div>`:''}
   ${c.alias.length?`<div class="hint">Also counts as: ${c.alias.map(esc).join(', ')}</div>`:''}
+  ${ctx.deck&&c.cat!=='Leader'?`<div class="cell" style="cursor:default"><span>In this deck</span><span class="v stepper"><button data-act="dstep" data-id="${id}" data-deck="${ctx.deck}" data-d="-1">−</button><b id="dnum">${(listById(ctx.deck).cards[id])||0}</b><button data-act="dstep" data-id="${id}" data-deck="${ctx.deck}" data-d="1">+</button></span></div>`:''}
   <div class="cell" style="cursor:default"><span>I own</span><span class="v stepper"><button data-act="own" data-id="${id}" data-d="-1">−</button><b id="ownn">${own}</b><button data-act="own" data-id="${id}" data-d="1">+</button></span></div>
   ${tg.length?`<div class="hint mt">Tagged to: ${tg.map(l=>`<a href="#" data-act="leader" data-id="${l}">${esc(BY[l].name)}</a>`).join(', ')}</div>`:''}
   <div class="acts">
@@ -123,6 +124,17 @@ function deckStats(d){
   <div class="lbl">Counters & abilities</div><div class="stats">${pill('+1000 counter',c1)}${pill('+2000 counter',c2)}${pill('Trigger',trig)}${pill('Blocker',blk)}${pill('Rush',rush)}</div>
   ${pn?`<div class="hint mt">Average Character power: ${Math.round(pw/pn).toLocaleString()}</div>`:''}`}
 function shuffleHand(d){const a=[];Object.entries(d.cards).forEach(([id,n])=>{for(let i=0;i<n;i++)a.push(id)});for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,5)}
+
+SCREENS.gallery=p=>{
+  const d=listById(p.id);const ld=BY[d.leader];const n=dprog(d);const iss=deckCheck(d);
+  const cards=deckCards(d);
+  const tile=({c,n})=>`<div class="ct gt" data-act="card" data-id="${c.id}" data-deck="${d.id}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(c.ver[0][0])}" alt="${esc(c.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="gfb" style="display:none">${esc(c.name)}</span>${n>1?`<b class="gb">×${n}</b>`:''}</div>`;
+  return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">${esc(d.name)}</h1><button class="x" data-act="deckmenu" data-id="${d.id}" aria-label="More">⋯</button></div>
+  <div class="pad"><div class="ghead mt" data-act="leader" data-id="${d.leader}">${skull(ld.col.split(''),38)}<div><h2 style="font-size:20px">${esc(ld.name)}</h2><small style="font-size:13px">${esc(colorNames(ld))}${d.status==='completed'?' · ✓ Completed':''}</small></div></div>
+  <div style="display:flex;align-items:center;gap:10px;margin-top:12px"><div style="flex:1;height:8px;border-radius:4px;background:#E5E5EA;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,n*2)}%;background:${n===50?'#1D7F45':'var(--accent)'}"></i></div><b>${n}/50</b></div>
+  ${iss.length?`<div class="hint mt" style="color:#B54708">⚠ ${iss.length} thing${iss.length>1?'s':''} to check — open Edit to see ${iss.length>1?'them':'it'}</div>`:''}
+  <div class="acts2 mt"><button class="btn" data-act="editdeck" data-id="${d.id}">Edit this deck</button><button class="btn sec" data-act="expdeck" data-id="${d.id}">Export</button></div></div>
+  <div class="pad" style="padding-bottom:30px">${cards.length?`<div class="ggrid"><div class="ct gt lead" data-act="card" data-id="${d.leader}" data-deck="${d.id}"><img referrerpolicy="no-referrer" src="${img(ld.ver[0][0])}" alt="${esc(ld.name)}" onerror="this.style.opacity=.2"><b class="gb">Leader</b></div>${cards.map(tile).join('')}</div>`:'<div class="empty">No cards yet.<br>Tap “Edit this deck” to add some.</div>'}</div>`};
 SCREENS.deck=p=>{
   const d=listById(p.id);const ld=BY[d.leader];const n=dprog(d);const iss=deckCheck(d);
   const tab=(k,t)=>`<button class="tab ${DTAB===k?'on':''}" data-act="dtabsw" data-v="${k}">${t}</button>`;

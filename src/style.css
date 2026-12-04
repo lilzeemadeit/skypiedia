@@ -173,3 +173,9 @@ html.themed .warn{border-color:#F2C46D}html.themed .good{border-color:#6CC58B}
 .rbox{background:#F5F5F7;border-radius:20px;padding:16px 18px 6px}
 .rbox .lrow:last-child{border-bottom:0}
 .rbox .empty{background:transparent!important;border:0!important}
+
+.ggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:14px}
+.gt{border:0;background:#E9E9ED;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.gt .gb{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.78);color:#fff;border-radius:9px;padding:0 6px;font-size:12px;font-weight:700}
+.gt.lead{outline:2px solid #E8B400}
+.gt .gfb{position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;font-size:10px;padding:4px;color:#1D1D1F}

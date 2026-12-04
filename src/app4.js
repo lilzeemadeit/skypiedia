@@ -8,7 +8,7 @@ function refreshSearch(focus){
 function repaintResults(){const scr=$('.screen',app());const r=resultsInner();$('#tabs',scr).innerHTML=r.tabs;SHOWN=60;paintRows(scr)}
 function nameSheet(title,ph,val,cb){window._nameCb=cb;sheet(title,`<label class="inp"><input id="nmi" placeholder="${esc(ph)}" value="${esc(val||'')}" autocomplete="off"></label><button class="btn mt" data-act="namesave">Save</button>`,'name');setTimeout(()=>{const i=$('#nmi');i&&i.focus()},50)}
 function confirmSheet(msg,cb){window._cf=cb;sheet('Are you sure?',`<p style="font-size:16px;line-height:1.5">${esc(msg)}</p><div class="acts2"><button class="btn sec" data-act="closesheet">Cancel</button><button class="btn danger" data-act="confirmgo">Yes</button></div>`,'confirm')}
-function openList(id){const l=listById(id);if(l.type==='deck'){DTAB='cards';HAND=null;go('deck',{id})}else go('simple',{id})}
+function openList(id){const l=listById(id);if(l.type==='deck'){DTAB='cards';HAND=null;go('gallery',{id})}else go('simple',{id})}
 function curId(){return stack[stack.length-1].p.id}
 function setSearch(extra){S=Object.assign(newS(),extra||{})}
 document.addEventListener('input',e=>{
@@ -39,6 +39,8 @@ document.addEventListener('click',e=>{
   case 'lists':go('lists');break;
   case 'search':setSearch();go('search');break;
   case 'open':openList(id);break;
+  case 'editdeck':DTAB='cards';HAND=null;go('deck',{id});break
+  case 'dstep':{const n=addCard(d.deck,id,+d.d);const e=$('#dnum');if(e)e.textContent=n;render(true);break}
   case 'adv':closeSheet();go('adv');break;
   case 'simple':back();break;
   case 'advshow':{const s=SCREENS._adv||newS();S=Object.assign(newS(),s,{addTo:S.addTo,tagTo:S.tagTo});stack.pop();if(stack.length&&stack[stack.length-1].name==='results')render();else go('results');break}
