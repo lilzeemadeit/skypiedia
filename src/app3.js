@@ -73,7 +73,7 @@ function listPicker(cid,tab){
   }else{
     const ws=ls.filter(l=>l.type===PTAB).sort((a,b)=>a.name.localeCompare(b.name));
     body=ws.length?ws.map(drow).join(''):`<div class="pempty">No ${PTAB==='wish'?'wish':'buy'} lists yet</div>`}
-  const d=sheet('',`${th}<div class="pbody">${body}</div><div class="pfoot"><button class="link" data-act="newfromcard">+ New list</button><button class="link" data-act="closesheet" style="font-weight:600">Done</button></div>`,'pick');
+  const d=sheet('',`${th}<div class="pbody">${body}</div><div class="pfoot" id="pfoot"><button class="link" data-act="pnew" data-id="${cid}">+ New ${PTAB==='deck'?'deck':PTAB==='wish'?'wish list':'buy list'}</button><button class="link" data-act="closesheet" style="font-weight:600">Done</button></div>`,'pick');
   const sh=d.querySelector('.sheet');sh.classList.add('glass');
   d.querySelector('.hd').outerHTML=`<div class="phead"><img referrerpolicy="no-referrer" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><div class="mid"><b>${esc(c.name)}</b><span>${c.id} · ${c.cat}${c.cost!=null?' · cost '+c.cost:''}</span><span>${esc(colorNames(c))}${c.types&&c.types.length?' · '+esc(c.types.slice(0,2).join(', ')):''}</span></div><button class="x sm" data-act="closesheet" aria-label="Close">×</button></div>`}
 function leaderPicker(next,pre){

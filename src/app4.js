@@ -80,6 +80,11 @@ document.addEventListener('click',e=>{
   case 'ptab':listPicker(id,d.v);break
   case 'pstep':{const l=listById(d.l);const before=qtyIn(l,id);const n=addCard(d.l,id,+d.d);const e=document.querySelector(`[data-pn="${d.l}"]`);if(e)e.textContent=n;if(+d.d>0&&n===before)toast('4 copies — the maximum');break}
   case 'addto':{const n=addCard(d.l,id,1);closeSheet('pick');toast('Added to '+listById(d.l).name);break}
+  case 'pnew':{
+    if(PTAB==='deck'){leaderPicker(L=>{closeSheet('leader');const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===L).length;const nl=mkList('deck',L,BY[L].name+' build'+(k?' '+(k+1):''));addCard(nl.id,id,1);toast('Created '+nl.name+' and added');listPicker(id,'deck')},'Which Leader is the new deck for?');break}
+    const f=$('#pfoot');f.innerHTML=`<input id="pnewname" class="pinp" placeholder="Name your ${PTAB==='wish'?'wish':'buy'} list" maxlength="40" autocomplete="off"><button class="link" data-act="pcreate" data-id="${id}" style="font-weight:600">Create</button><button class="link" data-act="pcancel" data-id="${id}">Cancel</button>`;$('#pnewname').focus();break}
+  case 'pcreate':{const nm=(($('#pnewname')||{}).value||'').trim();if(!nm){toast('Type a name first');break}const nl=mkList(PTAB,null,nm);addCard(nl.id,id,1);toast('Created '+nm+' and added');listPicker(id);break}
+  case 'pcancel':listPicker(id);break
   case 'newfromcard':closeSheet();go('new');break;
   case 'leader':closeSheet();go('leader',{id});break;
   case 'pickl':window._lp.next(id);break;
@@ -146,3 +151,5 @@ document.addEventListener('pointerdown',e=>{const bx=e.target.closest&&e.target.
 document.addEventListener('pointermove',e=>{if(!CROP)return;const k=1.6;const px=Math.max(0,Math.min(100,CROP.px-(e.clientX-CROP.sx)/CROP.w*100*k)),py=Math.max(0,Math.min(100,CROP.py-(e.clientY-CROP.sy)/CROP.h*100*k));CROP.cur={px,py};const v=`${px}% ${py}%`;const cl=document.querySelector('.crop .cl');if(cl)cl.style.setProperty('--bgpos',v);document.documentElement.style.setProperty('--bgpos',v)});
 const endCrop=()=>{if(!CROP)return;const c=CROP.cur;CROP=null;setTheme(ST.myTheme={...customBase(),px:c.px,py:c.py,id:'custom'})};
 document.addEventListener('pointerup',endCrop);document.addEventListener('pointercancel',endCrop);
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='pnewname'){const b=document.querySelector('[data-act=pcreate]');if(b)b.click()}});
