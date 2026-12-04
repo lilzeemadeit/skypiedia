@@ -51,7 +51,7 @@ document.addEventListener('click',e=>{
   case 'closesheet':closeSheet();break;
   case 'settings':go('settings');break;
   case 'new':go('new');break;
-  case 'lists':LT='all';go('lists');break;
+  case 'lists':LT=ST.lists.some(l=>l.type==='deck'&&!l.archived)?'deck':'all';go('lists');break;
   case 'search':setSearch();go('search');break;
   case 'open':openList(id);break;
   case 'editdeck':DTAB='cards';HAND=null;go('deck',{id});break

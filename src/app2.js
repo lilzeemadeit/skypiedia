@@ -32,13 +32,11 @@ SCREENS.home=()=>{
     <button class="link" data-act="new" style="align-self:center;padding:8px">Or start a list on this device only</button>
   </div>`}
   const nl=ST.lists.filter(l=>!l.archived);const nd=nl.filter(l=>l.type==='deck').length,nb=nl.filter(l=>l.type==='buy').length,nw=nl.filter(l=>l.type==='wish').length;
-  const sub=nl.length?`${nd} deck${nd===1?'':'s'} · ${nb} buy list${nb===1?'':'s'} · ${nw} wish list${nw===1?'':'s'}`:'Deck builds, buy lists and wish lists';
   return `<div class="top"><h1>Hi, ${esc(uname())}</h1><button class="x pill" data-act="settings" aria-label="Settings">${esc(uname())}</button></div>
   <div class="pad homebtns">
-    <button class="big p" data-act="new"><span class="ic">＋</span><span><b>Create new list</b><small>Deck build, buy list or wish list</small></span></button>
-    <button class="big s" data-act="search"><span class="ic">🔍</span><span><b>Search cards</b><small>Browse the whole card library</small></span></button>
-    <div class="homepair"><button class="big s" data-act="lists"><span><b>Your lists</b><small>${nd} deck${nd===1?'':'s'} · ${nb} buy</small></span></button>
-    <button class="big s" data-act="wishlists"><span><b>Wish list</b><small>${nw} list${nw===1?'':'s'}</small></span></button></div>
+    <button class="big p" data-act="search"><span class="ic">🔍</span><span><b>Search cards</b><small>Browse the whole card library</small></span></button>
+    <button class="big s" data-act="new"><span class="ic">＋</span><span><b>Create new</b><small>A deck, or a wish or buy list</small></span></button>
+    <button class="big s" data-act="lists"><span class="ic">☰</span><span><b>Your decks</b><small>${nl.length?`${nd} deck${nd===1?'':'s'}${nb+nw?' · wish & buy lists inside':''}`:'Your builds and lists live here'}</small></span></button>
   </div>`};
 function listRow(l){
   const n=listCount(l);const T={deck:'Deck build',buy:'Buy list',wish:'Wish list'}[l.type];
