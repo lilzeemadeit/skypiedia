@@ -115,10 +115,9 @@ function hiddenInfo(){
     else if(S.legal&&!legal(c))n.legal++;
     else n.numbers++}
   const tot=n.leader+n.color+n.legal+n.numbers;if(!tot)return'';
-  const bits=[];
-  if(n.color)bits.push(`${n.color} in other colors`);if(n.legal)bits.push(`${n.legal} not legal in Standard`);if(n.numbers)bits.push(`${n.numbers} outside your cost, power or counter`);if(n.leader)bits.push(`${n.leader} Leader${n.leader>1?'s':''} (can’t go in a deck)`);
-  const canShow=n.color+n.legal+n.numbers>0;
-  return `<div class="pad"><div class="warn" style="margin:8px 0 0"><b>${tot} more card${tot>1?'s':''} match${tot>1?'':'es'} your terms but ${tot>1?'are':'is'} hidden:</b> ${bits.join(', ')}.${canShow?` <button class="link" data-act="unhide" style="padding:0 0 0 6px">Show them</button>`:''}</div></div>`}
+  const row=(n,txt,act)=>n?`<div style="display:flex;align-items:center;gap:10px;justify-content:space-between;padding:6px 0"><span>${n} ${txt}</span>${act?`<button class="btn sec small" data-act="${act}" style="height:34px;padding:0 14px;font-size:14px;width:auto">Include</button>`:''}</div>`:'';
+  return `<div class="pad" style="margin-top:14px"><div class="warn" style="margin:0"><b>${tot} more matching card${tot>1?'s are':' is'} hidden by your filters</b>
+  ${row(n.color,'in other colors','unhidec')}${row(n.legal,'not legal in Standard','unhidel')}${row(n.numbers,'outside your cost, power or counter','unhiden')}${row(n.leader,`Leader${n.leader>1?'s':''} (can’t go in a deck)`,'')}</div></div>`}
 let SHOWN=60,CUR=[];
 function resultsInner(){
   const base=runSearch(S);const tt=tabsFor();
@@ -133,8 +132,8 @@ SCREENS.results=()=>{
   <div class="pad" style="text-align:right"><button class="link" data-act="adv">Advanced search ›</button></div>
   ${S.tagTo?`<div class="mode">Tagging to <b>${esc(BY[S.tagTo].name)}</b> — tap + to tag or untag.</div>`:''}${S.addTo?`<div class="mode">Adding to <b>${esc((ST.lists.find(l=>l.id===S.addTo)||{}).name||'')}</b> — tap + to add a copy.</div>`:''}
   <div class="pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><label class="dd" style="flex:1;max-width:210px;position:relative;margin:0;height:40px"><span style="font-size:13px;color:var(--muted)">Sort:</span> ${esc((SORTS.find(x=>x[0]===((ST.sort)||'colorcost'))||SORTS[0])[1])}<i>▾</i><select data-sort="1">${SORTS.map(x=>`<option value="${x[0]}" ${x[0]===((ST.sort)||'colorcost')?'selected':''}>${x[1]}</option>`).join('')}</select></label><div class="seg" style="width:150px"><button class="${VIEW==='grid'?'on':''}" data-act="view" data-v="grid">Cards</button><button class="${VIEW==='list'?'on':''}" data-act="view" data-v="list">List</button></div></div>
-  <div id="tabs">${r.tabs}</div>${hiddenInfo()}
-  <div class="pad" id="rows"></div><div class="more" id="more"></div>`};
+  <div id="tabs">${r.tabs}</div>
+  <div class="pad" id="rows"></div><div class="more" id="more"></div><div id="hid">${hiddenInfo()}</div>`};
 function paintRows(scr,keep){
   const rows=$('#rows',scr);if(!rows)return;
   const box=CUR.slice(0,SHOWN);
