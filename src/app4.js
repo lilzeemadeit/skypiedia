@@ -55,7 +55,7 @@ document.addEventListener('click',e=>{
   case 'search':setSearch();go('search');break;
   case 'open':openList(id);break;
   case 'editdeck':DTAB='cards';HAND=null;go('deck',{id});break
-  case 'tlink':{const t={k:d.k,v:d.v};closeSheet();setSearch({addTo:S.addTo,tagTo:S.tagTo,legal:S.legal,colors:lockCols(S.addTo,S.tagTo),groups:[{terms:[t],mode:'and'}]});S.tab='all';go('results');break}
+  case 'tlink':{const t={k:d.k,v:d.v};const snap=takeSnap();closeSheet();setSearch({addTo:S.addTo,tagTo:S.tagTo,legal:S.legal,colors:lockCols(S.addTo,S.tagTo),groups:[{terms:[t],mode:'and'}]});S.tab='all';go('results',{snap});break}
   case 'addtoggle':{const p=$('#apanel');if(p){p.hidden=!p.hidden;A.classList.toggle('open',!p.hidden);A.setAttribute('aria-expanded',String(!p.hidden))}break}
   case 'atab':{PTAB=d.v;const pp=pickerParts(id,'inline',(PTGT&&listById(PTGT)||{}).leader);const p=$('#apanel');if(p)p.innerHTML=pp.th+'<div class="pbody">'+pp.body+'</div>';break}
   case 'tstep':{if(!PTGT)break;const n=addCard(PTGT,id,+d.d);const e=$('#tnum');if(e)e.textContent=n;const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');let cx={};try{cx=JSON.parse(bd.dataset.ctx||'{}')}catch(x){}

@@ -155,5 +155,12 @@ const stack=[];
 function go(name,p={},replace){
   if(replace)stack.pop();
   stack.push({name,p});render()}
-function back(){if(stack.length>1){stack.pop();render()}}
+function back(){if(stack.length>1){const t=stack.pop();render();if(t.p&&t.p.snap)restoreSnap(t.p.snap)}}
+/* tapping a tag on a card opens a new search; keep what you were doing so Back returns to the same place */
+function takeSnap(){const sc=$('.screen',app());return{S:JSON.parse(JSON.stringify(S)),sc:sc?sc.scrollTop:0,shown:SHOWN,card:CURCARD,seq:CARDSEQ,si:CSI,ptgt:PTGT}}
+function restoreSnap(n){
+  S=n.S;render();SHOWN=n.shown||60;
+  const scr=$('.screen',app());if(scr&&$('#rows',scr))paintRows(scr);
+  if(scr)scr.scrollTop=n.sc;
+  if(n.card){CARDSEQ=n.seq;CSI=n.si;PTGT=n.ptgt;cardPopup(n.card.id,n.card.v,n.card.ctx)}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1600)}
