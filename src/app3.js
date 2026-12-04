@@ -111,8 +111,8 @@ function paintLeaders(q){
 let LT='all',DT='all';
 const dprog=l=>listCount(l);
 function leaderGroups(decks){
-  const m={};decks.forEach(d=>{(m[d.leader]=m[d.leader]||[]).push(d)});
-  return Object.entries(m).sort((a,b)=>BY[a[0]].name.localeCompare(BY[b[0]].name))}
+  const m={};[...decks].sort((x,y)=>(y.ts||0)-(x.ts||0)).forEach(d=>{(m[d.leader]=m[d.leader]||[]).push(d)});
+  return Object.entries(m).sort((a,b)=>(b[1][0].ts||0)-(a[1][0].ts||0)||BY[a[0]].name.localeCompare(BY[b[0]].name))}
 function tileHTML(d){
   const n=dprog(d);const cv=d.cover||BY[d.leader].ver[0][0];
   return `<button class="tile" data-act="open" data-id="${d.id}"><span class="tph"><img referrerpolicy="no-referrer" loading="lazy" src="${img(cv)}" alt="" onerror="this.style.display='none'"><span class="sh"></span><span class="st ${d.status==='completed'?'c':''}">${d.status==='completed'?'COMPLETED':'COOKING'}</span><span class="bt"><b>${esc(d.name)}</b></span></span><span class="pb"><i style="width:${Math.min(100,n*2)}%"></i></span><span class="tct">${n}/50 · ${d.date||''}</span></button>`}
@@ -128,8 +128,8 @@ SCREENS.lists=()=>{
   const sub=(LT==='deck')?`<div class="chips" style="padding-top:8px">${[['all','All'],['cooking','Cooking'],['completed','Completed']].map(a=>`<button class="tab ${DT===a[0]?'on':''}" data-act="dtab" data-v="${a[0]}">${a[1]}<small>${a[0]==='all'?decks.length:decks.filter(d=>d.status===a[0]).length}</small></button>`).join('')}</div>`:'';
   const arch=ST.lists.filter(l=>l.archived).length;
   if(LT==='all'||LT==='deck'){body+=leaderGroups(dk).map(([l,d])=>groupHTML(l,d)).join('')||(LT==='deck'?'<div class="empty">No deck builds here yet.</div>':'')}
-  if(LT==='all'||LT==='buy')body+=(LT==='all'&&buys.length?'<div class="lbl">Buy lists</div>':'')+buys.map(listRow).join('')+(LT==='buy'&&!buys.length?'<div class="empty">No buy lists yet.</div>':'');
-  if(LT==='all'||LT==='wish')body+=(LT==='all'&&wish.length?'<div class="lbl">Wish lists</div>':'')+wish.map(listRow).join('')+(LT==='wish'&&!wish.length?'<div class="empty">No wish lists yet.</div>':'');
+  if(LT==='all'||LT==='buy')body+=(LT==='all'&&buys.length?'<div class="lbl">Buy lists</div>':'')+[...buys].sort((x,y)=>(y.ts||0)-(x.ts||0)).map(listRow).join('')+(LT==='buy'&&!buys.length?'<div class="empty">No buy lists yet.</div>':'');
+  if(LT==='all'||LT==='wish')body+=(LT==='all'&&wish.length?'<div class="lbl">Wish lists</div>':'')+[...wish].sort((x,y)=>(y.ts||0)-(x.ts||0)).map(listRow).join('')+(LT==='wish'&&!wish.length?'<div class="empty">No wish lists yet.</div>':'');
   if(LT==='all'&&!act.length)body='<div class="empty">No lists yet.<br>Tap “New” to make your first deck build.</div>';
   return `<div class="top"><button class="back" data-act="back">‹</button><h1>Your lists</h1><button class="btn small" data-act="new">New</button></div>
   <div class="chips">${chip('all','All lists')}${chip('deck','Deck builds')}${chip('buy','Buy lists')}${chip('wish','Wish lists')}</div>${sub}

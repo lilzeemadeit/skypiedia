@@ -144,15 +144,15 @@ document.addEventListener('click',e=>{
   case 'confirmgo':closeSheet('confirm');window._cf();break;
   /* deck */
   case 'dtabsw':DTAB=d.v;render(true);break;
-  case 'status':{const l=listById(id);l.status=d.v;l.date=today();save();closeSheet('menu');render(true);toast(d.v==='completed'?'Marked Completed':'Moved back to Cooking');break}
+  case 'status':{const l=listById(id);l.status=d.v;l.date=today();l.ts=Date.now();save();closeSheet('menu');render(true);toast(d.v==='completed'?'Marked Completed':'Moved back to Cooking');break}
   case 'inc':case 'dec':{addCard(d.deck,id,a==='inc'?1:-1);render(true);break}
   case 'hand':HAND=shuffleHand(listById(curId()));render(true);break;
   case 'deckmenu':deckMenu(id);break;
   case 'deckmenu2':{const l=listById(id);sheet('List options',`<div class="acts"><button class="btn sec" data-act="rename" data-id="${id}">Rename</button><button class="btn danger" data-act="archiveit" data-id="${id}">Move to archive</button></div>`,'menu');break}
-  case 'rename':{closeSheet('menu');const l=listById(id);nameSheet('Rename','Name',l.name,n=>{l.name=n.trim()||l.name;save();render(true)});break}
+  case 'rename':{closeSheet('menu');const l=listById(id);nameSheet('Rename','Name',l.name,n=>{l.name=n.trim()||l.name;l.ts=Date.now();save();render(true)});break}
   case 'archiveit':{listById(id).archived=true;save();closeSheet();stack.pop();render();toast('Moved to archive');break}
   case 'pickcover':{closeSheet('menu');const l=listById(id);const ids=[l.leader,...Object.keys(l.cards)];sheet('Choose the cover',`<div class="hint">Tap a card. To use a specific art, open the card and pick “Use this art as the deck cover”.</div><div class="hand">${ids.map(i=>`<div data-act="cover" data-deck="${id}" data-v="${BY[i].ver[0][0]}"><img loading="lazy" src="${img(BY[i].ver[0][0])}" alt="${esc(BY[i].name)}"></div>`).join('')}</div>`,'cover');break}
-  case 'cover':{const l=listById(d.deck);l.cover=d.v;save();closeSheet();render(true);toast('Cover set');break}
+  case 'cover':{const l=listById(d.deck);l.cover=d.v;l.ts=Date.now();save();closeSheet();render(true);toast('Cover set');break}
   case 'impdeck':importSheet(id);break
   case 'doimport':runImport(id,d.m);break
   case 'expdeck':exportSheet(id,'sim');break
