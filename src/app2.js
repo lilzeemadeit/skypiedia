@@ -82,6 +82,22 @@ function rowHTML(x){
   const w=whyTags(c);
   return `<div class="row"><span class="bar" style="background:${HEX[cs]||'#999'}"></span><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${img(x.v)}" alt="" onerror="this.style.visibility='hidden'"><div class="mid" data-act="card" data-id="${c.id}" data-v="${x.v}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${c.cat}${c.cost!=null?' · cost '+c.cost:''}${c.power?' · '+c.power:''}${x.vl?' · '+esc(x.vl):''}</span>${w?`<span class="sub" style="color:var(--accent2)">${esc(w)}</span>`:''}</div>
   <button class="plus ${nn?'n':''}" data-act="plus" data-id="${c.id}" data-v="${x.v}" aria-label="Add">${nn||'+'}</button></div>`}
+
+let VIEW='grid';
+const bandBg=c=>{const k=c.col.split('');return k.length>1?`linear-gradient(110deg,${HEX[k[0]]} 0 50%,${HEX[k[1]]} 50% 100%)`:(HEX[k[0]]||'#999')};
+function tileHTML2(x){
+  const c=x.c;
+  const inList=S.addTo?(ST.lists.find(l=>l.id===S.addTo)||{cards:{}}).cards[c.id]:0;
+  let nn=typeof inList==='object'?inList.need:inList;
+  if(S.tagTo)nn=(ST.tags[S.tagTo]||[]).includes(c.id)?'✓':0;
+  const w=whyTags(c);
+  return `<div class="ct" data-act="card" data-id="${c.id}" data-v="${x.v}" role="button" aria-label="${esc(c.name)}, ${c.id}">
+    <div class="face"><div class="band" style="background:${bandBg(c)}"><span>${c.cost!=null?c.cost:'–'}</span><span>${c.power||''}</span></div>
+    <div class="fb"><b>${esc(c.name)}</b><small>${esc(c.types.join(' / '))}</small><p>${esc((c.text||'').replace(/\s*\([^)]*\)/g,''))}</p></div><div class="fid">${c.id}</div></div>
+    <img referrerpolicy="no-referrer" loading="lazy" alt="" src="${img(x.v)}" onerror="this.remove()">
+    ${x.vl?`<span class="vtag">${esc(x.vl.split(' · ')[0])}</span>`:''}
+    <button class="cplus ${nn?'n':''}" data-act="plus" data-id="${c.id}" data-v="${x.v}" aria-label="Add">${nn||'+'}</button>
+    ${w?`<span class="why">${esc(w)}</span>`:''}</div>`}
 let SHOWN=60,CUR=[];
 function resultsInner(){
   const base=runSearch(S);const tt=tabsFor();
@@ -95,12 +111,13 @@ SCREENS.results=()=>{
   <div class="pad" style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:#424245"><span>${esc(readsAs({...S,groups:[]}))}${sum?' ·':''}</span>${sum}</div>
   <div class="pad" style="text-align:right"><button class="link" data-act="adv">Advanced search ›</button></div>
   ${S.tagTo?`<div class="mode">Tagging to <b>${esc(BY[S.tagTo].name)}</b> — tap + to tag or untag.</div>`:''}${S.addTo?`<div class="mode">Adding to <b>${esc((ST.lists.find(l=>l.id===S.addTo)||{}).name||'')}</b> — tap + to add a copy.</div>`:''}
+  <div class="pad" style="display:flex;justify-content:flex-end;margin-top:6px"><div class="seg" style="width:150px"><button class="${VIEW==='grid'?'on':''}" data-act="view" data-v="grid">Cards</button><button class="${VIEW==='list'?'on':''}" data-act="view" data-v="list">List</button></div></div>
   <div id="tabs">${r.tabs}</div>
   <div class="pad" id="rows"></div><div class="more" id="more"></div>`};
 function paintRows(scr,keep){
   const rows=$('#rows',scr);if(!rows)return;
   const box=CUR.slice(0,SHOWN);
-  rows.innerHTML=box.length?box.map(rowHTML).join(''):`<div class="empty">No cards match.<br>${S.groups.some(g=>g.mode==='and'&&g.terms.length>1)?'Try switching “and” to “or”.':'Try removing a filter.'}${S.legal?'<br>Legal cards only is on — try All cards.':''}</div>`;
+  rows.innerHTML=box.length?(VIEW==='grid'?`<div class="cgrid">${box.map(tileHTML2).join('')}</div>`:box.map(rowHTML).join('')):`<div class="empty">No cards match.<br>${S.groups.some(g=>g.mode==='and'&&g.terms.length>1)?'Try switching “and” to “or”.':'Try removing a filter.'}${S.legal?'<br>Legal cards only is on — try All cards.':''}</div>`;
   $('#more',scr).innerHTML=CUR.length>SHOWN?`<button class="btn sec" data-act="more">Show more (${(CUR.length-SHOWN).toLocaleString()} left)</button>`:`<div class="hint c">${CUR.length.toLocaleString()} ${S.versions?'versions':'cards'}</div>`}
 AFTER.results=scr=>{SHOWN=60;paintRows(scr)};
 /* ---------- Edit sheet ---------- */
