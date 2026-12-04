@@ -91,12 +91,14 @@ function readsAs(s){
 /* suggestions */
 function suggest(q){
   const w=q.toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return[];
-  const m=l=>{const lw=l.toLowerCase().split(/[\s:.]+/);return w.every(x=>lw.some(y=>y.startsWith(x)))};
+  const nq=norm(q);
+  const m=(l,nl)=>{const lw=l.toLowerCase().split(/[\s:.]+/);if(w.every(x=>lw.some(y=>y.startsWith(x))))return true;
+    nl=nl||norm(l);return nq.length>=3?nl.includes(nq):nl.startsWith(nq)};
   const out=[];
-  const add=(k,list,h)=>{const it=list.filter(m).slice(0,3);if(it.length)out.push({h,items:it.map(v=>({k,v}))})};
+  const add=(k,list,h)=>{const it=list.filter(x=>m(x)).slice(0,3);if(it.length)out.push({h,items:it.map(v=>({k,v}))})};
   /* card names first: a name hit should outrank a type/ability hit */
   const seen=new Set(),names=[];
-  for(const c of CARDS){if(names.length>=3)break;if(m(c.name)&&!seen.has(c.name)){seen.add(c.name);names.push(c.name)}}
+  for(const c of CARDS){if(names.length>=3)break;if(m(c.name,c.n)&&!seen.has(c.name)){seen.add(c.name);names.push(c.name)}}
   if(names.length)out.push({h:'Card name',items:[{k:'nameinc',v:q},...names.filter(n=>n.toLowerCase()!==q.trim().toLowerCase()).slice(0,2).map(v=>({k:'nameinc',v}))]});
   add('type',TYPES,'Type');add('has',HAS,'Has');add('attr',ATTRS,'Attribute');add('ctype',CTYPES,'Card type');
   add('mention',HAS,'Text mentions');
