@@ -167,4 +167,5 @@ html.themed .big.p{background:color-mix(in srgb,var(--accent) calc(var(--panelop
 .cpick{display:flex;align-items:center;gap:12px}.cpick input{width:56px;height:40px;border:0;padding:0;background:none}
 .cpick span{font-size:14px;color:var(--muted)}
 
-html.themed .warn,html.themed .good{color:#1D1D1F}
+html.themed :is(.warn,.good){background:rgba(var(--panelrgb),var(--panelop));color:var(--text)}
+html.themed .warn{border-color:#F2C46D}html.themed .good{border-color:#6CC58B}
