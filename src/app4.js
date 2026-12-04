@@ -25,6 +25,12 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.ptgt){PTGT=t.value;const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');let cx={};try{cx=JSON.parse(bd.dataset.ctx||'{}')}catch(x){}
+    if(!cx.deck)S.addTo=PTGT;const l=listById(PTGT);const bar=t.closest('.addbar');
+    if(l&&bar){bar.querySelector('.tl').textContent='Add to';bar.querySelector('.tn').textContent=l.name;let st=bar.querySelector('.stepper');if(!st){st=document.createElement('span');st.className='stepper';bar.appendChild(st)}
+      st.innerHTML=`<button data-act="tstep" data-id="${t.dataset.id}" data-d="-1" aria-label="Remove one">−</button><b id="tnum">${qtyIn(l,t.dataset.id)}</b><button data-act="tstep" data-id="${t.dataset.id}" data-d="1" aria-label="Add one">+</button>`}
+    if($('#rows')){const sc=$('.screen',app()).scrollTop;paintRows($('.screen',app()),true);$('.screen',app()).scrollTop=sc}
+    return}
   if(t.dataset.sort){ST.sort=t.value;save();render(true);return}
   if(t.dataset.in==='tfile'&&t.files[0]){photoToTheme(t.files[0]);return}
   if(t.dataset.act==='counter'){S.counter=t.value==='any'?'any':+t.value;refreshSearch()}});
@@ -41,6 +47,9 @@ document.addEventListener('click',e=>{
   case 'search':setSearch();go('search');break;
   case 'open':openList(id);break;
   case 'editdeck':DTAB='cards';HAND=null;go('deck',{id});break
+  case 'tstep':{if(!PTGT)break;const n=addCard(PTGT,id,+d.d);const e=$('#tnum');if(e)e.textContent=n;const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');let cx={};try{cx=JSON.parse(bd.dataset.ctx||'{}')}catch(x){}
+    if(cx.deck&&cx.deck===PTGT){const dn=$('#dnum');if(dn)dn.textContent=n;render(true)}else if($('#rows')){const sc=$('.screen',app()).scrollTop;paintRows($('.screen',app()),true);$('.screen',app()).scrollTop=sc}
+    break}
   case 'dstep':{const n=addCard(d.deck,id,+d.d);const e=$('#dnum');if(e)e.textContent=n;render(true);break}
   case 'adv':closeSheet();go('adv');break;
   case 'simple':back();break;
@@ -68,7 +77,7 @@ document.addEventListener('click',e=>{
   case 'view':{VIEW=d.v;document.querySelectorAll('[data-act=view]').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));paintRows($('.screen',app()));break}
   case 'more':{SHOWN+=60;paintRows($('.screen',app()));break}
   case 'card':{const ctx={};if(d.deck)ctx.deck=d.deck;
-    CARDSEQ=null;CSI=0;
+    PTGT=d.deck||S.addTo||'';CARDSEQ=null;CSI=0;
     if(!d.deck){
       const scr=A.closest('.screen');
       if(A.closest('#rows')&&CUR.length>1){CARDSEQ=CUR.map(x=>[x.c.id,x.v]);CSI=Math.max(0,CARDSEQ.findIndex(x=>x[0]===id&&(!d.v||x[1]===d.v)))}

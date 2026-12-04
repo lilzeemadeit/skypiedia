@@ -25,6 +25,14 @@ function legalWhy(c){
   if(c.block==null)return {ok:true,t:'Legal in Standard — '+b};
   if(STILL.has(c.id))return {ok:true,t:'Legal in Standard — '+b+', but on Bandai’s permitted list'};
   return {ok:false,t:'Not legal in Standard — '+b+', not on Bandai’s permitted lists'}}
+let PTGT='';
+function addBar(id,ctx){
+  const tg=PTGT&&listById(PTGT)&&!listById(PTGT).archived?PTGT:'';
+  const ls=ST.lists.filter(l=>!l.archived);
+  const og=(t,lab)=>{const x=ls.filter(l=>l.type===t);return x.length?`<optgroup label="${lab}">${x.map(l=>`<option value="${l.id}" ${l.id===tg?'selected':''}>${esc(l.name)}</option>`).join('')}</optgroup>`:''};
+  const n=tg?qtyIn(listById(tg),id):0;
+  return `<div class="addbar"><label class="dd addsel"><span class="tl">${tg?'Add to':'Add to a list'}</span><select data-ptgt="1" data-id="${id}" aria-label="Choose list"><option value="" ${tg?'':'selected'} disabled>Choose…</option>${og('deck','Deck builds')}${og('wish','Wish lists')}${og('buy','Buy lists')}</select><b class="tn">${tg?esc(listById(tg).name):'Choose a list'}</b><i>▾</i></label>
+  ${tg?`<span class="stepper"><button data-act="tstep" data-id="${id}" data-d="-1" aria-label="Remove one">−</button><b id="tnum">${n}</b><button data-act="tstep" data-id="${id}" data-d="1" aria-label="Add one">+</button></span>`:''}</div>`}
 function cardPopup(id,v,ctx={}){
   const c=BY[id];v=v||(ctx.deck?dver(listById(ctx.deck),id):c.ver[0][0]);
   const own=ownedN(id);
@@ -32,7 +40,7 @@ function cardPopup(id,v,ctx={}){
   const dseq=ctx.deck?[listById(ctx.deck).leader,...deckCards(listById(ctx.deck)).map(x=>x.c.id)]:[];const di=dseq.indexOf(id);
   const nav=(dseq.length>1||(!ctx.deck&&CARDSEQ&&CARDSEQ.length>1))?`<button class="cnav l" data-act="cnav" data-d="-1" aria-label="Previous card">‹</button><button class="cnav r" data-act="cnav" data-d="1" aria-label="Next card">›</button>`:'';
   const html=`<div class="cwrap">${nav}<img referrerpolicy="no-referrer" class="cardimg" id="pimg" src="${img(v)}" alt="${esc(c.name)}" onerror="this.style.opacity=.3"></div>
-  ${ctx.deck&&c.cat!=='Leader'?`<div class="dnow"><span>In this deck</span><span class="stepper"><button data-act="dstep" data-id="${id}" data-deck="${ctx.deck}" data-d="-1" aria-label="Remove one">−</button><b id="dnum">${(listById(ctx.deck).cards[id])||0}</b><button data-act="dstep" data-id="${id}" data-deck="${ctx.deck}" data-d="1" aria-label="Add one">+</button></span></div>`:''}
+  ${c.cat!=='Leader'?addBar(id,ctx):''}
   ${c.ver.length>1?`<div class="hint">${c.ver.length} versions — ${ctx.deck?'tap one to use it in this deck':'tap to switch'}</div><div class="vers">${c.ver.map(x=>`<button class="ver ${x[0]===v?'on':''}" data-act="pv" data-id="${id}" data-v="${x[0]}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(x[0])}" alt=""><small>${esc(x[1]||'')}<br>${esc(x[2]||'')}</small></button>`).join('')}</div>`:''}
   <div style="font-size:12px;color:var(--muted)">${c.id} · ${c.cat}</div>
   <h3 style="margin:2px 0 6px;font-size:22px">${esc(c.name)}</h3>
