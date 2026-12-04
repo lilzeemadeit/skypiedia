@@ -77,6 +77,8 @@ document.addEventListener('click',e=>{
   case 'own':{const n=Math.max(0,ownedN(id)+(+d.d));if(n)ST.owned[id]=n;else delete ST.owned[id];save();$('#ownn').textContent=n;break}
   case 'addlist':listPicker(id);break;
   case 'tagleader':leaderPicker(l=>{const arr=ST.tags[l]=ST.tags[l]||[];if(!arr.includes(id))arr.push(id);save();closeSheet('leader');toast('Tagged to '+BY[l].name)},'Tag to which Leader?');break;
+  case 'ptab':listPicker(id,d.v);break
+  case 'pstep':{const l=listById(d.l);const before=qtyIn(l,id);const n=addCard(d.l,id,+d.d);const e=document.querySelector(`[data-pn="${d.l}"]`);if(e)e.textContent=n;if(+d.d>0&&n===before)toast('4 copies — the maximum');break}
   case 'addto':{const n=addCard(d.l,id,1);closeSheet('pick');toast('Added to '+listById(d.l).name);break}
   case 'newfromcard':closeSheet();go('new');break;
   case 'leader':closeSheet();go('leader',{id});break;

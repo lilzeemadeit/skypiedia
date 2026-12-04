@@ -185,3 +185,8 @@ html.themed .warn{border-color:#F2C46D}html.themed .good{border-color:#6CC58B}
 .crop .cl{position:absolute;inset:0;background:var(--bgimg) var(--bgpos,50% 50%)/cover;transform:scale(var(--zoom,1));transform-origin:var(--bgpos,50% 50%);pointer-events:none}
 
 .jolly{display:block;flex:none}
+
+.pgrp{border-top:1px solid rgba(0,0,0,.1)}.pgrp summary{display:flex;align-items:center;gap:12px;padding:12px 4px;cursor:pointer;list-style:none}.pgrp summary::-webkit-details-marker{display:none}
+.pgrp .chev{margin-left:auto;transition:transform .15s;color:var(--muted)}.pgrp[open] .chev{transform:rotate(180deg)}
+.cds{display:flex;gap:3px}.cd{display:block;width:14px;height:14px;border-radius:7px;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.pgrp summary .mid{display:flex;flex-direction:column;min-width:0}.pgrp summary .mid b{font-size:17px}
