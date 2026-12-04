@@ -13,6 +13,7 @@ function curId(){return stack[stack.length-1].p.id}
 function setSearch(extra){S=Object.assign(newS(),extra||{})}
 document.addEventListener('input',e=>{
   const t=e.target;
+  if(t.dataset.th){const v=+t.value/100;const cb=customBase();if(t.dataset.th==='dim')setTheme(ST.myTheme={...cb,dim:v,id:'custom'});else setTheme(ST.myTheme={...cb,op:v,id:'custom'});return}
   if(t.dataset.in==='q'){S.q=t.value;S.gi=+t.dataset.g;const el=document.querySelector(`[data-sug="${S.gi}"]`);if(el)el.innerHTML=sugHTML(S.q,S.gi)}
   else if(t.dataset.in==='nameq'){S.nameQ=t.value;updateCount()}
   else if(t.id==='lq')paintLeaders(t.value);
@@ -21,6 +22,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.in==='tfile'&&t.files[0]){photoToTheme(t.files[0]);return}
   if(t.dataset.act==='counter'){S.counter=t.value==='any'?'any':+t.value;refreshSearch()}});
 document.addEventListener('click',e=>{
   const A=e.target.closest('[data-act]');if(!A||A.tagName==='SELECT')return;
@@ -88,6 +90,10 @@ document.addEventListener('click',e=>{
     sheet('Add to which '+({deck:'build',buy:'buy list',wish:'wish list'}[cur.type])+'?',opts.map(x=>`<div class="lrow" data-act="setbuild" data-id="${x.id}"><span class="mid"><b>${esc(x.name)}</b><span class="hint">${x.type==='deck'?dprog(x)+'/50':listCount(x)+' cards'}</span></span>${x.id===cur.id?'<span class="tag deck">Current</span>':''}</div>`).join('')+(cur.type==='deck'?`<button class="btn line mt" data-act="newbuildsearch" data-l="${cur.leader}">＋ New build</button>`:''),'pick');break}
   case 'setbuild':{S.addTo=id;closeSheet();const top=stack[stack.length-1].name;if(top==='search'||top==='results')render();break}
   case 'newbuildsearch':{closeSheet();const l=d.l;const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===l).length;nameSheet('Name your build','e.g. Locals deck',BY[l].name+' build '+(k+1),n=>{const L=mkList('deck',l,n.trim()||BY[l].name+' build');S.addTo=L.id;render()});break}
+  case 'theme':go('theme');break;
+  case 'pickthemeid':{if(id==='custom'){const t=customBase();ST.myTheme=t;setTheme(t)}else setTheme(THEMES.find(x=>x.id===id));render(true);break}
+  case 'ttext':updateCustom({text:d.v});break;
+  case 'tacc':updateCustom({accent:d.v});break;
   case 'namesave':{const v=$('#nmi').value;closeSheet('name');window._nameCb(v);break}
   case 'confirmgo':closeSheet('confirm');window._cf();break;
   /* deck */
@@ -108,4 +114,5 @@ document.addEventListener('click',e=>{
   case 'rmcard':{delete listById(d.l).cards[id];save();render(true);break}
   }});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+applyTheme();
 go('home');

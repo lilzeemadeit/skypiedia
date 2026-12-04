@@ -164,10 +164,49 @@ SCREENS.simple=p=>{
   <div class="pad"><div class="hint mt">${buy?'Tap − / + for how many you have. Cards turn done when you have enough.':'Cards you want someday.'}</div>
   ${rows.map(({c,q})=>buy?`<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${img(c.ver[0][0])}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="card" data-id="${c.id}"><span class="nm" style="${q.have>=q.need?'text-decoration:line-through;color:#86868B':''}">${esc(c.name)}</span><span class="sub">${q.have>=q.need?'Done':(q.need-q.have)+' more needed'} · need ${q.need}</span></div><span class="stepper"><button data-act="have" data-l="${l.id}" data-id="${c.id}" data-d="-1">−</button><b>${q.have}</b><button data-act="have" data-l="${l.id}" data-id="${c.id}" data-d="1">+</button></span></div>`:`<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${img(c.ver[0][0])}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="card" data-id="${c.id}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${c.cat}</span></div><button class="plus" data-act="rmcard" data-l="${l.id}" data-id="${c.id}" aria-label="Remove">×</button></div>`).join('')||'<div class="empty">Empty so far.</div>'}
   <div style="height:100px"></div></div><div class="foot"><button class="btn" data-act="addsearch" data-id="${l.id}">Add cards</button></div>`};
+
+/* ---- themes ---- */
+const THEMES=[
+ {id:'default',name:'Default',bg:'#fff',dim:0,panel:'245,245,247',op:1,text:'dark',accent:'#0066CC',plain:true},
+ {id:'night',name:'Night',bg:'#0F0F12',dim:0,panel:'30,30,36',op:.92,text:'light',accent:'#4DA3FF'},
+ {id:'sky',name:'Sky',bg:'linear-gradient(160deg,#BFE3FF 0%,#FFF3D6 100%)',dim:0,panel:'255,255,255',op:.72,text:'dark',accent:'#0066CC'},
+ {id:'sunset',name:'Sunset',bg:'linear-gradient(160deg,#FF9A76 0%,#7A4C9B 100%)',dim:.1,panel:'24,14,44',op:.6,text:'light',accent:'#FFB454'},
+ {id:'sea',name:'Deep sea',bg:'linear-gradient(170deg,#0B3C5D 0%,#0B1F33 100%)',dim:0,panel:'8,28,48',op:.7,text:'light',accent:'#3DD6C6'},
+ {id:'paper',name:'Paper',bg:'#EFE6D3',dim:0,panel:'250,244,230',op:.9,text:'dark',accent:'#B3472B'}];
+const ACCENTS=['#0066CC','#D92D20','#2E9E5B','#8A4FC7','#E8B400','#1D1D1F'];
+function curTheme(){return ST.theme||THEMES[0]}
+function applyTheme(t){
+  t=t||curTheme();const h=document.documentElement,s=h.style;
+  h.classList.toggle('themed',!t.plain);
+  const bg=t.img?`url(${t.img})`:t.bg;
+  s.setProperty('--bgimg',bg);s.setProperty('--dim',t.dim||0);s.setProperty('--panelrgb',t.panel);s.setProperty('--panelop',t.op);s.setProperty('--accent',t.accent||'#0066CC');
+  s.setProperty('--text',t.text==='light'?'#F5F5F7':'#1D1D1F');s.setProperty('--muted',t.text==='light'?'#C7C7CC':'#6E6E73');s.setProperty('--line',t.text==='light'?'rgba(255,255,255,.22)':'rgba(0,0,0,.12)');
+  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t.plain?'#ffffff':(t.text==='light'?'#111111':'#ffffff')}
+function setTheme(t){ST.theme=t;save();applyTheme(t)}
+const swatchBg=t=>t.img?`url(${t.img}) center/cover`:t.bg;
+SCREENS.theme=()=>{
+  const cur=curTheme();const my=ST.myTheme;
+  const tile=t=>`<button class="swatch ${cur.id===t.id?'on':''}" style="background:${swatchBg(t)};${t.text==='dark'?'color:#1D1D1F;text-shadow:none':''}" data-act="pickthemeid" data-id="${t.id}">${esc(t.name)}${cur.id===t.id?' ✓':''}</button>`;
+  const c=my||{id:'custom',name:'My theme',bg:'#444',dim:.25,panel:'20,20,24',op:.6,text:'light',accent:'#0066CC'};
+  return `<div class="top"><button class="back" data-act="back">‹</button><h1>Theme</h1></div>
+  <div class="pad" style="padding-bottom:40px"><div class="lbl">Pick a theme</div><div class="tg">${THEMES.map(tile).join('')}</div>
+  <div class="lbl">Make your own</div>
+  <button class="swatch ${cur.id==='custom'?'on':''}" style="height:120px;background:${swatchBg(c)}" data-act="pickthemeid" data-id="custom">${my?'My theme':'My theme (add a photo below)'}${cur.id==='custom'?' ✓':''}</button>
+  <label class="btn sec mt" style="cursor:pointer">Choose a photo<input type="file" accept="image/*" data-in="tfile" style="display:none"></label>
+  <div class="lbl">Photo dimming</div><input type="range" min="0" max="80" value="${Math.round((c.dim||0)*100)}" data-th="dim">
+  <div class="lbl">Panel see-through</div><input type="range" min="30" max="100" value="${Math.round((c.op||.6)*100)}" data-th="op"><div class="hint">Lower = more of your photo shows through the boxes.</div>
+  <div class="lbl">Text</div><div class="seg"><button class="${c.text==='dark'?'on':''}" data-act="ttext" data-v="dark">Dark text</button><button class="${c.text==='light'?'on':''}" data-act="ttext" data-v="light">Light text</button></div>
+  <div class="lbl">Accent color</div><div class="adots">${ACCENTS.map(a=>`<button class="${(c.accent||'#0066CC')===a?'on':''}" style="background:${a};--c:${a}" data-act="tacc" data-v="${a}" aria-label="${a}"></button>`).join('')}</div>
+  <div class="hint mt">Themes are saved on this device. Admin-designed themes that everyone can pick need accounts, coming later.</div></div>`};
+function customBase(){return ST.myTheme||{id:'custom',name:'My theme',bg:'#444',dim:.25,panel:'20,20,24',op:.6,text:'light',accent:'#0066CC'}}
+function updateCustom(patch){const t={...customBase(),...patch,id:'custom'};ST.myTheme=t;setTheme(t);const keep=$('.screen',app()).scrollTop;render();$('.screen',app()).scrollTop=keep}
+function photoToTheme(file){
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    let u=c.toDataURL('image/jpeg',.78);try{updateCustom({img:u,dim:Math.max(customBase().dim,.2)})}catch(e){toast('That photo is too big to save')}};im.src=r.result};r.readAsDataURL(file)}
 SCREENS.settings=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Settings</h1></div><div class="pad mt">
   <div class="lbl">You</div><label class="inp plain"><input id="nm" placeholder="Your name" value="${esc(ST.name)}"></label>
-  <div class="lbl">Look</div><div class="cell"><span>Theme</span><span class="v">Default ›</span></div>
+  <div class="lbl">Look</div><div class="cell" data-act="theme"><span>Theme</span><span class="v">${esc(curTheme().name)} ›</span></div>
   <div class="lbl">Card data</div><div class="cell" style="cursor:default"><span>Cards in the app</span><span class="v">${CARDS.length.toLocaleString()}</span></div><div class="cell" style="cursor:default"><span>Legal list checked</span><span class="v">${esc(DATA.asOf)}</span></div>
   <div class="cell" style="cursor:default"><span>Cards I own</span><span class="v">${Object.values(ST.owned).reduce((a,b)=>a+b,0)}</span></div>
-  <div class="hint mt">Your lists are saved on this device. Syncing across devices comes with accounts, later.</div></div>`;
+  <div class="lbl">Admin</div><div class="cell" style="cursor:default"><span>Design themes for everyone</span><span class="v">needs accounts</span></div><div class="hint mt">Your lists are saved on this device. Syncing across devices comes with accounts, later.</div></div>`;
 AFTER.settings=scr=>{$('#nm',scr).addEventListener('input',e=>{ST.name=e.target.value;save()})};

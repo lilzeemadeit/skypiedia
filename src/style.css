@@ -132,3 +132,26 @@ a{color:var(--accent);text-decoration:none}
 .cplus.n{background:var(--accent);color:#fff;border-color:var(--accent);font-size:15px;font-weight:700}
 .vtag{position:absolute;left:4px;top:4px;background:rgba(29,29,31,.82);color:#fff;font-size:9px;font-weight:700;border-radius:5px;padding:2px 5px}
 .why{position:absolute;left:0;right:0;bottom:0;padding:14px 44px 4px 6px;background:linear-gradient(0deg,rgba(0,0,0,.72),transparent);color:#fff;font-size:8.5px;font-weight:600;line-height:1.15;pointer-events:none}
+
+/* ---- themes ---- */
+html.themed body{background:#000}
+html.themed #app{background:var(--bgimg) center/cover;color:var(--text)}
+html.themed #app::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,var(--dim));pointer-events:none;z-index:0}
+html.themed .screen{background:transparent;color:var(--text);z-index:1}
+html.themed :is(.box,.reads,.ghead,.cell,.seg,.inp.plain,.inp,.dd,.tab,.efx,.pill,.stepper button,.plus,.btn.sec,.btn.line,.term,.empty,.lrow:hover){background:rgba(var(--panelrgb),var(--panelop));color:var(--text);border-color:var(--line)}
+html.themed .tab.on,html.themed .seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+html.themed .seg button{color:var(--text)}
+html.themed .tab.new{color:var(--accent);background:rgba(var(--panelrgb),var(--panelop))}
+html.themed :is(.hint,.sub,.lbl,.mode,.term span,small){color:var(--muted)}
+html.themed :is(.lrow,.row,.cell){border-color:var(--line)}
+html.themed input,html.themed select,html.themed textarea{color:var(--text)}
+html.themed .foot{background:transparent}
+html.themed .sheet,html.themed .sug{background:rgb(var(--panelrgb));color:var(--text)}
+html.themed .sug button,html.themed .x{background:rgba(var(--panelrgb),1);color:var(--text)}
+html.themed .reads b,html.themed .ghead small{color:inherit}
+html.themed a{color:var(--accent)}
+.swatch{height:92px;border-radius:14px;border:2px solid transparent;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:8px 10px;color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.5);text-align:left;width:100%}
+.swatch.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.adots{display:flex;gap:10px}.adots button{width:34px;height:34px;border-radius:17px;border:2px solid #fff;box-shadow:0 0 0 1px #C7C7CC}.adots button.on{box-shadow:0 0 0 3px var(--c)}
