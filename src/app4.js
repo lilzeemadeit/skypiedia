@@ -48,6 +48,8 @@ document.addEventListener('click',e=>{
   case 'search':setSearch();go('search');break;
   case 'open':openList(id);break;
   case 'editdeck':DTAB='cards';HAND=null;go('deck',{id});break
+  case 'addtoggle':{const p=$('#apanel');if(p){p.hidden=!p.hidden;A.classList.toggle('open',!p.hidden);A.setAttribute('aria-expanded',String(!p.hidden))}break}
+  case 'atab':{PTAB=d.v;const pp=pickerParts(id,'inline',(PTGT&&listById(PTGT)||{}).leader);const p=$('#apanel');if(p)p.innerHTML=pp.th+'<div class="pbody">'+pp.body+'</div>';break}
   case 'tstep':{if(!PTGT)break;const n=addCard(PTGT,id,+d.d);const e=$('#tnum');if(e)e.textContent=n;const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');let cx={};try{cx=JSON.parse(bd.dataset.ctx||'{}')}catch(x){}
     if(cx.deck&&cx.deck===PTGT){const dn=$('#dnum');if(dn)dn.textContent=n;render(true)}else if($('#rows')){const sc=$('.screen',app()).scrollTop;paintRows($('.screen',app()),true);$('.screen',app()).scrollTop=sc}
     break}
@@ -96,7 +98,7 @@ document.addEventListener('click',e=>{
   case 'addlist':listPicker(id);break;
   case 'tagleader':leaderPicker(l=>{const arr=ST.tags[l]=ST.tags[l]||[];if(!arr.includes(id))arr.push(id);save();closeSheet('leader');toast('Tagged to '+BY[l].name)},'Tag to which Leader?');break;
   case 'ptab':listPicker(id,d.v);break
-  case 'pstep':{const l=listById(d.l);const before=qtyIn(l,id);const n=addCard(d.l,id,+d.d);const e=document.querySelector(`[data-pn="${d.l}"]`);if(e)e.textContent=n;if(+d.d>0&&n===before)toast('4 copies — the maximum');break}
+  case 'pstep':{const l=listById(d.l);const before=qtyIn(l,id);const n=addCard(d.l,id,+d.d);document.querySelectorAll(`[data-pn="${d.l}"]`).forEach(e=>e.textContent=n);if(document.querySelector('.sheetbg[data-sheet="card"]')){const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');let cx={};try{cx=JSON.parse(bd.dataset.ctx||'{}')}catch(x){}if(cx.deck&&cx.deck===d.l){render(true)}else if($('#rows')){const sc=$('.screen',app()).scrollTop;paintRows($('.screen',app()),true);$('.screen',app()).scrollTop=sc}}if(+d.d>0&&n===before)toast('4 copies — the maximum');break}
   case 'addto':{const n=addCard(d.l,id,1);closeSheet('pick');toast('Added to '+listById(d.l).name);break}
   case 'pnew':{
     if(PTAB==='deck'){leaderPicker(L=>{closeSheet('leader');const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===L).length;const nl=mkList('deck',L,BY[L].name+' build'+(k?' '+(k+1):''));addCard(nl.id,id,1);toast('Created '+nl.name+' and added');listPicker(id,'deck')},'Which Leader is the new deck for?');break}

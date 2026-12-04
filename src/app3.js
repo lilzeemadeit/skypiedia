@@ -27,12 +27,11 @@ function legalWhy(c){
   return {ok:false,t:'Not legal in Standard — '+b+', not on Bandai’s permitted lists'}}
 let PTGT='';
 function addBar(id,ctx){
-  const tg=PTGT&&listById(PTGT)&&!listById(PTGT).archived?PTGT:'';
-  const ls=ST.lists.filter(l=>!l.archived);
-  const og=(t,lab)=>{const x=ls.filter(l=>l.type===t);return x.length?`<optgroup label="${lab}">${x.map(l=>`<option value="${l.id}" ${l.id===tg?'selected':''}>${esc(l.name)}</option>`).join('')}</optgroup>`:''};
-  const n=tg?qtyIn(listById(tg),id):0;
-  return `<div class="addbar"><label class="dd addsel"><span class="tl">${tg?'Add to':'Add to a list'}</span><select data-ptgt="1" data-id="${id}" aria-label="Choose list"><option value="" ${tg?'':'selected'} disabled>Choose…</option>${og('deck','Deck builds')}${og('wish','Wish lists')}${og('buy','Buy lists')}</select><b class="tn">${tg?esc(listById(tg).name):'Choose a list'}</b><i>▾</i></label>
-  ${tg?`<span class="stepper"><button data-act="tstep" data-id="${id}" data-d="-1" aria-label="Remove one">−</button><b id="tnum">${n}</b><button data-act="tstep" data-id="${id}" data-d="1" aria-label="Add one">+</button></span>`:''}</div>`}
+  const tg=PTGT&&listById(PTGT)&&!listById(PTGT).archived?PTGT:'';const l=tg?listById(tg):null;
+  const pp=pickerParts(id,'inline',l&&l.leader);
+  const st=l?`<span class="pst lg"><button data-act="pstep" data-l="${tg}" data-id="${id}" data-d="-1" aria-label="Remove one">−</button><b data-pn="${tg}">${qtyIn(l,id)}</b><button data-act="pstep" data-l="${tg}" data-id="${id}" data-d="1" aria-label="Add one">+</button></span>`:'';
+  return `<div class="addbar"><button class="addhd ${l?'':'open'}" data-act="addtoggle" aria-expanded="${l?'false':'true'}"><span class="tl">${l?'Adding to':'Add to a list'}</span>${l?`<b class="tn">${esc(l.name)}</b>`:'<b class="tn"></b>'}<i>▾</i></button>${st}</div>
+  <div class="addpanel" id="apanel" ${l?'hidden':''}>${pp.th}<div class="pbody">${pp.body}</div></div>`}
 function cardPopup(id,v,ctx={}){
   const c=BY[id];v=v||(ctx.deck?dver(listById(ctx.deck),id):c.ver[0][0]);
   const own=ownedN(id);
@@ -73,10 +72,10 @@ function cardNav(dir){
 let PTAB='deck';
 const qtyIn=(l,cid)=>{const q=l.cards[cid];return typeof q==='object'?q.need:(q||0)};
 const cdots=cols=>[...cols].map(x=>`<i class="cd" style="background:${HEX[x]}"></i>`).join('');
-function listPicker(cid,tab){
-  PTAB=tab||PTAB;const c=BY[cid];const ls=ST.lists.filter(l=>!l.archived);
+function pickerParts(cid,mode,openL){
+  const c=BY[cid];const ls=ST.lists.filter(l=>!l.archived);
   const tabs=[['deck','Decks'],['wish','Wish lists'],['buy','Buy lists']];
-  const th=`<div class="ptabs">${tabs.map(t=>`<button class="${PTAB===t[0]?'on':''}" data-act="ptab" data-id="${cid}" data-v="${t[0]}">${t[1]}<small>${ls.filter(l=>l.type===t[0]).length}</small></button>`).join('')}</div>`;
+  const th=`<div class="ptabs">${tabs.map(t=>`<button class="${PTAB===t[0]?'on':''}" data-act="${mode==='inline'?'atab':'ptab'}" data-id="${cid}" data-v="${t[0]}">${t[1]}<small>${ls.filter(l=>l.type===t[0]).length}</small></button>`).join('')}</div>`;
   const stepper=l=>`<span class="pst"><button data-act="pstep" data-l="${l.id}" data-id="${cid}" data-d="-1" aria-label="Remove one">−</button><b data-pn="${l.id}">${qtyIn(l,cid)}</b><button data-act="pstep" data-l="${l.id}" data-id="${cid}" data-d="1" aria-label="Add one">+</button></span>`;
   const drow=d=>`<div class="prow"><span class="mid"><span class="pn">${esc(d.name)}</span>${d.type==='deck'?`<span class="ps">${dprog(d)}/50</span>`:''}</span>${stepper(d)}</div>`;
   let body='';
@@ -85,7 +84,7 @@ function listPicker(cid,tab){
     const groups={};decks.forEach(d=>(groups[d.leader]=groups[d.leader]||[]).push(d));
     const fits=L=>[...c.col].every(x=>BY[L].col.includes(x));
     const keys=Object.keys(groups).sort((a,b)=>BY[a].name.localeCompare(BY[b].name));
-    const grp=(L,open)=>{const ds=groups[L].sort((a,b)=>a.name.localeCompare(b.name));const has=ds.some(d=>qtyIn(d,cid));
+    const grp=(L,open)=>{const ds=groups[L].sort((a,b)=>(b.ts||0)-(a.ts||0));const has=ds.some(d=>qtyIn(d,cid))||L===openL;
       return `<details class="pgrp" ${open||has?'open':''}><summary><span class="cds">${cdots(BY[L].col)}</span><span class="pn">${esc(BY[L].name)}</span><span class="ps">${ds.length} deck${ds.length>1?'s':''}</span><span class="chev">›</span></summary>${ds.map(drow).join('')}</details>`};
     const match=keys.filter(fits),other=keys.filter(k=>!fits(k));
     body=!keys.length?'<div class="pempty">No deck builds yet</div>':
@@ -94,6 +93,9 @@ function listPicker(cid,tab){
   }else{
     const ws=ls.filter(l=>l.type===PTAB).sort((a,b)=>a.name.localeCompare(b.name));
     body=ws.length?ws.map(drow).join(''):`<div class="pempty">No ${PTAB==='wish'?'wish':'buy'} lists yet</div>`}
+  return {th,body}}
+function listPicker(cid,tab){
+  PTAB=tab||PTAB;const c=BY[cid];const {th,body}=pickerParts(cid,'sheet');
   const d=sheet('',`${th}<div class="pbody">${body}</div><div class="pfoot" id="pfoot"><button class="link" data-act="pnew" data-id="${cid}">+ New ${PTAB==='deck'?'deck':PTAB==='wish'?'wish list':'buy list'}</button><button class="link" data-act="closesheet" style="font-weight:600">Done</button></div>`,'pick');
   const sh=d.querySelector('.sheet');sh.classList.add('glass');
   d.querySelector('.hd').outerHTML=`<div class="phead"><img referrerpolicy="no-referrer" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><div class="mid"><b>${esc(c.name)}</b><span>${c.id} · ${c.cat}${c.cost!=null?' · cost '+c.cost:''}</span><span>${esc(colorNames(c))}${c.types&&c.types.length?' · '+esc(c.types.slice(0,2).join(', ')):''}</span></div><button class="x sm" data-act="closesheet" aria-label="Close">×</button></div>`}
