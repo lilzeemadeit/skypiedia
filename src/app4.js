@@ -14,6 +14,7 @@ function setSearch(extra){S=Object.assign(newS(),extra||{})}
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.col){const cb=customBase(),v=t.value,k=t.dataset.col;setTheme(ST.myTheme={...cb,id:'custom',...(k==='panel'?{panel:hexRgb(v)}:k==='textc'?{textc:v}:{accent:v})});return}
+  if(t.dataset.th==='zoom'){const cb=customBase();const z=+t.value/100;setTheme(ST.myTheme={...cb,zoom:z,id:'custom'});const cl=document.querySelector('.crop .cl');if(cl)cl.style.setProperty('--zoom',z);return}
   if(t.dataset.th){const v=+t.value/100;const cb=customBase();if(t.dataset.th==='shade'){const s=+t.value;setTheme(ST.myTheme={...cb,panel:`${s},${s},${s}`,id:'custom'});return}
   if(t.dataset.th==='dim')setTheme(ST.myTheme={...cb,dim:v,id:'custom'});else setTheme(ST.myTheme={...cb,op:v,id:'custom'});return}
   if(t.dataset.in==='q'){S.q=t.value;S.gi=+t.dataset.g;const el=document.querySelector(`[data-sug="${S.gi}"]`);if(el)el.innerHTML=sugHTML(S.q,S.gi)}
@@ -136,3 +137,10 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 applyTheme();
 go('home');
+
+/* drag to move the theme photo */
+let CROP=null;
+document.addEventListener('pointerdown',e=>{const bx=e.target.closest&&e.target.closest('#crop');if(!bx)return;const t=customBase();const r=bx.getBoundingClientRect();CROP={sx:e.clientX,sy:e.clientY,px:t.px??50,py:t.py??50,w:r.width,h:r.height,cur:{px:t.px??50,py:t.py??50}};try{bx.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{if(!CROP)return;const k=1.6;const px=Math.max(0,Math.min(100,CROP.px-(e.clientX-CROP.sx)/CROP.w*100*k)),py=Math.max(0,Math.min(100,CROP.py-(e.clientY-CROP.sy)/CROP.h*100*k));CROP.cur={px,py};const v=`${px}% ${py}%`;const cl=document.querySelector('.crop .cl');if(cl)cl.style.setProperty('--bgpos',v);document.documentElement.style.setProperty('--bgpos',v)});
+const endCrop=()=>{if(!CROP)return;const c=CROP.cur;CROP=null;setTheme(ST.myTheme={...customBase(),px:c.px,py:c.py,id:'custom'})};
+document.addEventListener('pointerup',endCrop);document.addEventListener('pointercancel',endCrop);

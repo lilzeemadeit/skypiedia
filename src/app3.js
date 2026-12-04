@@ -252,11 +252,11 @@ function applyTheme(t){
   t=t||curTheme();const h=document.documentElement,s=h.style;
   h.classList.toggle('themed',!t.plain);
   const bg=t.img?`url(${t.img})`:t.bg;
-  s.setProperty('--bgimg',bg);s.setProperty('--dim',t.dim||0);s.setProperty('--panelrgb',t.panel);s.setProperty('--panelop',t.op);s.setProperty('--accent',t.accent||'#0066CC');
+  s.setProperty('--bgimg',bg);s.setProperty('--bgpos',`${t.px??50}% ${t.py??50}%`);s.setProperty('--zoom',t.zoom||1);s.setProperty('--dim',t.dim||0);s.setProperty('--panelrgb',t.panel);s.setProperty('--panelop',t.op);s.setProperty('--accent',t.accent||'#0066CC');
   s.setProperty('--text',t.textc||(t.text==='light'?'#F5F5F7':'#1D1D1F'));s.setProperty('--muted',t.text==='light'?'#C7C7CC':'#6E6E73');s.setProperty('--line',t.text==='light'?'rgba(255,255,255,.22)':'rgba(0,0,0,.12)');
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t.plain?'#ffffff':(t.text==='light'?'#111111':'#ffffff')}
 function setTheme(t){ST.theme=t;save();applyTheme(t)}
-const swatchBg=t=>t.img?`url(${t.img}) center/cover`:t.bg;
+const swatchBg=t=>t.img?`url(${t.img}) ${t.px??50}% ${t.py??50}%/cover`:t.bg;
 SCREENS.theme=()=>{
   const cur=curTheme();const my=ST.myTheme;
   const tile=t=>`<button class="swatch ${cur.id===t.id?'on':''}" style="background:${swatchBg(t)};${t.text==='dark'?'color:#1D1D1F;text-shadow:none':''}" data-act="pickthemeid" data-id="${t.id}">${esc(t.name)}${cur.id===t.id?' ✓':''}</button>`;
@@ -265,6 +265,7 @@ SCREENS.theme=()=>{
   <div class="pad" style="padding-bottom:40px"><div class="lbl">Pick a theme</div><div class="tg">${[...THEMES,...DBTHEMES].map(tile).join('')}</div>
   <div class="lbl">Make your own</div>
   <button class="swatch ${cur.id==='custom'?'on':''}" style="height:120px;background:${swatchBg(c)}" data-act="pickthemeid" data-id="custom">${my?'My theme':'My theme (add a photo below)'}${cur.id==='custom'?' ✓':''}</button>
+  ${c.img?`<div class="lbl">Move the photo to pick what shows</div><div class="crop" id="crop"><div class="cl" style="--bgimg:url(${c.img});--bgpos:${c.px??50}% ${c.py??50}%;--zoom:${c.zoom||1}"></div></div><div class="hint c">Drag the picture. Use zoom to get closer.</div><div class="lbl">Zoom</div><input type="range" min="100" max="300" value="${Math.round((c.zoom||1)*100)}" data-th="zoom">`:''}
   <label class="btn sec mt" style="cursor:pointer">Choose a photo<input type="file" accept="image/*" data-in="tfile" style="display:none"></label>
   <div class="lbl">Photo dimming</div><input type="range" min="0" max="80" value="${Math.round((c.dim||0)*100)}" data-th="dim">
   <div class="lbl">Panel color</div><div class="cpick"><input type="color" value="${rgbHex(c.panel)}" data-col="panel"><span>Tap to pick any color</span></div>
@@ -278,8 +279,8 @@ const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
 function customBase(){return ST.myTheme||{id:'custom',name:'My theme',bg:'#444',dim:.25,panel:'20,20,24',op:.6,text:'light',accent:'#0066CC'}}
 function updateCustom(patch){const t={...customBase(),...patch,id:'custom'};ST.myTheme=t;setTheme(t);const keep=$('.screen',app()).scrollTop;render();$('.screen',app()).scrollTop=keep}
 function photoToTheme(file){
-  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    let u=c.toDataURL('image/jpeg',.78);try{updateCustom({img:u,dim:Math.max(customBase().dim,.2)})}catch(e){toast('That photo is too big to save')}};im.src=r.result};r.readAsDataURL(file)}
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    let u=c.toDataURL('image/jpeg',.78);try{updateCustom({img:u,px:50,py:50,zoom:1,dim:Math.max(customBase().dim,.2)})}catch(e){toast('That photo is too big to save')}};im.src=r.result};r.readAsDataURL(file)}
 SCREENS.settings=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Settings</h1></div><div class="pad mt">
   <div class="lbl">You</div><label class="inp plain"><input id="nm" placeholder="Your name" value="${esc(ST.name)}"></label>
   <div class="lbl">Account</div><div class="cell" data-act="account"><span>${AUTH?'Signed in':'Sign in to sync'}</span><span class="v">${AUTH?esc(AUTH.user.email):'optional'} ›</span></div>

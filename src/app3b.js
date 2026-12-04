@@ -70,7 +70,7 @@ async function loadDbThemes(){
     const s=document.querySelector('.screen');if(s&&stack[stack.length-1].name==='theme')render(true)}catch(e){}}
 async function publishTheme(name){
   const t=customBase();if(!name||!name.trim()){toast('Give it a name first');return}
-  let spec={dim:t.dim,panel:t.panel,op:t.op,text:t.text,textc:t.textc||null,accent:t.accent,bg:(t.img?'#444':t.bg)};
+  let spec={dim:t.dim,px:t.px??50,py:t.py??50,zoom:t.zoom||1,panel:t.panel,op:t.op,text:t.text,textc:t.textc||null,accent:t.accent,bg:(t.img?'#444':t.bg)};
   if(t.img){
     const blob=await (await fetch(t.img)).blob();const path=`${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
     await refreshAuth();

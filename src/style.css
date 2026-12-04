@@ -135,8 +135,9 @@ a{color:var(--accent);text-decoration:none}
 
 /* ---- themes ---- */
 html.themed body{background:#000}
-html.themed #app{background:var(--bgimg) center/cover;color:var(--text)}
-html.themed #app::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,var(--dim));pointer-events:none;z-index:0}
+html.themed #app{background:#111;color:var(--text)}
+html.themed #app::before{content:'';position:absolute;inset:0;background:var(--bgimg) var(--bgpos,50% 50%)/cover;transform:scale(var(--zoom,1));transform-origin:var(--bgpos,50% 50%);pointer-events:none;z-index:0}
+html.themed #app::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,var(--dim));pointer-events:none;z-index:0}
 html.themed .screen{background:transparent;color:var(--text);z-index:1}
 html.themed :is(.rbox,.big.s,.box,.reads,.ghead,.cell,.seg,.inp.plain,.inp,.dd,.tab,.efx,.pill,.stepper button,.plus,.btn.sec,.btn.line,.term,.empty,.lrow:hover){background:rgba(var(--panelrgb),var(--panelop));color:var(--text);border-color:var(--line)}
 html.themed .tab.on,html.themed .seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -179,3 +180,6 @@ html.themed .warn{border-color:#F2C46D}html.themed .good{border-color:#6CC58B}
 .gt .gb{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.78);color:#fff;border-radius:9px;padding:0 6px;font-size:12px;font-weight:700}
 .gt.lead{outline:2px solid #E8B400}
 .gt .gfb{position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;font-size:10px;padding:4px;color:#1D1D1F}
+
+.crop{width:170px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;position:relative;margin:10px auto 4px;touch-action:none;border:2px solid var(--accent);cursor:grab;background:#222}
+.crop .cl{position:absolute;inset:0;background:var(--bgimg) var(--bgpos,50% 50%)/cover;transform:scale(var(--zoom,1));transform-origin:var(--bgpos,50% 50%);pointer-events:none}
