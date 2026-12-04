@@ -148,7 +148,9 @@ document.addEventListener('click',e=>{
   case 'newbuild':{const l=d.l;const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===l).length;nameSheet('Name your build','e.g. Locals deck',BY[l].name+' build'+(k?' '+(k+1):''),n=>{const L=mkList('deck',l,n.trim()||BY[l].name+' build');DTAB='cards';HAND=null;go('deck',{id:L.id})});break}
   case 'changebuild':{const cur=listById(S.addTo);const opts=ST.lists.filter(x=>!x.archived&&x.type===cur.type&&(cur.type!=='deck'||x.leader===cur.leader));
     sheet('Add to which '+({deck:'build',buy:'buy list',wish:'wish list'}[cur.type])+'?',opts.map(x=>`<div class="lrow" data-act="setbuild" data-id="${x.id}"><span class="mid"><b>${esc(x.name)}</b><span class="hint">${x.type==='deck'?dprog(x)+'/50':listCount(x)+' cards'}</span></span>${x.id===cur.id?'<span class="tag deck">Current</span>':''}</div>`).join('')+(cur.type==='deck'?`<button class="btn line mt" data-act="newbuildsearch" data-l="${cur.leader}">＋ New build</button>`:''),'pick');break}
-  case 'setbuild':{S.addTo=id;closeSheet();const top=stack[stack.length-1].name;if(top==='search'||top==='results')render();break}
+  case 'editbuild':{const ds=ST.lists.filter(x=>!x.archived&&x.type==='deck'&&x.leader&&BY[x.leader]).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    sheet('Edit which build?',ds.length?ds.map(x=>`<div class="lrow" data-act="setbuild" data-id="${x.id}"><span class="mid"><b>${esc(x.name)}</b><span class="hint">${esc(BY[x.leader].name)} · ${dprog(x)}/50</span></span></div>`).join(''):'<div class="empty">No builds yet — start one with “New build”.</div>','pick');break}
+  case 'setbuild':{S.addTo=id;if(!S.colors.length)S.colors=lockCols(id,null);closeSheet();const top=stack[stack.length-1].name;if(top==='search'||top==='results')render();break}
   case 'newbuildsearch':{closeSheet();const l=d.l;const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===l).length;nameSheet('Name your build','e.g. Locals deck',BY[l].name+' build '+(k+1),n=>{const L=mkList('deck',l,n.trim()||BY[l].name+' build');S.addTo=L.id;S.colors=lockCols(L.id,null);render()});break}
   case 'theme':go('theme');break;
   case 'account':go('account');break

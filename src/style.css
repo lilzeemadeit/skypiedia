@@ -294,3 +294,4 @@ a.pill.tlink{text-decoration:none;border:1px solid var(--accent,#0066CC)}
 .av-det summary{font-size:15px;font-weight:600;cursor:pointer;padding:10px 0}
 .av-add .btn{white-space:nowrap}
 .homepair{display:flex;gap:12px}.homepair .big{flex:1;min-width:0;padding:0 16px;justify-content:center;text-align:center}
+.addrow{display:flex;gap:8px;margin:8px 20px 0}.addrow .btn{flex:1;height:42px;font-size:15px}

@@ -35,8 +35,7 @@ SCREENS.home=()=>{
   return `<div class="top"><h1>Hi, ${esc(uname())}</h1><button class="x pill" data-act="settings" aria-label="Settings">${esc(uname())}</button></div>
   <div class="pad homebtns">
     <button class="big p" data-act="search"><span class="ic">🔍</span><span><b>Search cards</b><small>Browse the whole card library</small></span></button>
-    <div class="homepair"><button class="big s" data-act="new"><span><b>Create new</b><small>Deck or list</small></span></button>
-    <button class="big s" data-act="lists"><span><b>Your decks</b><small>${nd} deck${nd===1?'':'s'} &amp; lists</small></span></button></div>
+    <button class="big s" data-act="lists"><span class="ic">☰</span><span><b>Your decks</b><small>${nl.length?`${nd} deck${nd===1?'':'s'} · wish &amp; buy lists too`:'Start a build or a list here'}</small></span></button>
   </div>`};
 function listRow(l){
   const n=listCount(l);const T={deck:'Deck build',buy:'Buy list',wish:'Wish list'}[l.type];
@@ -44,7 +43,9 @@ function listRow(l){
   return `<div class="lrow" data-act="open" data-id="${l.id}"><span class="mid"><b style="font-size:16px">${esc(l.name)}</b><span class="hint">${sub}</span></span><span class="tag ${l.type}">${T}</span></div>`}
 const listCount=l=>l.type==='buy'?Object.values(l.cards).reduce((a,x)=>a+x.need,0):Object.values(l.cards).reduce((a,x)=>a+x,0);
 
+const AUTHED_OR_LOCAL=()=>true;
 function addBanner(){
+  if(!S.addTo&&!S.tagTo&&AUTHED_OR_LOCAL())return `<div class="addrow"><button class="btn line" data-act="mk" data-t="deck">＋ New build</button><button class="btn line" data-act="editbuild">Edit a build</button></div>`;
   if(!S.addTo)return'';const l=ST.lists.find(x=>x.id===S.addTo);if(!l)return'';
   const T={deck:'build',buy:'buy list',wish:'wish list'}[l.type];
   return `<div class="mode" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 20px 0;padding:10px 12px;border-radius:12px;background:#EAF3FF;color:#0B3F8C">Adding to ${T}: <b>${esc(l.name)}</b><button class="link" data-act="changebuild" style="padding:0;margin-left:auto">Change</button></div>`}
