@@ -242,3 +242,5 @@ html.themed .syncchip{background:rgba(var(--panelrgb),1);color:var(--text)}
 .dnow .stepper b{min-width:30px;text-align:center;font-size:20px}
 .sheet.cardsheet{background:rgba(255,255,255,.62)}
 html.themed .sheet.cardsheet{background:rgba(var(--panelrgb),calc(var(--panelop)*.55))}
+
+.homebtns{display:flex;flex-direction:column;gap:14px;justify-content:center;min-height:calc(100dvh - 190px);padding-bottom:60px}
