@@ -99,7 +99,14 @@ document.addEventListener('click',e=>{
   case 'setbuild':{S.addTo=id;closeSheet();const top=stack[stack.length-1].name;if(top==='search'||top==='results')render();break}
   case 'newbuildsearch':{closeSheet();const l=d.l;const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===l).length;nameSheet('Name your build','e.g. Locals deck',BY[l].name+' build '+(k+1),n=>{const L=mkList('deck',l,n.trim()||BY[l].name+' build');S.addTo=L.id;render()});break}
   case 'theme':go('theme');break;
-  case 'pickthemeid':{if(id==='custom'){const t=customBase();ST.myTheme=t;setTheme(t)}else setTheme(THEMES.find(x=>x.id===id));render(true);break}
+  case 'account':go('account');break
+  case 'dosignin':doAuth('in');break
+  case 'dosignup':doAuth('up');break
+  case 'signout':signOut();break
+  case 'syncnow':SYNCMSG='Syncing…';render(true);syncNow(false);break
+  case 'publish':publishTheme(($('#pubname')||{}).value).catch(e=>toast(niceErr(e.message)));break
+  case 'deltheme':deleteTheme(id).catch(e=>toast(niceErr(e.message)));break
+  case 'pickthemeid':{if(id==='custom'){const t=customBase();ST.myTheme=t;setTheme(t)}else setTheme([...THEMES,...DBTHEMES].find(x=>x.id===id));render(true);break}
   case 'ttext':updateCustom({text:d.v,textc:null});break;
   case 'tacc':updateCustom({accent:d.v});break;
   case 'namesave':{const v=$('#nmi').value;closeSheet('name');window._nameCb(v);break}

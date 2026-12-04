@@ -262,7 +262,7 @@ SCREENS.theme=()=>{
   const tile=t=>`<button class="swatch ${cur.id===t.id?'on':''}" style="background:${swatchBg(t)};${t.text==='dark'?'color:#1D1D1F;text-shadow:none':''}" data-act="pickthemeid" data-id="${t.id}">${esc(t.name)}${cur.id===t.id?' ✓':''}</button>`;
   const c=my||{id:'custom',name:'My theme',bg:'#444',dim:.25,panel:'20,20,24',op:.6,text:'light',accent:'#0066CC'};
   return `<div class="top"><button class="back" data-act="back">‹</button><h1>Theme</h1></div>
-  <div class="pad" style="padding-bottom:40px"><div class="lbl">Pick a theme</div><div class="tg">${THEMES.map(tile).join('')}</div>
+  <div class="pad" style="padding-bottom:40px"><div class="lbl">Pick a theme</div><div class="tg">${[...THEMES,...DBTHEMES].map(tile).join('')}</div>
   <div class="lbl">Make your own</div>
   <button class="swatch ${cur.id==='custom'?'on':''}" style="height:120px;background:${swatchBg(c)}" data-act="pickthemeid" data-id="custom">${my?'My theme':'My theme (add a photo below)'}${cur.id==='custom'?' ✓':''}</button>
   <label class="btn sec mt" style="cursor:pointer">Choose a photo<input type="file" accept="image/*" data-in="tfile" style="display:none"></label>
@@ -272,7 +272,7 @@ SCREENS.theme=()=>{
   <div class="lbl">Text</div><div class="seg"><button class="${c.text==='dark'?'on':''}" data-act="ttext" data-v="dark">Dark text</button><button class="${c.text==='light'?'on':''}" data-act="ttext" data-v="light">Light text</button></div>
   <div class="lbl">Text color</div><div class="cpick"><input type="color" value="${c.textc||(c.text==='light'?'#F5F5F7':'#1D1D1F')}" data-col="textc"><span>Any color</span></div>
   <div class="lbl">Accent color</div><div class="cpick"><input type="color" value="${c.accent||'#0066CC'}" data-col="accent"><span>Any color</span></div><div class="adots mt">${ACCENTS.map(a=>`<button class="${(c.accent||'#0066CC')===a?'on':''}" style="background:${a};--c:${a}" data-act="tacc" data-v="${a}" aria-label="${a}"></button>`).join('')}</div>
-  <div class="hint mt">Themes are saved on this device. Admin-designed themes that everyone can pick need accounts, coming later.</div></div>`};
+  ${ISADMIN?`<div class="lbl">Admin: publish for everyone</div><label class="inp plain"><input id="pubname" placeholder="Theme name" maxlength="40"></label><button class="btn mt" data-act="publish">Publish “My theme” as a built-in theme</button>${DBTHEMES.length?`<div class="lbl">Published themes</div>${DBTHEMES.map(x=>`<div class="cell" style="cursor:default"><span>${esc(x.name)}</span><button class="link" data-act="deltheme" data-id="${x.dbid}">Remove</button></div>`).join('')}`:''}`:`<div class="hint mt">Your own theme saves on this device${AUTH?' and your account':''}. Sign in under Settings to sync it.</div>`}</div>`};
 const rgbHex=p=>'#'+(p||'20,20,24').split(',').map(n=>(+n).toString(16).padStart(2,'0')).join('');
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
 function customBase(){return ST.myTheme||{id:'custom',name:'My theme',bg:'#444',dim:.25,panel:'20,20,24',op:.6,text:'light',accent:'#0066CC'}}
@@ -282,8 +282,9 @@ function photoToTheme(file){
     let u=c.toDataURL('image/jpeg',.78);try{updateCustom({img:u,dim:Math.max(customBase().dim,.2)})}catch(e){toast('That photo is too big to save')}};im.src=r.result};r.readAsDataURL(file)}
 SCREENS.settings=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Settings</h1></div><div class="pad mt">
   <div class="lbl">You</div><label class="inp plain"><input id="nm" placeholder="Your name" value="${esc(ST.name)}"></label>
+  <div class="lbl">Account</div><div class="cell" data-act="account"><span>${AUTH?'Signed in':'Sign in to sync'}</span><span class="v">${AUTH?esc(AUTH.user.email):'optional'} ›</span></div>
   <div class="lbl">Look</div><div class="cell" data-act="theme"><span>Theme</span><span class="v">${esc(curTheme().name)} ›</span></div>
   <div class="lbl">Card data</div><div class="cell" style="cursor:default"><span>Cards in the app</span><span class="v">${CARDS.length.toLocaleString()}</span></div><div class="cell" style="cursor:default"><span>Legal list checked</span><span class="v">${esc(DATA.asOf)}</span></div>
   <div class="cell" style="cursor:default"><span>Cards I own</span><span class="v">${Object.values(ST.owned).reduce((a,b)=>a+b,0)}</span></div>
-  <div class="lbl">Admin</div><div class="cell" style="cursor:default"><span>Design themes for everyone</span><span class="v">needs accounts</span></div><div class="hint mt">Your lists are saved on this device. Syncing across devices comes with accounts, later.</div></div>`;
+  <div class="hint mt">${AUTH?'Your lists sync to your account.':'Your lists are saved on this device. Sign in to sync them across devices.'}</div></div>`;
 AFTER.settings=scr=>{$('#nm',scr).addEventListener('input',e=>{ST.name=e.target.value;save()})};

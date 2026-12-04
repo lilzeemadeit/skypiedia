@@ -22,7 +22,8 @@ const CTYPES=['Character','Event','Stage','Leader'];
 /* state */
 let ST=null;try{ST=JSON.parse(localStorage.getItem('skypiedia.v1')||'null')}catch(e){}
 ST=ST||{name:'',lists:[],tags:{},owned:{}};
-const save=()=>{try{localStorage.setItem('skypiedia.v1',JSON.stringify(ST))}catch(e){}};
+let onSaved=null;
+const save=()=>{try{localStorage.setItem('skypiedia.v1',JSON.stringify(ST))}catch(e){}if(onSaved)onSaved()};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
 /* search state */

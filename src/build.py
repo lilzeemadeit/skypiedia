@@ -1,7 +1,7 @@
 import re
 d=open('/home/claude/skypiedia/src/data.js').read()
 css=open('/home/claude/skypiedia/src/style.css').read()
-js=''.join(open('/home/claude/skypiedia/src/app%d.js'%i).read()+'\n' for i in (1,2,3,4))
+js=''.join(open('/home/claude/skypiedia/src/app%s.js'%i).read()+'\n' for i in ('1','2','3','3b','4'))
 html='''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta name="referrer" content="no-referrer">
 <title>Skypiedia</title>

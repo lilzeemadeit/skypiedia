@@ -1,0 +1,107 @@
+/* ---- accounts, sync, shared themes (Supabase: Deck Lab project, tables prefixed sky_) ---- */
+const SB_URL='https://zibtxtcuexvrtjarqujp.supabase.co',SB_KEY='sb_publishable_jjSTvIHU1F2ZG78CXw-pzg_P0o422jc';
+let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem('skypiedia.auth')||'null')}catch(e){}
+let ISADMIN=false,SYNCMSG='',DBTHEMES=[],BUSY=false;
+const saveAuth=()=>{try{localStorage.setItem('skypiedia.auth',JSON.stringify(AUTH))}catch(e){}};
+const nowS=()=>Math.floor(Date.now()/1000);
+const niceErr=m=>{m=String(m||'');
+  if(/invalid login/i.test(m))return 'That email and password don’t match.';
+  if(/already registered|already been registered/i.test(m))return 'That email already has an account. Try Sign in.';
+  if(/password/i.test(m)&&/6|short|weak/i.test(m))return 'Use a password with at least 6 characters.';
+  if(/email not confirmed/i.test(m))return 'Check your email and tap the confirmation link first.';
+  if(/rate limit|too many/i.test(m))return 'Too many tries. Wait a minute and try again.';
+  if(/failed to fetch|network/i.test(m))return 'Couldn’t reach the server. Check your connection.';
+  return m||'Something went wrong.'};
+async function refreshAuth(){
+  if(!AUTH)return false;if(AUTH.exp>nowS()+60)return true;
+  try{const r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:AUTH.refresh})});
+    const j=await r.json();if(!r.ok||!j.access_token){if(r.status>=400&&r.status<500){AUTH=null;saveAuth()}return false}
+    AUTH={access:j.access_token,refresh:j.refresh_token,exp:nowS()+(j.expires_in||3600),user:{id:j.user.id,email:j.user.email}};saveAuth();return true}catch(e){return false}}
+async function sbf(path,o={}){
+  if(AUTH)await refreshAuth();
+  const h={apikey:SB_KEY,Authorization:'Bearer '+(AUTH?AUTH.access:SB_KEY),...(o.headers||{})};
+  if(o.json!==undefined){h['Content-Type']='application/json';o.body=JSON.stringify(o.json)}
+  const r=await fetch(SB_URL+path,{method:o.method||'GET',headers:h,body:o.body});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.msg||j.message||j.error_description||j.error))||('Error '+r.status));
+  return j}
+async function authCall(kind,email,pw){
+  const url=kind==='up'?'/auth/v1/signup':'/auth/v1/token?grant_type=password';
+  const r=await fetch(SB_URL+url,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.msg||j.message||j.error_description||j.error||'Error '+r.status);
+  if(!j.access_token)return 'confirm';
+  AUTH={access:j.access_token,refresh:j.refresh_token,exp:nowS()+(j.expires_in||3600),user:{id:j.user.id,email:j.user.email}};saveAuth();return 'ok'}
+/* ---- sync ---- */
+const SYNCKEYS=['name','lists','tags','owned','theme','myTheme'];
+function mergeState(L,C){
+  const out={...L};
+  const byId={};(C.lists||[]).forEach(l=>byId[l.id]=l);
+  const lists=[...(L.lists||[])].map(l=>{const c=byId[l.id];delete byId[l.id];return c&&(c.ts||0)>(l.ts||0)?c:l});
+  Object.values(byId).forEach(l=>lists.push(l));out.lists=lists;
+  const tags={...(C.tags||{})};for(const k in (L.tags||{}))tags[k]=[...new Set([...(tags[k]||[]),...L.tags[k]])];out.tags=tags;
+  const ow={...(C.owned||{})};for(const k in (L.owned||{}))ow[k]=Math.max(ow[k]||0,L.owned[k]);out.owned=ow;
+  out.name=L.name||C.name||'';out.theme=L.theme||C.theme;out.myTheme=L.myTheme||C.myTheme;return out}
+const pick=s=>{const o={};SYNCKEYS.forEach(k=>{if(s[k]!==undefined)o[k]=s[k]});return o};
+async function pushState(){
+  if(!AUTH)return;const at=new Date().toISOString();
+  await sbf('/rest/v1/sky_state?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},json:{user_id:AUTH.user.id,data:pick(ST),updated_at:at}});
+  ST.dirty=false;ST.syncedAt=at;try{localStorage.setItem('skypiedia.v1',JSON.stringify(ST))}catch(e){}SYNCMSG='Synced just now'}
+async function syncNow(first){
+  if(!AUTH||BUSY)return;BUSY=true;
+  try{
+    const rows=await sbf('/rest/v1/sky_state?select=data,updated_at&user_id=eq.'+AUTH.user.id);
+    const cloud=rows[0];
+    if(!cloud){await pushState()}
+    else if(first||!ST.syncedAt){Object.assign(ST,mergeState(ST,cloud.data||{}));await pushState();applyTheme()}
+    else if(ST.dirty){await pushState()}
+    else if(new Date(cloud.updated_at)>new Date(ST.syncedAt)){Object.assign(ST,cloud.data||{});ST.syncedAt=cloud.updated_at;save0();applyTheme();SYNCMSG='Synced just now'}
+    else SYNCMSG='Synced just now';
+    try{const a=await sbf('/rest/v1/sky_admins?select=user_id');ISADMIN=a.length>0}catch(e){ISADMIN=false}
+  }catch(e){SYNCMSG='Couldn’t sync: '+niceErr(e.message)}
+  BUSY=false;const s=document.querySelector('.screen');if(s&&['account','home','lists','settings','theme'].includes(stack[stack.length-1].name))render(true)}
+const save0=()=>{try{localStorage.setItem('skypiedia.v1',JSON.stringify(ST))}catch(e){}};
+let pushT=null;
+onSaved=()=>{if(!AUTH)return;ST.dirty=true;clearTimeout(pushT);pushT=setTimeout(()=>{pushState().catch(e=>{SYNCMSG='Couldn’t sync: '+niceErr(e.message)})},1500)};
+/* ---- shared themes ---- */
+async function loadDbThemes(){
+  try{const rows=await sbf('/rest/v1/sky_themes?select=id,name,spec&is_builtin=eq.true&order=created_at');
+    DBTHEMES=rows.map(r=>({id:'db-'+r.id,dbid:r.id,name:r.name,...r.spec}));
+    const s=document.querySelector('.screen');if(s&&stack[stack.length-1].name==='theme')render(true)}catch(e){}}
+async function publishTheme(name){
+  const t=customBase();if(!name||!name.trim()){toast('Give it a name first');return}
+  let spec={dim:t.dim,panel:t.panel,op:t.op,text:t.text,textc:t.textc||null,accent:t.accent,bg:(t.img?'#444':t.bg)};
+  if(t.img){
+    const blob=await (await fetch(t.img)).blob();const path=`${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
+    await refreshAuth();
+    const r=await fetch(`${SB_URL}/storage/v1/object/sky-themes/${path}`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+AUTH.access,'Content-Type':'image/jpeg'},body:blob});
+    if(!r.ok)throw new Error('Photo upload failed');
+    spec.img=`${SB_URL}/storage/v1/object/public/sky-themes/${path}`}
+  await sbf('/rest/v1/sky_themes',{method:'POST',headers:{Prefer:'return=minimal'},json:{owner:AUTH.user.id,is_builtin:true,name:name.trim().slice(0,40),spec}});
+  await loadDbThemes();toast('Published for everyone')}
+async function deleteTheme(dbid){await sbf('/rest/v1/sky_themes?id=eq.'+dbid,{method:'DELETE'});await loadDbThemes();toast('Removed')}
+/* ---- account screen ---- */
+let AUTHMSG='';
+SCREENS.account=()=>{
+  if(AUTH)return `<div class="top"><button class="back" data-act="back">‹</button><h1>Account</h1></div><div class="pad mt">
+   <div class="cell" style="cursor:default"><span>Signed in as</span><span class="v">${esc(AUTH.user.email)}</span></div>
+   <div class="cell" style="cursor:default"><span>Sync</span><span class="v">${esc(SYNCMSG||'…')}</span></div>
+   ${ISADMIN?'<div class="cell" style="cursor:default"><span>Role</span><span class="v">Admin</span></div>':''}
+   <div class="acts mt"><button class="btn" data-act="syncnow">Sync now</button><button class="btn sec" data-act="signout">Sign out</button></div>
+   <div class="hint mt">Your lists, owned cards and theme save to this account and follow you to any device. This is the same account you use for Deck Lab.</div></div>`;
+  return `<div class="top"><button class="back" data-act="back">‹</button><h1>Sign in</h1></div><div class="pad mt">
+   <div class="hint">Optional. Everything works without an account. Signing in saves your lists, owned cards and theme to the cloud so they follow you to any device. <b>It’s the same account as Deck Lab.</b></div>
+   <label class="inp plain mt"><input id="aem" type="email" autocomplete="email" placeholder="Email"></label>
+   <label class="inp plain mt"><input id="apw" type="password" autocomplete="current-password" placeholder="Password"></label>
+   ${AUTHMSG?`<div class="warn mt">${esc(AUTHMSG)}</div>`:''}
+   <div class="acts mt"><button class="btn" data-act="dosignin">Sign in</button><button class="btn sec" data-act="dosignup">Create account</button></div></div>`};
+async function doAuth(kind){
+  const em=$('#aem').value.trim(),pw=$('#apw').value;if(!em||!pw){AUTHMSG='Enter your email and password.';render(true);return}
+  AUTHMSG='Working…';render(true);
+  try{const r=await authCall(kind,em,pw);
+    if(r==='confirm'){AUTHMSG='Account created. Check your email and tap the confirmation link, then come back and Sign in.';render(true);return}
+    AUTHMSG='';SYNCMSG='Syncing…';render(true);toast('Signed in');await syncNow(true);loadDbThemes()}
+  catch(e){AUTHMSG=niceErr(e.message);render(true)}}
+function signOut(){AUTH=null;saveAuth();ISADMIN=false;ST.syncedAt=null;ST.dirty=false;save0();SYNCMSG='';toast('Signed out');back()}
+/* startup */
+loadDbThemes();if(AUTH)syncNow(false);
