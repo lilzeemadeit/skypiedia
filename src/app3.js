@@ -30,7 +30,7 @@ function addBar(id,ctx){
   const tg=PTGT&&listById(PTGT)&&!listById(PTGT).archived?PTGT:'';const l=tg?listById(tg):null;
   const pp=pickerParts(id,'inline',l&&l.leader);
   const st=l?`<span class="pst lg"><button data-act="pstep" data-l="${tg}" data-id="${id}" data-d="-1" aria-label="Remove one">−</button><b data-pn="${tg}">${qtyIn(l,id)}</b><button data-act="pstep" data-l="${tg}" data-id="${id}" data-d="1" aria-label="Add one">+</button></span>`:'';
-  return `<div class="addbar"><button class="addhd ${l?'':'open'}" data-act="addtoggle" aria-expanded="${l?'false':'true'}"><span class="tl">${l?'Adding to':'Add to a list'}</span>${l?`<b class="tn">${esc(l.name)}</b>`:'<b class="tn"></b>'}<i>▾</i></button>${st}</div>
+  return `<div class="addbar"><button class="addhd ${l?'':'open'}" data-act="addtoggle" aria-expanded="${l?'false':'true'}"><span class="lft"><span class="tl">${l?'Adding to':'Add to a list'}</span>${l?`<b class="tn">${esc(l.name)}</b>`:''}</span><span class="more"><em class="mo">More builds</em><em class="mc">Hide</em><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>${st}</div>
   <div class="addpanel" id="apanel" ${l?'hidden':''}>${pp.th}<div class="pbody">${pp.body}</div></div>`}
 function cardPopup(id,v,ctx={}){
   const c=BY[id];v=v||(ctx.deck?dver(listById(ctx.deck),id):c.ver[0][0]);
