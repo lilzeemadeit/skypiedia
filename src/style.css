@@ -243,4 +243,5 @@ html.themed .syncchip{background:rgba(var(--panelrgb),1);color:var(--text)}
 .sheet.cardsheet{background:rgba(255,255,255,.62)}
 html.themed .sheet.cardsheet{background:rgba(var(--panelrgb),calc(var(--panelop)*.55))}
 
-.homebtns{display:flex;flex-direction:column;gap:14px;justify-content:center;min-height:calc(100dvh - 190px);padding-bottom:60px}
+.homebtns{display:flex;flex-direction:column;gap:14px;justify-content:center;box-sizing:border-box;min-height:100dvh;margin-top:-76px;padding-top:76px;padding-bottom:76px;pointer-events:none}
+.homebtns>*{pointer-events:auto}
