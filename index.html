@@ -392,7 +392,7 @@ function suggest(q){
   if(names.length)out.push({h:'Card name',items:[{k:'nameinc',v:q},...names.filter(n=>n.toLowerCase()!==q.trim().toLowerCase()).slice(0,2).map(v=>({k:'nameinc',v}))]});
   add('type',TYPES,'Type');add('has',HAS,'Has');add('attr',ATTRS,'Attribute');add('ctype',CTYPES,'Card type');
   add('mention',HAS,'Text mentions');
-  if(nq.length>=3){const strong=g=>g.items.some(i=>norm(i.v).includes(nq));['Has','Type','Attribute'].forEach(h=>{const i=out.findIndex(g=>g.h===h);if(i>0&&strong(out[i])){const[g]=out.splice(i,1);out.unshift(g)}})}
+  if(nq.length>=3){const strong=g=>g.items.some(i=>norm(i.v).includes(nq));['Attribute','Type','Has'].forEach(h=>{const i=out.findIndex(g=>g.h===h);if(i>0&&strong(out[i])){const[g]=out.splice(i,1);out.unshift(g)}})}
   out.push({h:names.length?'Search the card text':'Search the card text or name',items:names.length?[{k:'text',v:q}]:[{k:'text',v:q},{k:'nameinc',v:q}]});
   return out}
 /* nav */
