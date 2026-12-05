@@ -35,8 +35,9 @@ SCREENS.home=()=>{
   return `<div class="top"><h1>Hi, ${esc(uname())}</h1><button class="x pill" data-act="settings" aria-label="Settings">${esc(uname())}</button></div>
   <div class="pad homebtns">
     <button class="big p" data-act="search"><span class="ic">🔍</span><span><b>Search cards</b><small>Browse the whole card library</small></span></button>
-    <div class="homepair"><button class="big s" data-act="new"><span><b>Create new</b><small>Deck or list</small></span></button>
-    <button class="big s" data-act="lists"><span><b>Your decks</b><small>${nd} deck${nd===1?'':'s'} · ${nlp} loop${nlp===1?'':'s'}</small></span></button></div>
+    <div class="homepair"><button class="big s" data-act="lists"><span><b>Your decks</b><small>${nd} deck${nd===1?'':'s'}</small></span></button>
+    <button class="big s" data-act="otherlists"><span><b>Loops &amp; lists</b><small>${nlp} loop${nlp===1?'':'s'} · ${nb+nw} list${nb+nw===1?'':'s'}</small></span></button></div>
+    <div class="c"><button class="link" data-act="new" style="font-size:16px;font-weight:600">＋ Create new</button></div>
   </div>`};
 function listRow(l){
   const n=listCount(l);const T={deck:'Deck build',buy:'Buy list',wish:'Wish list',loop:'Loop'}[l.type];

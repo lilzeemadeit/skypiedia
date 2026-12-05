@@ -123,7 +123,7 @@ function paintLeaders(q){
   const sorted=[...L].sort((a,b)=>(mine.has(b.id)-mine.has(a.id))||a.name.localeCompare(b.name));
   $('#ll').innerHTML=sorted.slice(0,60).map(c=>`<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${img(c.ver[0][0])}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="pickl" data-id="${c.id}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${colorNames(c)}${mine.has(c.id)?' · your leader':''}</span></div></div>`).join('')||'<div class="empty">No Leader found.</div>'}
 /* ---- lists screens ---- */
-let LT='all',DT='all';
+let LT='all',DT='all',LV='decks';
 const dprog=l=>listCount(l);
 function leaderGroups(decks){
   const m={};[...decks].sort((x,y)=>(y.ts||0)-(x.ts||0)).forEach(d=>{(m[d.leader]=m[d.leader]||[]).push(d)});
@@ -142,14 +142,15 @@ SCREENS.lists=()=>{
   const dk=DT==='all'?decks:decks.filter(d=>d.status===DT);
   const sub=(LT==='deck')?`<div class="chips" style="padding-top:8px">${[['all','All'],['cooking','Cooking'],['completed','Completed']].map(a=>`<button class="tab ${DT===a[0]?'on':''}" data-act="dtab" data-v="${a[0]}">${a[1]}<small>${a[0]==='all'?decks.length:decks.filter(d=>d.status===a[0]).length}</small></button>`).join('')}</div>`:'';
   const arch=ST.lists.filter(l=>l.archived).length;
-  if(LT==='all'||LT==='deck'){body+=leaderGroups(dk).map(([l,d])=>groupHTML(l,d)).join('')||(LT==='deck'?'<div class="empty">No deck builds here yet.</div>':'')}
+  if(LV==='decks')LT='deck';else if(LT==='deck')LT='all';
+  if(LV==='decks'){body+=leaderGroups(dk).map(([l,d])=>groupHTML(l,d)).join('')||(LT==='deck'?'<div class="empty">No deck builds here yet.</div>':'')}
   if(LT==='all'||LT==='loop')body+=(LT==='all'&&loops.length?'<div class="lbl">Loops</div>':'')+[...loops].sort((x,y)=>(y.ts||0)-(x.ts||0)).map(listRow).join('')+(LT==='loop'&&!loops.length?'<div class="empty">No loops yet.<br>Open any card and tap “Add to loop”.</div>':'');
   if(LT==='all'||LT==='buy')body+=(LT==='all'&&buys.length?'<div class="lbl">Buy lists</div>':'')+[...buys].sort((x,y)=>(y.ts||0)-(x.ts||0)).map(listRow).join('')+(LT==='buy'&&!buys.length?'<div class="empty">No buy lists yet.</div>':'');
   if(LT==='all'||LT==='wish')body+=(LT==='all'&&wish.length?'<div class="lbl">Wish lists</div>':'')+[...wish].sort((x,y)=>(y.ts||0)-(x.ts||0)).map(listRow).join('')+(LT==='wish'&&!wish.length?'<div class="empty">No wish lists yet.</div>':'');
-  if(LT==='all'&&!act.length)body='<div class="empty">No lists yet.<br>Tap “New” to make your first deck build.</div>';
-  return `<div class="top"><button class="back" data-act="back">‹</button><h1>Your lists</h1><button class="btn small" data-act="new">New</button></div>
-  <div class="chips">${chip('all','All lists')}${chip('deck','Deck builds')}${chip('loop','Loops')}${chip('buy','Buy lists')}${chip('wish','Wish lists')}</div>${sub}
-  <div class="pad" style="padding-bottom:30px">${body}${arch&&LT!=='buy'&&LT!=='wish'&&LT!=='loop'?`<div class="cell mt" data-act="archive"><span>Archive</span><span class="v">${arch} ›</span></div>`:''}</div>`};
+  if(LV==='other'&&LT==='all'&&!loops.length&&!buys.length&&!wish.length)body='<div class="empty">Nothing here yet.<br>Tap “New” to start a loop, buy list or wish list.</div>';
+  return `<div class="top"><button class="back" data-act="back">‹</button><h1>${LV==='decks'?'Your decks':'Loops &amp; lists'}</h1><button class="btn small" data-act="new">New</button></div>
+  ${LV==='other'?`<div class="chips">${chip('all','All')}${chip('loop','Loops')}${chip('buy','Buy lists')}${chip('wish','Wish lists')}</div>`:''}${sub}
+  <div class="pad" style="padding-bottom:30px">${body}${arch&&LV==='decks'?`<div class="cell mt" data-act="archive"><span>Archive</span><span class="v">${arch} ›</span></div>`:''}</div>`};
 SCREENS.archive=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Archive</h1></div><div class="pad mt">${ST.lists.filter(l=>l.archived).map(l=>`<div class="lrow"><span class="mid"><b>${esc(l.name)}</b></span><button class="btn small sec" data-act="unarchive" data-id="${l.id}">Restore</button><button class="btn small danger" data-act="del" data-id="${l.id}">Delete</button></div>`).join('')||'<div class="empty">Nothing archived.</div>'}</div>`;
 SCREENS.new=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>New list</h1></div><div class="pad mt" style="display:flex;flex-direction:column;gap:12px">
   <button class="big s" data-act="mk" data-t="deck"><span class="ic">🃏</span><span><b>Deck build</b><small>Pick a Leader, build 50 cards</small></span></button>
