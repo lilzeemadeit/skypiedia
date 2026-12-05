@@ -177,6 +177,13 @@ document.addEventListener('click',e=>{
   case 'inc':case 'dec':{addCard(d.deck,id,a==='inc'?1:-1);render(true);break}
   case 'hand':HAND=shuffleHand(listById(curId()));render(true);break;
   case 'deckmenu':deckMenu(id);break;
+  case 'manage':{const l=listById(id);if(!l)break;const dk=l.type==='deck';
+    sheet(esc(l.name),`<div class="acts"><button class="btn sec" data-act="mgrename" data-id="${id}">Rename</button>${dk?`<button class="btn sec" data-act="mgcover" data-id="${id}">Change cover photo</button><button class="btn sec" data-act="mgstatus" data-id="${id}">${l.status==='completed'?'Move back to Cooking':'Mark as Completed'}</button>`:''}<button class="btn sec" data-act="mgarchive" data-id="${id}">Archive</button><button class="btn danger" data-act="mgdel" data-id="${id}">Delete…</button></div>`,'menu');break}
+  case 'mgrename':{closeSheet('menu');const l=listById(id);nameSheet('Rename','Name',l.name,n=>{l.name=n.trim()||l.name;l.ts=Date.now();save();render(true)});break}
+  case 'mgcover':{const l=listById(id);if(!l.leader){break}closeSheet('menu');const ids=[l.leader,...Object.keys(l.cards)];sheet('Choose the cover',`<div class="hint">Tap a card to use it as the cover. For a specific art, open the card in the deck and pick “Use this art as the deck cover”.</div><div class="hand">${ids.map(i=>`<div data-act="cover" data-deck="${id}" data-v="${BY[i].ver[0][0]}"><img loading="lazy" src="${img(BY[i].ver[0][0])}" alt="${esc(BY[i].name)}"></div>`).join('')}</div>`,'cover');break}
+  case 'mgstatus':{const l=listById(id);l.status=l.status==='completed'?'cooking':'completed';l.date=today();l.ts=Date.now();save();closeSheet('menu');render(true);toast(l.status==='completed'?'Marked Completed':'Moved back to Cooking');break}
+  case 'mgarchive':{listById(id).archived=true;save();closeSheet('menu');render(true);toast('Moved to archive');break}
+  case 'mgdel':{closeSheet('menu');confirmSheet('Delete “'+listById(id).name+'” for good?',()=>{ST.lists=ST.lists.filter(l=>l.id!==id);save();closeSheet();render(true);toast('Deleted')});break}
   case 'deckmenu2':{const l=listById(id);sheet('List options',`<div class="acts"><button class="btn sec" data-act="rename" data-id="${id}">Rename</button><button class="btn danger" data-act="archiveit" data-id="${id}">Move to archive</button></div>`,'menu');break}
   case 'rename':{closeSheet('menu');const l=listById(id);nameSheet('Rename','Name',l.name,n=>{l.name=n.trim()||l.name;l.ts=Date.now();save();render(true)});break}
   case 'archiveit':{listById(id).archived=true;save();closeSheet();stack.pop();render();toast('Moved to archive');break}

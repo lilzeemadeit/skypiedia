@@ -295,3 +295,5 @@ a.pill.tlink{text-decoration:none;border:1px solid var(--accent,#0066CC)}
 .av-add .btn{white-space:nowrap}
 .homepair{display:flex;gap:12px}.homepair .big{flex:1;min-width:0;padding:0 16px;justify-content:center;text-align:center}
 .addrow{display:flex;gap:8px;margin:8px 20px 0}.addrow .btn{flex:1;height:42px;font-size:15px}
+.lrow .mng{flex:none;height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line,#D2D2D7);background:rgba(255,255,255,.14);color:inherit;font:inherit;font-size:13px;font-weight:700;margin-left:8px}
+.tw{flex:none;width:158px;display:flex;flex-direction:column;gap:8px}.tw .tile{width:100%}.tmg{height:34px;border-radius:10px;border:1px solid var(--line,#D2D2D7);background:rgba(255,255,255,.14);color:inherit;font:inherit;font-size:14px;font-weight:700}
