@@ -40,6 +40,7 @@ function legalWhy(c){
 let PTGT='';
 function addBar(id,ctx){
   const tg=PTGT&&listById(PTGT)&&!listById(PTGT).archived?PTGT:'';const l=tg?listById(tg):null;
+  if(l&&l.type!=='deck')PTAB=l.type;else if(l)PTAB='deck';
   const pp=pickerParts(id,'inline',l&&l.leader);
   const st=l?`<span class="pst lg"><button data-act="pstep" data-l="${tg}" data-id="${id}" data-d="-1" aria-label="Remove one">−</button><b data-pn="${tg}">${qtyIn(l,id)}</b><button data-act="pstep" data-l="${tg}" data-id="${id}" data-d="1" aria-label="Add one">+</button></span>`:'';
   return `<div class="addbar"><button class="addhd ${l?'':'open'}" data-act="addtoggle" aria-expanded="${l?'false':'true'}"><span class="lft"><span class="tl">${l?'Adding to':'Add to a list'}</span>${l?`<b class="tn">${esc(l.name)}</b>`:''}</span><span class="more"><em class="mo">More builds</em><em class="mc">Hide</em><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>${st}</div>
@@ -88,7 +89,7 @@ const qtyIn=(l,cid)=>{const q=l.cards[cid];return typeof q==='object'?q.need:(q|
 const cdots=cols=>[...cols].map(x=>`<i class="cd" style="background:${HEX[x]}"></i>`).join('');
 function pickerParts(cid,mode,openL){
   const c=BY[cid];const ls=ST.lists.filter(l=>!l.archived);
-  const tabs=[['deck','Decks'],['wish','Wish lists'],['buy','Buy lists']];
+  const tabs=[['deck','Decks'],['loop','Loops'],['wish','Wish lists'],['buy','Buy lists']];
   const th=`<div class="ptabs">${tabs.map(t=>`<button class="${PTAB===t[0]?'on':''}" data-act="${mode==='inline'?'atab':'ptab'}" data-id="${cid}" data-v="${t[0]}">${t[1]}<small>${ls.filter(l=>l.type===t[0]).length}</small></button>`).join('')}</div>`;
   const stepper=l=>`<span class="pst"><button data-act="pstep" data-l="${l.id}" data-id="${cid}" data-d="-1" aria-label="Remove one">−</button><b data-pn="${l.id}">${qtyIn(l,cid)}</b><button data-act="pstep" data-l="${l.id}" data-id="${cid}" data-d="1" aria-label="Add one">+</button></span>`;
   const drow=d=>`<div class="prow"><span class="mid"><span class="pn">${esc(d.name)}</span>${d.type==='deck'?`<span class="ps">${dprog(d)}/50</span>`:''}</span>${stepper(d)}</div>`;
@@ -106,11 +107,11 @@ function pickerParts(cid,mode,openL){
       (other.length?`<details class="pother" ${!match.length?'open':''}><summary>Decks in other colors <span class="ps">${other.reduce((n,k)=>n+groups[k].length,0)}</span><span class="chev">›</span></summary>${other.map(L=>grp(L,false)).join('')}</details>`:'');
   }else{
     const ws=ls.filter(l=>l.type===PTAB).sort((a,b)=>a.name.localeCompare(b.name));
-    body=ws.length?ws.map(drow).join(''):`<div class="pempty">No ${PTAB==='wish'?'wish':'buy'} lists yet</div>`}
+    body=ws.length?ws.map(drow).join(''):`<div class="pempty">No ${({wish:'wish lists',buy:'buy lists',loop:'loops'})[PTAB]} yet</div>`}
   return {th,body}}
 function listPicker(cid,tab){
   PTAB=tab||PTAB;const c=BY[cid];const {th,body}=pickerParts(cid,'sheet');
-  const d=sheet('',`${th}<div class="pbody">${body}</div><div class="pfoot" id="pfoot"><button class="link" data-act="pnew" data-id="${cid}">+ New ${PTAB==='deck'?'build':PTAB==='wish'?'wish list':'buy list'}</button><button class="link" data-act="closesheet" style="font-weight:600">Done</button></div>`,'pick');
+  const d=sheet('',`${th}<div class="pbody">${body}</div><div class="pfoot" id="pfoot"><button class="link" data-act="pnew" data-id="${cid}">+ New ${PTAB==='deck'?'build':PTAB==='loop'?'loop':PTAB==='wish'?'wish list':'buy list'}</button><button class="link" data-act="closesheet" style="font-weight:600">Done</button></div>`,'pick');
   const sh=d.querySelector('.sheet');sh.classList.add('glass');
   d.querySelector('.hd').outerHTML=`<div class="phead"><img referrerpolicy="no-referrer" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><div class="mid"><b>${esc(c.name)}</b><span>${c.id} · ${c.cat}${c.cost!=null?' · cost '+c.cost:''}</span><span>${esc(colorNames(c))}${c.types&&c.types.length?' · '+esc(c.types.slice(0,2).join(', ')):''}</span></div><button class="x sm" data-act="closesheet" aria-label="Close">×</button></div>`}
 function leaderPicker(next,pre){

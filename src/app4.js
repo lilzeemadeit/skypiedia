@@ -143,7 +143,7 @@ document.addEventListener('click',e=>{
   case 'addto':{const n=addCard(d.l,id,1);closeSheet('pick');toast('Added to '+listById(d.l).name);break}
   case 'pnew':{
     if(PTAB==='deck'){newBuildSheet(id);break}
-    const f=$('#pfoot');f.innerHTML=`<input id="pnewname" class="pinp" placeholder="Name your ${PTAB==='wish'?'wish':'buy'} list" maxlength="40" autocomplete="off"><button class="link" data-act="pcreate" data-id="${id}" style="font-weight:600">Create</button><button class="link" data-act="pcancel" data-id="${id}">Cancel</button>`;$('#pnewname').focus();break}
+    const f=$('#pfoot');f.innerHTML=`<input id="pnewname" class="pinp" placeholder="Name your ${({wish:'wish list',buy:'buy list',loop:'loop'})[PTAB]}" maxlength="40" autocomplete="off"><button class="link" data-act="pcreate" data-id="${id}" style="font-weight:600">Create</button><button class="link" data-act="pcancel" data-id="${id}">Cancel</button>`;$('#pnewname').focus();break}
   case 'loopadd':loopSheet(id);break
   case 'loopt':{const on=toggleLoopCard(d.l,id);if($('#loopgrid'))render(true);loopSheetPaint(id);const cc=CURCARD;if(cc&&cc.id===id){const bt=document.querySelector('.loopbtn');if(bt)bt.innerHTML='🔁 Add to loop'+(loopsWith(id)?' · in '+loopsWith(id):'')}toast(on?'Added to loop':'Removed from loop');break}
   case 'lpcreate':{const nm=(($('#lpname')||{}).value||'').trim();if(!nm){toast('Name the loop first');break}const L=mkList('loop',null,nm);toggleLoopCard(L.id,id,true);loopSheetPaint(id);toast('Created “'+nm+'” and added');break}
