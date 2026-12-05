@@ -520,9 +520,8 @@ SCREENS.home=()=>{
   return `<div class="top"><h1>Hi, ${esc(uname())}</h1><button class="x pill" data-act="settings" aria-label="Settings">${esc(uname())}</button></div>
   <div class="pad homebtns">
     <button class="big p" data-act="search"><span class="ic">🔍</span><span><b>Search cards</b><small>Browse the whole card library</small></span></button>
-    <div class="homepair"><button class="big s" data-act="lists"><span><b>Your decks</b><small>${nd} deck${nd===1?'':'s'}</small></span></button>
-    <button class="big s" data-act="otherlists"><span><b>Loops &amp; lists</b><small>${nlp} loop${nlp===1?'':'s'} · ${nb+nw} list${nb+nw===1?'':'s'}</small></span></button></div>
-    <div class="c"><button class="link" data-act="new" style="font-size:16px;font-weight:600">＋ Create new</button></div>
+    <div class="homepair"><button class="big s" data-act="new"><span><b>Create new</b><small>Deck, loop or list</small></span></button>
+    <button class="big s" data-act="lists"><span><b>Your decks</b><small>${nd} deck${nd===1?'':'s'} · ${nlp} loop${nlp===1?'':'s'}</small></span></button></div>
   </div>`};
 function listRow(l){
   const n=listCount(l);const T={deck:'Deck build',buy:'Buy list',wish:'Wish list',loop:'Loop'}[l.type];
@@ -910,7 +909,8 @@ SCREENS.lists=()=>{
   if(LT==='all'||LT==='buy')body+=(LT==='all'&&buys.length?'<div class="lbl">Buy lists</div>':'')+[...buys].sort((x,y)=>(y.ts||0)-(x.ts||0)).map(listRow).join('')+(LT==='buy'&&!buys.length?'<div class="empty">No buy lists yet.</div>':'');
   if(LT==='all'||LT==='wish')body+=(LT==='all'&&wish.length?'<div class="lbl">Wish lists</div>':'')+[...wish].sort((x,y)=>(y.ts||0)-(x.ts||0)).map(listRow).join('')+(LT==='wish'&&!wish.length?'<div class="empty">No wish lists yet.</div>':'');
   if(LV==='other'&&LT==='all'&&!loops.length&&!buys.length&&!wish.length)body='<div class="empty">Nothing here yet.<br>Tap “New” to start a loop, buy list or wish list.</div>';
-  return `<div class="top"><button class="back" data-act="back">‹</button><h1>${LV==='decks'?'Your decks':'Loops &amp; lists'}</h1><button class="btn small" data-act="new">New</button></div>
+  return `<div class="top"><button class="back" data-act="back">‹</button><h1>${LV==='decks'?'Your decks':'Lists &amp; loops'}</h1><button class="btn small" data-act="new">New</button></div>
+  <div class="seg" style="margin:8px 20px 0"><button class="${LV==='decks'?'on':''}" data-act="lview" data-v="decks">Decks</button><button class="${LV==='other'?'on':''}" data-act="lview" data-v="other">Lists &amp; loops</button></div>
   ${LV==='other'?`<div class="chips">${chip('all','All')}${chip('loop','Loops')}${chip('buy','Buy lists')}${chip('wish','Wish lists')}</div>`:''}${sub}
   <div class="pad" style="padding-bottom:30px">${body}${arch&&LV==='decks'?`<div class="cell mt" data-act="archive"><span>Archive</span><span class="v">${arch} ›</span></div>`:''}</div>`};
 SCREENS.archive=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Archive</h1></div><div class="pad mt">${ST.lists.filter(l=>l.archived).map(l=>`<div class="lrow"><span class="mid"><b>${esc(l.name)}</b></span><button class="btn small sec" data-act="unarchive" data-id="${l.id}">Restore</button><button class="btn small danger" data-act="del" data-id="${l.id}">Delete</button></div>`).join('')||'<div class="empty">Nothing archived.</div>'}</div>`;
@@ -1369,6 +1369,7 @@ document.addEventListener('click',e=>{
   case 'settings':go('settings');break;
   case 'new':go('new');break;
   case 'lists':LV='decks';LT='deck';go('lists');break;
+  case 'lview':LV=d.v;LT=d.v==='decks'?'deck':'all';render();break;
   case 'otherlists':LV='other';LT='all';go('lists');break;
   case 'search':setSearch();go('search');break;
   case 'open':openList(id);break;

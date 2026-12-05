@@ -67,6 +67,7 @@ document.addEventListener('click',e=>{
   case 'settings':go('settings');break;
   case 'new':go('new');break;
   case 'lists':LV='decks';LT='deck';go('lists');break;
+  case 'lview':LV=d.v;LT=d.v==='decks'?'deck':'all';render();break;
   case 'otherlists':LV='other';LT='all';go('lists');break;
   case 'search':setSearch();go('search');break;
   case 'open':openList(id);break;
