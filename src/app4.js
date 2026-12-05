@@ -19,7 +19,7 @@ function newBuildSheet(cid){
   <button class="btn mt" data-act="nbcreate" data-id="${cid}">Create build &amp; add card</button>`,'newb')}
 function nameSheet(title,ph,val,cb){window._nameCb=cb;sheet(title,`<label class="inp"><input id="nmi" placeholder="${esc(ph)}" value="${esc(val||'')}" autocomplete="off"></label><button class="btn mt" data-act="namesave">Save</button>`,'name');setTimeout(()=>{const i=$('#nmi');i&&i.focus()},50)}
 function confirmSheet(msg,cb){window._cf=cb;sheet('Are you sure?',`<p style="font-size:16px;line-height:1.5">${esc(msg)}</p><div class="acts2"><button class="btn sec" data-act="closesheet">Cancel</button><button class="btn danger" data-act="confirmgo">Yes</button></div>`,'confirm')}
-function openList(id){const l=listById(id);if(l.type==='deck'){DTAB='cards';HAND=null;go('gallery',{id})}else go('simple',{id})}
+function openList(id){const l=listById(id);if(l.type==='loop'){go('loop',{id});return}if(l.type==='deck'){DTAB='cards';HAND=null;go('gallery',{id})}else go('simple',{id})}
 function curId(){return stack[stack.length-1].p.id}
 const lockCols=(addTo,tagTo)=>{const l=addTo&&listById(addTo);if(l&&l.type==='deck'&&BY[l.leader])return BY[l.leader].col.split('');if(tagTo&&BY[tagTo])return BY[tagTo].col.split('');return[]};
 function setSearch(extra){S=Object.assign(newS(),extra||{})}
@@ -34,6 +34,8 @@ document.addEventListener('input',e=>{
   else if(t.id==='lq')paintLeaders(t.value);
   else if(t.id==='avq'){ADV.q=t.value;const l=$('#avlive');if(l)l.innerHTML=advLive()}
   else if(t.id==='avnq')ADV.nq=t.value;
+  else if(t.id==='lqs'){const lid=LOOPCUR;if(lid)lqPaint(lid)}
+  else if(t.id==='lnotes'){const l=listById(curId());if(l){l.notes=t.value;l.ts=Date.now();clearTimeout(window._lnt);window._lnt=setTimeout(save,400)}}
   else if(t.id==='avtyped')ADV.typed=t.value;
   else if(t.dataset.in==='q'){}
 });
@@ -50,6 +52,7 @@ document.addEventListener('change',e=>{
     else if(t.dataset.av==='na')setNum(k,st.op,+t.value,st.b);
     else if(t.dataset.av==='nb')setNum(k,st.op,st.a??0,+t.value);
     refreshSearch();return}
+  if(t.id==='lpmore'){if(t.value){toggleLoopCard(t.value,t.dataset.cid,true);loopSheetPaint(t.dataset.cid);toast('Added to loop')}return}
   if(t.id==='nbl'){const n=$('#nbn');if(n&&n.value===n.dataset.auto){n.value=n.dataset.auto=autoBuildName(t.value)}return}
   if(t.dataset.sort){ST.sort=t.value;save();render(true);return}
   if(t.dataset.in==='tfile'&&t.files[0]){photoToTheme(t.files[0]);return}
@@ -138,7 +141,13 @@ document.addEventListener('click',e=>{
   case 'pnew':{
     if(PTAB==='deck'){newBuildSheet(id);break}
     const f=$('#pfoot');f.innerHTML=`<input id="pnewname" class="pinp" placeholder="Name your ${PTAB==='wish'?'wish':'buy'} list" maxlength="40" autocomplete="off"><button class="link" data-act="pcreate" data-id="${id}" style="font-weight:600">Create</button><button class="link" data-act="pcancel" data-id="${id}">Cancel</button>`;$('#pnewname').focus();break}
-  case 'newbuild':newBuildSheet(id);break
+  case 'loopadd':loopSheet(id);break
+  case 'loopt':{const on=toggleLoopCard(d.l,id);if($('#loopgrid'))render(true);loopSheetPaint(id);const cc=CURCARD;if(cc&&cc.id===id){const bt=document.querySelector('.loopbtn');if(bt)bt.innerHTML='🔁 Add to loop'+(loopsWith(id)?' · in '+loopsWith(id):'')}toast(on?'Added to loop':'Removed from loop');break}
+  case 'lpcreate':{const nm=(($('#lpname')||{}).value||'').trim();if(!nm){toast('Name the loop first');break}const L=mkList('loop',null,nm);toggleLoopCard(L.id,id,true);loopSheetPaint(id);toast('Created “'+nm+'” and added');break}
+  case 'loopmore':loopSearch(d.l);break
+  case 'lqt':{toggleLoopCard(d.l,id);lqPaint(d.l);if($('#loopgrid'))render(true);break}
+  case 'lcard':CARDSEQ=null;cardPopup(id,BY[id].ver[0][0],{});break
+  case 'cardnewbuild':newBuildSheet(id);break
   case 'nbcreate':{const L=($('#nbl')||{}).value,nm=(($('#nbn')||{}).value||'').trim();if(!L||!BY[L])break;const nl=mkList('deck',L,nm||autoBuildName(L));addCard(nl.id,id,1);PTGT=nl.id;const cc=CURCARD;closeSheet();toast('Created “'+nl.name+'” with this card');if(cc&&cc.id===id)cardPopup(cc.id,cc.v,cc.ctx);break}
   case 'pcreate':{const nm=(($('#pnewname')||{}).value||'').trim();if(!nm){toast('Type a name first');break}const nl=mkList(PTAB,null,nm);addCard(nl.id,id,1);toast('Created '+nm+' and added');listPicker(id);break}
   case 'pcancel':listPicker(id);break
@@ -157,6 +166,7 @@ document.addEventListener('click',e=>{
   case 'unarchive':listById(id).archived=false;save();render();break;
   case 'del':confirmSheet('Delete this list for good?',()=>{ST.lists=ST.lists.filter(l=>l.id!==id);save();closeSheet();render()});break;
   case 'mk':{
+    if(d.t==='loop'){nameSheet('Name your loop','e.g. Nami infinite','',n=>{const L=mkList('loop',null,n.trim()||'Untitled loop');go('loop',{id:L.id},true);LOOPCUR=L.id})}else
     if(d.t==='deck')leaderPicker(l=>{closeSheet('leader');go('builds',{leader:l},true)},'Pick your Leader');
     else nameSheet(d.t==='buy'?'Name your buy list':'Name your wish list','e.g. '+(d.t==='buy'?'Locals Saturday':'Someday'),'',n=>{const L=mkList(d.t,null,n.trim()||(d.t==='buy'?'Buy list':'Wish list'));go('simple',{id:L.id},true)});break}
   case 'newbuild':{const l=d.l;const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===l).length;nameSheet('Name your build','e.g. Locals deck',BY[l].name+' build'+(k?' '+(k+1):''),n=>{const L=mkList('deck',l,n.trim()||BY[l].name+' build');DTAB='cards';HAND=null;go('deck',{id:L.id})});break}

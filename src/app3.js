@@ -42,7 +42,7 @@ function addBar(id,ctx){
   const pp=pickerParts(id,'inline',l&&l.leader);
   const st=l?`<span class="pst lg"><button data-act="pstep" data-l="${tg}" data-id="${id}" data-d="-1" aria-label="Remove one">−</button><b data-pn="${tg}">${qtyIn(l,id)}</b><button data-act="pstep" data-l="${tg}" data-id="${id}" data-d="1" aria-label="Add one">+</button></span>`:'';
   return `<div class="addbar"><button class="addhd ${l?'':'open'}" data-act="addtoggle" aria-expanded="${l?'false':'true'}"><span class="lft"><span class="tl">${l?'Adding to':'Add to a list'}</span>${l?`<b class="tn">${esc(l.name)}</b>`:''}</span><span class="more"><em class="mo">More builds</em><em class="mc">Hide</em><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>${st}</div>
-  <div class="addpanel" id="apanel" ${l?'hidden':''}>${pp.th}<div class="pbody">${pp.body}</div>${BY[id].cat!=='Leader'?`<button class="btn line mt" data-act="newbuild" data-id="${id}" style="height:44px;font-size:15px">＋ Add to a new build</button>`:''}</div>`}
+  <div class="addpanel" id="apanel" ${l?'hidden':''}>${pp.th}<div class="pbody">${pp.body}</div>${BY[id].cat!=='Leader'?`<button class="btn line mt" data-act="cardnewbuild" data-id="${id}" style="height:44px;font-size:15px">＋ Add to a new build</button>`:''}</div>`}
 let CURCARD=null;
 function cardPopup(id,v,ctx={}){CURCARD={id,v,ctx};
   const c=BY[id];v=v||(ctx.deck?dver(listById(ctx.deck),id):c.ver[0][0]);
@@ -51,6 +51,7 @@ function cardPopup(id,v,ctx={}){CURCARD={id,v,ctx};
   const dseq=ctx.deck?[listById(ctx.deck).leader,...deckCards(listById(ctx.deck)).map(x=>x.c.id)]:[];const di=dseq.indexOf(id);
   const nav=(dseq.length>1||(!ctx.deck&&CARDSEQ&&CARDSEQ.length>1))?`<button class="cnav l" data-act="cnav" data-d="-1" aria-label="Previous card">‹</button><button class="cnav r" data-act="cnav" data-d="1" aria-label="Next card">›</button>`:'';
   const html=`<div class="cwrap">${nav}<img referrerpolicy="no-referrer" class="cardimg" id="pimg" src="${img(v)}" alt="${esc(c.name)}" onerror="this.style.opacity=.3"></div>
+  <button class="btn line loopbtn" data-act="loopadd" data-id="${id}">🔁 Add to loop${loopsWith(id)?` · in ${loopsWith(id)}`:''}</button>
   ${c.cat!=='Leader'?addBar(id,ctx):''}
   ${c.ver.length>1?`<div class="hint">${c.ver.length} versions — ${ctx.deck?'tap one to use it in this deck':'tap to switch'}</div><div class="vers">${c.ver.map(x=>`<button class="ver ${x[0]===v?'on':''}" data-act="pv" data-id="${id}" data-v="${x[0]}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(x[0])}" alt=""><small>${esc(x[1]||'')}<br>${esc(x[2]||'')}</small></button>`).join('')}</div>`:''}
   <div style="font-size:12px;color:var(--muted)">${c.id} · ${c.cat}</div>
@@ -135,22 +136,24 @@ function groupHTML(lid,decks){
   return `<div class="grp"><div class="ghead" data-act="leader" data-id="${lid}">${skull(c.col.split(''))}<div><h2>${esc(c.name)}</h2><small>${c.col.split('').map(x=>`<span style="color:${HEX[x]}">${CNAME[x]}</span>`).join(' <span style="color:#888">·</span> ')}</small></div></div><div class="tiles">${decks.map(tileHTML).join('')}</div></div>`}
 SCREENS.lists=()=>{
   const act=ST.lists.filter(l=>!l.archived);
-  const decks=act.filter(l=>l.type==='deck'),buys=act.filter(l=>l.type==='buy'),wish=act.filter(l=>l.type==='wish');
+  const decks=act.filter(l=>l.type==='deck'),buys=act.filter(l=>l.type==='buy'),wish=act.filter(l=>l.type==='wish'),loops=act.filter(l=>l.type==='loop');
   const chip=(k,t)=>`<button class="tab ${LT===k?'on':''}" data-act="ltab" data-v="${k}">${t}</button>`;
   let body='';
   const dk=DT==='all'?decks:decks.filter(d=>d.status===DT);
   const sub=(LT==='deck')?`<div class="chips" style="padding-top:8px">${[['all','All'],['cooking','Cooking'],['completed','Completed']].map(a=>`<button class="tab ${DT===a[0]?'on':''}" data-act="dtab" data-v="${a[0]}">${a[1]}<small>${a[0]==='all'?decks.length:decks.filter(d=>d.status===a[0]).length}</small></button>`).join('')}</div>`:'';
   const arch=ST.lists.filter(l=>l.archived).length;
   if(LT==='all'||LT==='deck'){body+=leaderGroups(dk).map(([l,d])=>groupHTML(l,d)).join('')||(LT==='deck'?'<div class="empty">No deck builds here yet.</div>':'')}
+  if(LT==='all'||LT==='loop')body+=(LT==='all'&&loops.length?'<div class="lbl">Loops</div>':'')+[...loops].sort((x,y)=>(y.ts||0)-(x.ts||0)).map(listRow).join('')+(LT==='loop'&&!loops.length?'<div class="empty">No loops yet.<br>Open any card and tap “Add to loop”.</div>':'');
   if(LT==='all'||LT==='buy')body+=(LT==='all'&&buys.length?'<div class="lbl">Buy lists</div>':'')+[...buys].sort((x,y)=>(y.ts||0)-(x.ts||0)).map(listRow).join('')+(LT==='buy'&&!buys.length?'<div class="empty">No buy lists yet.</div>':'');
   if(LT==='all'||LT==='wish')body+=(LT==='all'&&wish.length?'<div class="lbl">Wish lists</div>':'')+[...wish].sort((x,y)=>(y.ts||0)-(x.ts||0)).map(listRow).join('')+(LT==='wish'&&!wish.length?'<div class="empty">No wish lists yet.</div>':'');
   if(LT==='all'&&!act.length)body='<div class="empty">No lists yet.<br>Tap “New” to make your first deck build.</div>';
   return `<div class="top"><button class="back" data-act="back">‹</button><h1>Your lists</h1><button class="btn small" data-act="new">New</button></div>
-  <div class="chips">${chip('all','All lists')}${chip('deck','Deck builds')}${chip('buy','Buy lists')}${chip('wish','Wish lists')}</div>${sub}
-  <div class="pad" style="padding-bottom:30px">${body}${arch&&LT!=='buy'&&LT!=='wish'?`<div class="cell mt" data-act="archive"><span>Archive</span><span class="v">${arch} ›</span></div>`:''}</div>`};
+  <div class="chips">${chip('all','All lists')}${chip('deck','Deck builds')}${chip('loop','Loops')}${chip('buy','Buy lists')}${chip('wish','Wish lists')}</div>${sub}
+  <div class="pad" style="padding-bottom:30px">${body}${arch&&LT!=='buy'&&LT!=='wish'&&LT!=='loop'?`<div class="cell mt" data-act="archive"><span>Archive</span><span class="v">${arch} ›</span></div>`:''}</div>`};
 SCREENS.archive=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Archive</h1></div><div class="pad mt">${ST.lists.filter(l=>l.archived).map(l=>`<div class="lrow"><span class="mid"><b>${esc(l.name)}</b></span><button class="btn small sec" data-act="unarchive" data-id="${l.id}">Restore</button><button class="btn small danger" data-act="del" data-id="${l.id}">Delete</button></div>`).join('')||'<div class="empty">Nothing archived.</div>'}</div>`;
 SCREENS.new=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>New list</h1></div><div class="pad mt" style="display:flex;flex-direction:column;gap:12px">
   <button class="big s" data-act="mk" data-t="deck"><span class="ic">🃏</span><span><b>Deck build</b><small>Pick a Leader, build 50 cards</small></span></button>
+  <button class="big s" data-act="mk" data-t="loop"><span class="ic">🔁</span><span><b>Loop</b><small>A combo or infinite you want to remember</small></span></button>
   <button class="big s" data-act="mk" data-t="buy"><span class="ic">🛒</span><span><b>Buy list</b><small>Cards you need to get</small></span></button>
   <button class="big s" data-act="mk" data-t="wish"><span class="ic">✨</span><span><b>Wish list</b><small>Cards you want someday</small></span></button></div>`;
 function mkList(type,leader,name){
@@ -353,3 +356,41 @@ SCREENS.settings=()=>`<div class="top"><button class="back" data-act="back">‹<
   <div class="cell" style="cursor:default"><span>Cards I own</span><span class="v">${Object.values(ST.owned).reduce((a,b)=>a+b,0)}</span></div>
   <div class="hint mt">${AUTH?'Your lists sync to your account.':'Your lists are saved on this device. Sign in to sync them across devices.'}</div></div>`;
 AFTER.settings=scr=>{$('#nm',scr).addEventListener('input',e=>{ST.name=e.target.value;save()})};
+
+/* ---------- Loops: combos worth remembering, without making a deck ---------- */
+const loopsAll=()=>ST.lists.filter(l=>l.type==='loop'&&!l.archived).sort((a,b)=>(b.ts||0)-(a.ts||0));
+const loopsWith=id=>loopsAll().filter(l=>l.cards[id]).length;
+let LOOPCUR=null;
+function toggleLoopCard(lid,cid,force){const l=listById(lid);if(!l)return false;const has=!!l.cards[cid];const want=force===undefined?!has:force;if(want&&!has)l.cards[cid]=1;else if(!want&&has)delete l.cards[cid];l.ts=Date.now();save();LOOPCUR=lid;return want}
+SCREENS.loop=p=>{
+  const l=listById(p.id);if(!l)return'<div class="top"><button class="back" data-act="back">‹</button><h1>Loop</h1></div>';
+  const ids=Object.keys(l.cards).filter(i=>BY[i]);
+  return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">${esc(l.name)}</h1><button class="x" data-act="manage" data-id="${l.id}" aria-label="Manage loop">⋯</button></div>
+  <div class="pad"><div class="av-lab">How it works</div><label class="inp plain" style="height:auto;padding:10px 12px;align-items:flex-start"><textarea id="lnotes" rows="4" placeholder="Write the steps, e.g. play A, activate B, rest C to replay…" style="flex:1;border:0;outline:0;font:inherit;font-size:16px;background:transparent;resize:vertical;min-width:0;color:inherit">${esc(l.notes||'')}</textarea></label>
+  <div class="av-lab">${ids.length} card${ids.length===1?'':'s'} in this loop</div>
+  <div class="lgrid" id="loopgrid">${ids.map(i=>`<div class="lc"><img referrerpolicy="no-referrer" loading="lazy" data-act="lcard" data-id="${i}" src="${img(BY[i].ver[0][0])}" alt="${esc(BY[i].name)}" onerror="this.style.opacity=.3"><button class="lx" data-act="loopt" data-l="${l.id}" data-id="${i}" aria-label="Remove ${esc(BY[i].name)}">×</button><small>${esc(BY[i].name)}</small></div>`).join('')||'<div class="empty" style="grid-column:1/-1">No cards yet — add the pieces of your loop.</div>'}</div>
+  <div style="height:100px"></div></div><div class="foot"><button class="btn" data-act="loopmore" data-l="${l.id}">＋ Add cards</button></div>`};
+function loopSheetBody(cid){
+  const ls=loopsAll(),rec=ls.slice(0,3),rest=ls.slice(3),c=BY[cid];
+  const row=l=>{const on=!!l.cards[cid],n=Object.keys(l.cards).length;return `<button class="lprow ${on?'on':''}" data-act="loopt" data-l="${l.id}" data-id="${cid}"><span class="mid"><b>${esc(l.name)}</b><span class="hint">${n} card${n===1?'':'s'}</span></span><span class="lpst">${on?'✓ Added':'Add'}</span></button>`};
+  const cur=LOOPCUR&&listById(LOOPCUR);
+  return `${ls.length?`<div class="av-lab" style="margin-top:0">Most recent</div>${rec.map(row).join('')}`:'<div class="hint">No loops yet — name your first one below.</div>'}
+  ${rest.length?`<select id="lpmore" class="av-sel" style="width:100%;margin-top:8px" data-cid="${cid}"><option value="">More loops (${rest.length})…</option>${rest.map(l=>`<option value="${l.id}">${esc(l.name)}${l.cards[cid]?' ✓':''}</option>`).join('')}</select>`:''}
+  <div class="av-lab">Or start a new loop</div><div class="av-add"><label class="inp plain"><input id="lpname" placeholder="e.g. Nami infinite" maxlength="40" autocomplete="off"></label><button class="btn" data-act="lpcreate" data-id="${cid}" style="width:auto;padding:0 16px;height:48px;white-space:nowrap">Create</button></div>
+  ${cur&&cur.type==='loop'?`<button class="btn line mt" data-act="loopmore" data-l="${cur.id}">＋ Add more cards to “${esc(cur.name)}”</button>`:''}`}
+function loopSheet(cid){const d=sheet('Add '+BY[cid].name+' to a loop',`<div id="lpbody">${loopSheetBody(cid)}</div>`,'loop');return d}
+function loopSheetPaint(cid){const b=$('#lpbody');if(b)b.innerHTML=loopSheetBody(cid)}
+function loopSearch(lid){LOOPCUR=lid;const l=listById(lid);
+  sheet('Add cards to “'+l.name+'”',`<label class="inp plain"><span>🔍</span><input id="lqs" placeholder="Name, card number (OP05-060) or effect…" autocomplete="off" autocapitalize="off"></label><div class="hint" id="lqc" style="margin:8px 2px"></div><div id="lqr"></div>`,'lq');
+  lqPaint(lid);setTimeout(()=>{const i=$('#lqs');i&&i.focus()},60)}
+function lqPaint(lid){
+  const l=listById(lid),inp=$('#lqs');if(!l||!inp)return;const q=inp.value.trim(),nq=norm(q),pq=pn(q).trim();
+  const n=Object.keys(l.cards).length;$('#lqc').textContent=n+' card'+(n===1?'':'s')+' in this loop';
+  let res=[];
+  if(nq||pq){
+    const ql=q.toLowerCase();
+    res=CARDS.filter(c=>c.n.includes(nq)||c.an.some(a=>a.includes(nq))||c.id.toLowerCase().includes(ql));
+    res.sort((a,b)=>(b.n.startsWith(nq)-a.n.startsWith(nq))||a.n.length-b.n.length);
+    if(res.length<15&&pq.length>2){const seen=new Set(res);res=res.concat(CARDS.filter(c=>!seen.has(c)&&(c.pe+c.pt).includes(' '+pq+' ')).slice(0,15))}
+    res=res.slice(0,40)}
+  $('#lqr').innerHTML=res.length?res.map(c=>{const on=!!l.cards[c.id];return `<div class="lqrow"><img referrerpolicy="no-referrer" loading="lazy" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><span class="hint">${c.id} · ${c.cat}${c.cat==='Leader'?'':' · cost '+c.cost}</span></span><button class="av-p ${on?'on':''}" data-act="lqt" data-l="${lid}" data-id="${c.id}">${on?'✓ Added':'＋ Add'}</button></div>`}).join(''):`<div class="empty">${nq||pq?'No cards found.':'Type a name, a card number, or something from the effect.'}</div>`}

@@ -31,15 +31,15 @@ SCREENS.home=()=>{
     <button class="big s" data-act="search"><span class="ic">🔍</span><span><b>Search cards</b><small>Browse the whole card library</small></span></button>
     <button class="link" data-act="new" style="align-self:center;padding:8px">Or start a list on this device only</button>
   </div>`}
-  const nl=ST.lists.filter(l=>!l.archived);const nd=nl.filter(l=>l.type==='deck').length,nb=nl.filter(l=>l.type==='buy').length,nw=nl.filter(l=>l.type==='wish').length;
+  const nl=ST.lists.filter(l=>!l.archived);const nd=nl.filter(l=>l.type==='deck').length,nb=nl.filter(l=>l.type==='buy').length,nw=nl.filter(l=>l.type==='wish').length,nlp=nl.filter(l=>l.type==='loop').length;
   return `<div class="top"><h1>Hi, ${esc(uname())}</h1><button class="x pill" data-act="settings" aria-label="Settings">${esc(uname())}</button></div>
   <div class="pad homebtns">
     <button class="big p" data-act="search"><span class="ic">🔍</span><span><b>Search cards</b><small>Browse the whole card library</small></span></button>
     <div class="homepair"><button class="big s" data-act="new"><span><b>Create new</b><small>Deck or list</small></span></button>
-    <button class="big s" data-act="lists"><span><b>Your decks</b><small>${nd} deck${nd===1?'':'s'} &amp; lists</small></span></button></div>
+    <button class="big s" data-act="lists"><span><b>Your decks</b><small>${nd} deck${nd===1?'':'s'} · ${nlp} loop${nlp===1?'':'s'}</small></span></button></div>
   </div>`};
 function listRow(l){
-  const n=listCount(l);const T={deck:'Deck build',buy:'Buy list',wish:'Wish list'}[l.type];
+  const n=listCount(l);const T={deck:'Deck build',buy:'Buy list',wish:'Wish list',loop:'Loop'}[l.type];
   const sub=l.type==='deck'?`${n}/50 · ${l.leader?esc(BY[l.leader].name):''}`:`${n} cards`;
   return `<div class="lrow" data-act="open" data-id="${l.id}"><span class="mid"><b style="font-size:16px">${esc(l.name)}</b><span class="hint">${sub}</span></span><span class="tag ${l.type}">${T}</span><button class="mng" data-act="manage" data-id="${l.id}" aria-label="Manage ${esc(l.name)}">Manage</button></div>`}
 const listCount=l=>l.type==='buy'?Object.values(l.cards).reduce((a,x)=>a+x.need,0):Object.values(l.cards).reduce((a,x)=>a+x,0);
@@ -48,7 +48,7 @@ const AUTHED_OR_LOCAL=()=>true;
 function addBanner(){
   if(!S.addTo&&!S.tagTo&&AUTHED_OR_LOCAL())return `<div class="addrow"><button class="btn line" data-act="mk" data-t="deck">＋ New build</button><button class="btn line" data-act="editbuild">Edit a build</button></div>`;
   if(!S.addTo)return'';const l=ST.lists.find(x=>x.id===S.addTo);if(!l)return'';
-  const T={deck:'build',buy:'buy list',wish:'wish list'}[l.type];
+  const T={deck:'build',buy:'buy list',wish:'wish list',loop:'loop'}[l.type];
   return `<div class="mode" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 20px 0;padding:10px 12px;border-radius:12px;background:#EAF3FF;color:#0B3F8C">Adding to ${T}: <b>${esc(l.name)}</b><button class="link" data-act="changebuild" style="padding:0;margin-left:auto">Change</button></div>`}
 /* ---------- Search ---------- */
 function dotsHTML(){return `<div class="dots">`+Object.keys(HEX).map(k=>`<button class="dot ${S.colors.includes(k)?'on':''}" style="--c:${HEX[k]}" data-act="color" data-k="${k}" aria-label="${CNAME[k]}">${S.colors.includes(k)?'✓':''}</button>`).join('')+`</div>`}
