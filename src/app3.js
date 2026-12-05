@@ -211,7 +211,7 @@ SCREENS.deck=p=>{
   <div class="foot"><button class="btn" data-act="adddeck" data-id="${d.id}">Add cards to this build</button></div>`};
 function deckMenu(id){
   const d=listById(id);
-  sheet('Deck options',`<div class="acts"><button class="btn sec" data-act="status" data-id="${id}" data-v="${d.status==='completed'?'cooking':'completed'}">${d.status==='completed'?'Move back to Cooking':'Mark as Completed'}</button><button class="btn sec" data-act="rename" data-id="${id}">Rename</button><button class="btn sec" data-act="pickcover" data-id="${id}">Choose cover card</button><button class="btn sec" data-act="copylist" data-id="${id}">Copy deck list (text)</button><button class="btn sec" data-act="buyfrom" data-id="${id}">Make a buy list for what I’m missing</button><button class="btn danger" data-act="archiveit" data-id="${id}">Move to archive</button></div>`,'menu')}
+  sheet('Deck options',`<div class="acts"><button class="btn sec" data-act="status" data-id="${id}" data-v="${d.status==='completed'?'cooking':'completed'}">${d.status==='completed'?'Move back to Cooking':'Mark as Completed'}</button><button class="btn sec" data-act="rename" data-id="${id}">Rename</button><button class="btn sec" data-act="dupit" data-id="${id}">Duplicate this deck</button><button class="btn sec" data-act="pickcover" data-id="${id}">Choose cover card</button><button class="btn sec" data-act="copylist" data-id="${id}">Copy deck list (text)</button><button class="btn sec" data-act="buyfrom" data-id="${id}">Make a buy list for what I’m missing</button><button class="btn danger" data-act="archiveit" data-id="${id}">Move to archive</button></div>`,'menu')}
 
 /* ---- import / export ---- */
 let EXPF='sim';
