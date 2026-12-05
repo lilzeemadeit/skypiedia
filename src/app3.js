@@ -42,7 +42,7 @@ function addBar(id,ctx){
   const pp=pickerParts(id,'inline',l&&l.leader);
   const st=l?`<span class="pst lg"><button data-act="pstep" data-l="${tg}" data-id="${id}" data-d="-1" aria-label="Remove one">−</button><b data-pn="${tg}">${qtyIn(l,id)}</b><button data-act="pstep" data-l="${tg}" data-id="${id}" data-d="1" aria-label="Add one">+</button></span>`:'';
   return `<div class="addbar"><button class="addhd ${l?'':'open'}" data-act="addtoggle" aria-expanded="${l?'false':'true'}"><span class="lft"><span class="tl">${l?'Adding to':'Add to a list'}</span>${l?`<b class="tn">${esc(l.name)}</b>`:''}</span><span class="more"><em class="mo">More builds</em><em class="mc">Hide</em><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>${st}</div>
-  <div class="addpanel" id="apanel" ${l?'hidden':''}>${pp.th}<div class="pbody">${pp.body}</div></div>`}
+  <div class="addpanel" id="apanel" ${l?'hidden':''}>${pp.th}<div class="pbody">${pp.body}</div>${BY[id].cat!=='Leader'?`<button class="btn line mt" data-act="newbuild" data-id="${id}" style="height:44px;font-size:15px">＋ Add to a new build</button>`:''}</div>`}
 let CURCARD=null;
 function cardPopup(id,v,ctx={}){CURCARD={id,v,ctx};
   const c=BY[id];v=v||(ctx.deck?dver(listById(ctx.deck),id):c.ver[0][0]);
@@ -108,7 +108,7 @@ function pickerParts(cid,mode,openL){
   return {th,body}}
 function listPicker(cid,tab){
   PTAB=tab||PTAB;const c=BY[cid];const {th,body}=pickerParts(cid,'sheet');
-  const d=sheet('',`${th}<div class="pbody">${body}</div><div class="pfoot" id="pfoot"><button class="link" data-act="pnew" data-id="${cid}">+ New ${PTAB==='deck'?'deck':PTAB==='wish'?'wish list':'buy list'}</button><button class="link" data-act="closesheet" style="font-weight:600">Done</button></div>`,'pick');
+  const d=sheet('',`${th}<div class="pbody">${body}</div><div class="pfoot" id="pfoot"><button class="link" data-act="pnew" data-id="${cid}">+ New ${PTAB==='deck'?'build':PTAB==='wish'?'wish list':'buy list'}</button><button class="link" data-act="closesheet" style="font-weight:600">Done</button></div>`,'pick');
   const sh=d.querySelector('.sheet');sh.classList.add('glass');
   d.querySelector('.hd').outerHTML=`<div class="phead"><img referrerpolicy="no-referrer" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><div class="mid"><b>${esc(c.name)}</b><span>${c.id} · ${c.cat}${c.cost!=null?' · cost '+c.cost:''}</span><span>${esc(colorNames(c))}${c.types&&c.types.length?' · '+esc(c.types.slice(0,2).join(', ')):''}</span></div><button class="x sm" data-act="closesheet" aria-label="Close">×</button></div>`}
 function leaderPicker(next,pre){

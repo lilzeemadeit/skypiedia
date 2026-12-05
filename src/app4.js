@@ -6,6 +6,17 @@ function refreshSearch(focus){
   updateCount();if($('#advbody'))advPaint();
   if(focus){const i=document.querySelector(`input[data-in="q"][data-g="${S.gi||0}"]`);if(i)i.focus()}}
 function repaintResults(){const scr=$('.screen',app());const r=resultsInner();$('#tabs',scr).innerHTML=r.tabs;SHOWN=60;paintRows(scr)}
+const autoBuildName=L=>{const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===L).length;return BY[L].name+' build'+(k?' '+(k+1):'')};
+/* add this card to a brand-new build: name it, and pick which Leader (defaults to the one you're on) */
+function newBuildSheet(cid){
+  const c=BY[cid],tg=PTGT&&listById(PTGT),cur=(tg&&tg.leader)||S.tagTo||(CURCARD&&CURCARD.ctx&&CURCARD.ctx.leader)||'';
+  const ls=CARDS.filter(x=>x.cat==='Leader'&&[...c.col].every(k=>x.col.includes(k))).sort((a,b)=>(a.id===cur?-1:b.id===cur?1:0)||a.name.localeCompare(b.name));
+  if(!ls.length){toast('No Leader fits this card’s colors');return}
+  const first=ls[0].id,nm=autoBuildName(first);
+  sheet('New build',`<div class="hint">Adds this card to a new deck. Pick which Leader it’s for — these all match the card’s colors.</div>
+  <label class="av-lab" for="nbn">Build name</label><label class="inp plain"><input id="nbn" value="${esc(nm)}" data-auto="${esc(nm)}" maxlength="40" autocomplete="off"></label>
+  <label class="av-lab" for="nbl">Leader</label><select id="nbl" class="av-sel" style="width:100%">${ls.map(x=>`<option value="${x.id}">${esc(x.name)} — ${x.col.split('').map(k=>CNAME[k]).join('/')}${x.id===cur?' (current)':''}</option>`).join('')}</select>
+  <button class="btn mt" data-act="nbcreate" data-id="${cid}">Create build &amp; add card</button>`,'newb')}
 function nameSheet(title,ph,val,cb){window._nameCb=cb;sheet(title,`<label class="inp"><input id="nmi" placeholder="${esc(ph)}" value="${esc(val||'')}" autocomplete="off"></label><button class="btn mt" data-act="namesave">Save</button>`,'name');setTimeout(()=>{const i=$('#nmi');i&&i.focus()},50)}
 function confirmSheet(msg,cb){window._cf=cb;sheet('Are you sure?',`<p style="font-size:16px;line-height:1.5">${esc(msg)}</p><div class="acts2"><button class="btn sec" data-act="closesheet">Cancel</button><button class="btn danger" data-act="confirmgo">Yes</button></div>`,'confirm')}
 function openList(id){const l=listById(id);if(l.type==='deck'){DTAB='cards';HAND=null;go('gallery',{id})}else go('simple',{id})}
@@ -39,6 +50,7 @@ document.addEventListener('change',e=>{
     else if(t.dataset.av==='na')setNum(k,st.op,+t.value,st.b);
     else if(t.dataset.av==='nb')setNum(k,st.op,st.a??0,+t.value);
     refreshSearch();return}
+  if(t.id==='nbl'){const n=$('#nbn');if(n&&n.value===n.dataset.auto){n.value=n.dataset.auto=autoBuildName(t.value)}return}
   if(t.dataset.sort){ST.sort=t.value;save();render(true);return}
   if(t.dataset.in==='tfile'&&t.files[0]){photoToTheme(t.files[0]);return}
   if(t.dataset.act==='counter'){S.counter=t.value==='any'?'any':+t.value;refreshSearch()}});
@@ -124,8 +136,10 @@ document.addEventListener('click',e=>{
   case 'pstep':{const l=listById(d.l);const before=qtyIn(l,id);const n=addCard(d.l,id,+d.d);document.querySelectorAll(`[data-pn="${d.l}"]`).forEach(e=>e.textContent=n);if(document.querySelector('.sheetbg[data-sheet="card"]')){const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');let cx={};try{cx=JSON.parse(bd.dataset.ctx||'{}')}catch(x){}if(cx.deck&&cx.deck===d.l){render(true)}else if($('#rows')){const sc=$('.screen',app()).scrollTop;paintRows($('.screen',app()),true);$('.screen',app()).scrollTop=sc}}if(+d.d>0&&n===before)toast('4 copies — the maximum');break}
   case 'addto':{const n=addCard(d.l,id,1);closeSheet('pick');toast('Added to '+listById(d.l).name);break}
   case 'pnew':{
-    if(PTAB==='deck'){leaderPicker(L=>{closeSheet('leader');const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===L).length;const nl=mkList('deck',L,BY[L].name+' build'+(k?' '+(k+1):''));addCard(nl.id,id,1);toast('Created '+nl.name+' and added');listPicker(id,'deck')},'Which Leader is the new deck for?');break}
+    if(PTAB==='deck'){newBuildSheet(id);break}
     const f=$('#pfoot');f.innerHTML=`<input id="pnewname" class="pinp" placeholder="Name your ${PTAB==='wish'?'wish':'buy'} list" maxlength="40" autocomplete="off"><button class="link" data-act="pcreate" data-id="${id}" style="font-weight:600">Create</button><button class="link" data-act="pcancel" data-id="${id}">Cancel</button>`;$('#pnewname').focus();break}
+  case 'newbuild':newBuildSheet(id);break
+  case 'nbcreate':{const L=($('#nbl')||{}).value,nm=(($('#nbn')||{}).value||'').trim();if(!L||!BY[L])break;const nl=mkList('deck',L,nm||autoBuildName(L));addCard(nl.id,id,1);PTGT=nl.id;const cc=CURCARD;closeSheet();toast('Created “'+nl.name+'” with this card');if(cc&&cc.id===id)cardPopup(cc.id,cc.v,cc.ctx);break}
   case 'pcreate':{const nm=(($('#pnewname')||{}).value||'').trim();if(!nm){toast('Type a name first');break}const nl=mkList(PTAB,null,nm);addCard(nl.id,id,1);toast('Created '+nm+' and added');listPicker(id);break}
   case 'pcancel':listPicker(id);break
   case 'newfromcard':closeSheet();go('new');break;

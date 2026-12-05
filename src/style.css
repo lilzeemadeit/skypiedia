@@ -300,3 +300,4 @@ a.pill.tlink{text-decoration:none;border:1px solid var(--accent,#0066CC)}
 .inp.tf{height:auto;min-height:48px;flex-wrap:wrap;padding:6px 10px;row-gap:2px;column-gap:6px}.inp.tf input{flex:1 1 110px;height:34px;min-width:90px}.inp.tf .term.tk{background:#E6E6EB;min-height:30px;font-size:13px;padding:0 2px 0 9px;max-width:100%}.inp.tf .term.tk button{width:24px;height:30px;font-size:17px;color:#6E6E73}.inp.tf .word{padding:2px 2px}
 .inp.tf .term.tk{color:#1D1D1F}.inp.tf .term.tk>span{color:#6E6E73}.inp.tf .word{color:#0A58CA}
 .inp.tf .word{color:#8CB8FF}
+.av-sel{color:#1D1D1F}.av-sel option{color:#1D1D1F}
