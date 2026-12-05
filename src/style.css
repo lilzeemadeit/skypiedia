@@ -297,3 +297,6 @@ a.pill.tlink{text-decoration:none;border:1px solid var(--accent,#0066CC)}
 .addrow{display:flex;gap:8px;margin:8px 20px 0}.addrow .btn{flex:1;height:42px;font-size:15px}
 .lrow .mng{flex:none;height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line,#D2D2D7);background:rgba(255,255,255,.14);color:inherit;font:inherit;font-size:13px;font-weight:700;margin-left:8px}
 .tw{flex:none;width:158px;display:flex;flex-direction:column;gap:8px}.tw .tile{width:100%}.tmg{height:34px;border-radius:10px;border:1px solid var(--line,#D2D2D7);background:rgba(255,255,255,.14);color:inherit;font:inherit;font-size:14px;font-weight:700}
+.inp.tf{height:auto;min-height:48px;flex-wrap:wrap;padding:6px 10px;row-gap:2px;column-gap:6px}.inp.tf input{flex:1 1 110px;height:34px;min-width:90px}.inp.tf .term.tk{background:#E6E6EB;min-height:30px;font-size:13px;padding:0 2px 0 9px;max-width:100%}.inp.tf .term.tk button{width:24px;height:30px;font-size:17px;color:#6E6E73}.inp.tf .word{padding:2px 2px}
+.inp.tf .term.tk{color:#1D1D1F}.inp.tf .term.tk>span{color:#6E6E73}.inp.tf .word{color:#0A58CA}
+.inp.tf .word{color:#8CB8FF}

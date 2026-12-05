@@ -69,9 +69,9 @@ function rangeSheet(k){
   <div class="acts2 mt"><button class="btn sec" data-act="rangeclear" data-k="${k}">Clear</button><button class="btn" data-act="rangedone" data-k="${k}">Done</button></div>`)}
 function termsBox(){
   return S.groups.map((g,gi)=>{
-    const tm=g.terms.map((t,i)=>(i?`<button class="word" data-act="mode" data-g="${gi}">${g.mode}</button>`:'')+`<span class="term"><span>${termLabel(t)}:</span><b>${esc(termVal(t))}</b><button data-act="rm" data-g="${gi}" data-i="${i}" aria-label="Remove">×</button></span>`).join('');
-    return `<div class="box"><b style="font-size:15px">${gi?'Or else search for':'Search for'}</b><div class="inp"><span>🔍</span><input data-in="q" data-g="${gi}" placeholder="Name, type, ability, card text…" autocomplete="off" autocapitalize="off" value="${gi===S.gi?esc(S.q):''}"></div><div data-sug="${gi}"></div>
-    <div class="terms">${tm}</div>${g.terms.length>1?'<span class="hint">Tap “'+g.mode+'” to switch it to “'+(g.mode==='or'?'and':'or')+'”.</span>':''}</div>`}).join('')}
+    const tm=g.terms.map((t,i)=>(i?`<button class="word" data-act="mode" data-g="${gi}">${g.mode}</button>`:'')+`<span class="term tk"><span>${termLabel(t)}:</span><b>${esc(termVal(t))}</b><button data-act="rm" data-g="${gi}" data-i="${i}" aria-label="Remove ${esc(termVal(t))}">×</button></span>`).join('');
+    return `<div class="box"><b style="font-size:15px">${gi?'Or else search for':'Search for'}</b><div class="inp tf"><span>🔍</span>${tm}<input data-in="q" data-g="${gi}" placeholder="${g.terms.length?'Add another…':'Name, type, ability, card text…'}" autocomplete="off" autocapitalize="off" value="${gi===S.gi?esc(S.q):''}"></div><div data-sug="${gi}"></div>
+    ${g.terms.length>1?'<span class="hint">Tap “'+g.mode+'” to switch it to “'+(g.mode==='or'?'and':'or')+'”.</span>':''}</div>`}).join('')}
 function sugHTML(q,gi){
   const sg=suggest(q);if(!q.trim()||!sg.length)return'';
   return `<div class="sug">`+sg.map(g=>`<div class="h">${g.h.toUpperCase()}</div>`+g.items.map(it=>{const t={k:it.k,v:it.v};return `<button data-act="addterm" data-g="${gi}" data-k="${it.k}" data-v="${esc(it.v)}"><span>${termLabel(t)}:</span> <b>${esc(termVal(t))}</b>${it.k==='nameinc'?'<small>In the card’s name</small>':it.k==='text'?'<small>Anywhere in the card text</small>':''}</button>`}).join('')).join('')+`</div>`}
