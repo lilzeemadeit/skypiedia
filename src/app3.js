@@ -391,8 +391,8 @@ function lqPaint(lid){
   let res=[];
   if(nq||pq){
     const ql=q.toLowerCase();
-    res=CARDS.filter(c=>c.n.includes(nq)||c.an.some(a=>a.includes(nq))||c.id.toLowerCase().includes(ql));
-    res.sort((a,b)=>(b.n.startsWith(nq)-a.n.startsWith(nq))||a.n.length-b.n.length);
-    if(res.length<15&&pq.length>2){const seen=new Set(res);res=res.concat(CARDS.filter(c=>!seen.has(c)&&(c.pe+c.pt).includes(' '+pq+' ')).slice(0,15))}
-    res=res.slice(0,40)}
-  $('#lqr').innerHTML=res.length?res.map(c=>{const on=!!l.cards[c.id];return `<div class="lqrow"><img referrerpolicy="no-referrer" loading="lazy" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><span class="hint">${c.id} · ${c.cat}${c.cat==='Leader'?'':' · cost '+c.cost}</span></span><button class="av-p ${on?'on':''}" data-act="lqt" data-l="${lid}" data-id="${c.id}">${on?'✓ Added':'＋ Add'}</button></div>`}).join(''):`<div class="empty">${nq||pq?'No cards found.':'Type a name, a card number, or something from the effect.'}</div>`}
+    res=CARDS.filter(c=>c.cat!=='Leader'&&(c.n.includes(nq)||c.an.some(a=>a.includes(nq))||c.id.toLowerCase().includes(ql)));
+    if(res.length<15&&pq.length>2){const seen=new Set(res);res=res.concat(CARDS.filter(c=>c.cat!=='Leader'&&!seen.has(c)&&(c.pe+c.pt).includes(' '+pq+' ')).slice(0,30))}
+    const CO='RGBPKY';res.sort((a,b)=>(a.cost-b.cost)||(CO.indexOf(a.col[0])-CO.indexOf(b.col[0]))||a.name.localeCompare(b.name));
+    res=res.slice(0,60)}
+  $('#lqr').innerHTML=res.length?res.map(c=>{const on=!!l.cards[c.id];return `<div class="lqrow"><img referrerpolicy="no-referrer" loading="lazy" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><span class="hint">${c.id} · ${c.cat}${c.cat==='Leader'?'':' · cost '+(c.cost??'—')}</span></span><button class="av-p ${on?'on':''}" data-act="lqt" data-l="${lid}" data-id="${c.id}">${on?'✓ Added':'＋ Add'}</button></div>`}).join(''):`<div class="empty">${nq||pq?'No cards found.':'Type a name, a card number, or something from the effect.'}</div>`}
