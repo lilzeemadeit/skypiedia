@@ -14,6 +14,7 @@ function addCard(lid,cid,d){
   if(L.type==='buy'){const x=L.cards[cid]||(L.cards[cid]={need:0,have:0});x.need=Math.max(0,x.need+d);if(!x.need&&!x.have)delete L.cards[cid];L.ts=Date.now();save();return x.need}
   let n=(L.cards[cid]||0)+d;
   if(L.type==='deck'&&d>0)n=Math.min(Math.max(maxCopies(BY[cid]),L.cards[cid]||0),n);
+  if(L.type==='loop')n=Math.min(n,1);
   if(n<=0)delete L.cards[cid];else L.cards[cid]=n;
   L.ts=Date.now();save();return Math.max(n,0)}
 function ownedN(id){return ST.owned[id]||0}
@@ -371,7 +372,7 @@ SCREENS.loop=p=>{
   <div class="pad"><div class="av-lab">How it works</div><label class="inp plain" style="height:auto;padding:10px 12px;align-items:flex-start"><textarea id="lnotes" rows="4" placeholder="Write the steps, e.g. play A, activate B, rest C to replay…" style="flex:1;border:0;outline:0;font:inherit;font-size:16px;background:transparent;resize:vertical;min-width:0;color:inherit">${esc(l.notes||'')}</textarea></label>
   <div class="av-lab">${ids.length} card${ids.length===1?'':'s'} in this loop</div>
   <div class="lgrid" id="loopgrid">${ids.map(i=>`<div class="lc"><img referrerpolicy="no-referrer" loading="lazy" data-act="lcard" data-id="${i}" src="${img(BY[i].ver[0][0])}" alt="${esc(BY[i].name)}" onerror="this.style.opacity=.3"><button class="lx" data-act="loopt" data-l="${l.id}" data-id="${i}" aria-label="Remove ${esc(BY[i].name)}">×</button><small>${esc(BY[i].name)}</small></div>`).join('')||'<div class="empty" style="grid-column:1/-1">No cards yet — add the pieces of your loop.</div>'}</div>
-  <div style="height:100px"></div></div><div class="foot"><button class="btn" data-act="loopmore" data-l="${l.id}">＋ Add cards</button></div>`};
+  <div style="height:100px"></div></div><div class="foot"><div style="display:flex;gap:10px"><button class="btn sec" data-act="loopmore" data-l="${l.id}" style="flex:1">⚡ Quick add</button><button class="btn" data-act="addsearch" data-id="${l.id}" style="flex:1">🔍 Search</button></div></div>`};
 function loopSheetBody(cid){
   const ls=loopsAll(),rec=ls.slice(0,3),rest=ls.slice(3),c=BY[cid];
   const row=l=>{const on=!!l.cards[cid],n=Object.keys(l.cards).length;return `<button class="lprow ${on?'on':''}" data-act="loopt" data-l="${l.id}" data-id="${cid}"><span class="mid"><b>${esc(l.name)}</b><span class="hint">${n} card${n===1?'':'s'}</span></span><span class="lpst">${on?'✓ Added':'Add'}</span></button>`};

@@ -101,6 +101,7 @@ function rowHTML(x){
   const c=x.c,cs=c.col.split('')[0];
   const inList=S.addTo?(ST.lists.find(l=>l.id===S.addTo)||{cards:{}}).cards[c.id]:0;
   let nn=typeof inList==='object'?inList.need:inList;
+  if(S.addTo&&(ST.lists.find(l=>l.id===S.addTo)||{}).type==='loop')nn=inList?'✓':0;
   if(S.tagTo)nn=(ST.tags[S.tagTo]||[]).includes(c.id)?'✓':0;
   const w=whyTags(c);
   return `<div class="row"><span class="bar" style="background:${HEX[cs]||'#999'}"></span><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${img(x.v)}" alt="" onerror="this.style.visibility='hidden'"><div class="mid" data-act="card" data-id="${c.id}" data-v="${x.v}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${c.cat}${c.cost!=null?' · cost '+c.cost:''}${c.power?' · '+c.power:''}${x.vl?' · '+esc(x.vl):''}</span>${w?`<span class="sub" style="color:var(--accent2)">${esc(w)}</span>`:''}</div>
@@ -113,6 +114,7 @@ function tileHTML2(x){
   const inList=S.addTo?(ST.lists.find(l=>l.id===S.addTo)||{cards:{}}).cards[c.id]:0;
   let nn=typeof inList==='object'?inList.need:inList;
   if(S.tagTo)nn=(ST.tags[S.tagTo]||[]).includes(c.id)?'✓':0;
+  if(S.addTo&&(ST.lists.find(l=>l.id===S.addTo)||{}).type==='loop')nn=inList?'✓':0;
   const w=whyTags(c);
   return `<div class="ct" data-act="card" data-id="${c.id}" data-v="${x.v}" role="button" aria-label="${esc(c.name)}, ${c.id}">
     <div class="face"><div class="band" style="background:${bandBg(c)}"><span>${c.cost!=null?c.cost:'–'}</span><span>${c.power||''}</span></div>

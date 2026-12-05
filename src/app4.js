@@ -129,6 +129,7 @@ document.addEventListener('click',e=>{
     cardPopup(id,d.v,ctx);break}
   case 'plus':{
     if(S.tagTo){const arr=ST.tags[S.tagTo]=ST.tags[S.tagTo]||[];const i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1);save();A.textContent=i<0?'✓':'+';A.classList.toggle('n',i<0)}
+    else if(S.addTo&&listById(S.addTo).type==='loop'){const on=toggleLoopCard(S.addTo,id);A.textContent=on?'✓':'+';A.classList.toggle('n',on)}
     else if(S.addTo){const n=addCard(S.addTo,id,1);A.textContent=n;A.classList.add('n');if(listById(S.addTo).type==='deck'&&n>=maxCopies(BY[id]))toast('4 copies — the maximum')}
     else listPicker(id);break}
   /* popup */
