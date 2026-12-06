@@ -343,32 +343,32 @@ SCREENS.simple=p=>{
     :`<button class="btn line mt" data-act="shopon" data-id="${l.id}">🛒 Shop mode</button><div class="hint mt">${tot?tot+' card'+(tot===1?'':'s')+' on this list. Use − / + to change how many you need.':''}</div>`;
   return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">${esc(l.name)}</h1><button class="x" data-act="deckmenu2" data-id="${l.id}">⋯</button></div>
   <div class="pad">${head}<div id="buyrows">${rows.map(([k,x])=>buyRowHTML(l,k,x)).join('')||'<div class="empty">Empty so far. Add cards below.</div>'}</div>
-  <div style="height:110px"></div></div>${l.shop?'':`<div class="foot"><div class="buyadd"><button class="btn" data-act="loopmore" data-l="${l.id}">＋ Add cards</button><button class="btn sec" data-act="bfdecks" data-id="${l.id}">📋 From decks</button></div></div>`}`};
+  <div style="height:110px"></div></div>${l.shop?'':`<div class="foot"><button class="btn" data-act="loopmore" data-l="${l.id}">＋ Add cards</button></div>`}`};
 /* add from decks: tick one or more builds, then pick cards; cards in several builds (or already on the list) offer the right totals */
 let BF={sel:new Set(),ch:{}};
-function bfDecks(lid){const ds=ST.lists.filter(x=>x.type==='deck'&&!x.archived&&BY[x.leader]);
-  if(!ds.length){sheet('Add from decks','<div class="empty">No decks yet.</div>','bfd');return}
+function bfDecksHTML(lid){const ds=ST.lists.filter(x=>x.type==='deck'&&!x.archived&&BY[x.leader]);
+  if(!ds.length)return '<div class="empty">No decks yet.</div>';
   BF.sel=new Set([...BF.sel].filter(id=>ds.some(d=>d.id===id)));
   const gs=leaderGroups(ds);
-  sheet('Add from decks',`<div class="hint" style="margin-bottom:8px">Tick one or more builds, then pick the cards.</div>`+gs.map(([L,builds])=>{const c=BY[L],anyOn=builds.some(b=>BF.sel.has(b.id));
+  return `<div class="hint" style="margin-bottom:8px">Tick one or more builds, then pick the cards.</div>`+gs.map(([L,builds])=>{const c=BY[L],anyOn=builds.some(b=>BF.sel.has(b.id));
     return `<details class="bfl" ${gs.length===1||anyOn?'open':''}><summary><img referrerpolicy="no-referrer" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><small>${c.col.split('').map(x=>`<span style="color:${x==='K'?'#A1A1A6':HEX[x]}">${CNAME[x]}</span>`).join(' · ')} · ${builds.length} build${builds.length===1?'':'s'}</small></span><i>▾</i></summary>
     ${builds.map(dk=>{const cs=deckCards(dk).slice(0,7);return `<label class="bfb"><span class="bfbh"><span class="bfbn"><input type="checkbox" data-bfd="1" value="${dk.id}" ${BF.sel.has(dk.id)?'checked':''}><b>${esc(dk.name)}</b></span><small>${dprog(dk)}/50 · ${dk.status==='completed'?'Completed':'Cooking'}</small></span><span class="bfth">${cs.map(({c,v})=>`<img referrerpolicy="no-referrer" loading="lazy" src="${img(v||c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'">`).join('')||'<small class="hint">No cards yet</small>'}</span></label>`}).join('')}</details>`}).join('')+
-  `<button class="btn mt" id="bfnext" data-act="bfnext" data-l="${lid}">Pick cards</button>`,'bfd');bfNextLabel()}
+  `<button class="btn mt" id="bfnext" data-act="bfnext" data-l="${lid}">Pick cards</button>`}
 function bfNextLabel(){const b=$('#bfnext');if(!b)return;const n=BF.sel.size;b.textContent=n?`Pick cards from ${n} build${n===1?'':'s'}`:'Tick a build above'}
 function bfOpts(r,onList){const own=r.own,maxN=Math.max(...r.per.map(p=>p[1])),sumN=r.per.reduce((a,p)=>a+p[1],0);
   const o=[];if(onList)o.push(['keep',onList,`Keep ${onList}`]);
   const sh=Math.max(onList,maxN-own),sep=onList?onList+sumN:Math.max(0,sumN-own);
   o.push(['sh',sh,r.per.length>1?`${sh} · shared`:onList?`Top up to ${sh}`:`${sh}`]);o.push(['sep',sep,r.per.length>1?`${sep} · one set each`:`${sep} · on top`]);
   const seen=new Set();return o.filter(x=>!seen.has(x[1])&&seen.add(x[1]))}
-function bfPick(lid){const L=listById(lid),ids=[...BF.sel].filter(id=>listById(id));const m={};
+function bfPickHTML(lid){const L=listById(lid),ids=[...BF.sel].filter(id=>listById(id));const m={};
   ids.forEach(did=>{const dk=listById(did);const add=(k,n)=>{(m[k]=m[k]||{k,per:[],own:ownedN(k)}).per.push([dk.name,n])};if(dk.leader&&BY[dk.leader])add(dk.leader,1);Object.entries(dk.cards).forEach(([k,n])=>{if(BY[k]&&n>0)add(k,n)})});
   const rows=Object.values(m).sort((a,b)=>(BY[a.k].cat==='Leader'?-1:0)-(BY[b.k].cat==='Leader'?-1:0)||(BY[a.k].cost??99)-(BY[b.k].cost??99)||BY[a.k].name.localeCompare(BY[b.k].name));BF.rows=rows;BF.ch={};
-  sheet(ids.length===1?listById(ids[0]).name:ids.length+' builds',`<div class="hint">Tick the cards to buy. Numbers already take off what you own.</div>
+  return `<div class="bfph"><b>${esc(ids.length===1?listById(ids[0]).name:ids.length+' builds')}</b></div><div class="hint">Tick the cards to buy. Numbers already take off what you own.</div>
   <div class="bfacts"><button class="link" data-act="bfback" data-id="${lid}">‹ Change builds</button><button class="link" data-act="bfall">Select all</button><button class="link" data-act="bfnone">Clear</button></div>
   <div id="bflist">${rows.map(r=>{const c=BY[r.k],onList=L.cards[r.k]?L.cards[r.k].need:0,op=bfOpts(r,onList);const def=op.find(x=>x[0]==='sh')||op[0];BF.ch[r.k]=def[1];
     const brk=r.per.map(p=>`${esc(p[0])} ${p[1]}`).join(' · ')+(r.own?` · you own ${r.own}`:'')+(onList?` · ${onList} on list`:'');
     return `<div class="bfrow2"><label class="bfrow ${def[1]?'':'own'}"><input type="checkbox" data-bf="1" value="${r.k}"><img referrerpolicy="no-referrer" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><span class="hint">${c.id} · ${brk}</span>${op.length===1?`<span class="hint bfbuy">${op[0][1]?'Buy '+op[0][1]:'You have enough'}</span>`:''}</span></label>${op.length>1?`<div class="bfch">${op.map(x=>`<button class="${x[1]===def[1]?'on':''}" data-act="bfch" data-k="${r.k}" data-v="${x[1]}">${x[2]}</button>`).join('')}</div>`:''}</div>`}).join('')}</div>
-  <button class="btn mt" id="bfgo" data-act="bfadd" data-l="${lid}">Add 0 cards</button>`,'bfp')}
+  <button class="btn mt" id="bfgo" data-act="bfadd" data-l="${lid}">Add 0 cards</button>`}
 function bfCount(){const b=$('#bfgo');if(!b)return;const n=[...document.querySelectorAll('[data-bf]:checked')].length;b.textContent='Add '+n+' card'+(n===1?'':'s')}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.bf)bfCount();if(t.dataset.bfd){t.checked?BF.sel.add(t.value):BF.sel.delete(t.value);bfNextLabel()}});
 
@@ -454,9 +454,22 @@ function loopSheetPaint(cid){const b=$('#lpbody');if(b)b.innerHTML=loopSheetBody
 let LQCOL=[],LQCOST=[];
 const lqOK=c=>(!LQCOL.length||[...c.col].some(k=>LQCOL.includes(k)))&&(!LQCOST.length||LQCOST.includes(Math.min(10,c.cost??-1)));
 function lqFiltHTML(){return `<div class="dots lqdots">`+Object.keys(HEX).map(k=>`<button class="dot ${LQCOL.includes(k)?'on':''}" style="--c:${HEX[k]}" data-act="lqcol" data-k="${k}" aria-label="${CNAME[k]}">${LQCOL.includes(k)?'✓':''}</button>`).join('')+`</div><div class="lqcost">`+[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${LQCOST.includes(n)?'on':''}" data-act="lqcost" data-k="${n}" aria-label="Cost ${n}${n===10?' or more':''}">${n}</button>`).join('')+`</div>`}
-function loopSearch(lid){LOOPCUR=lid;const l=listById(lid);LQALL=l.type==='buy';LQCOL=[];LQCOST=[];
-  sheet('Add cards to “'+l.name+'”',`<div class="seg" style="margin-bottom:10px"><button class="on">Quick search</button><button data-act="lqfull" data-l="${lid}">Full search</button></div><label class="inp plain"><span>🔍</span><input id="lqs" placeholder="Name, card number (OP05-060) or effect…" autocomplete="off" autocapitalize="off"></label><div id="lqf">${lqFiltHTML()}</div><div class="seg" style="margin-top:8px"><button data-act="lqleg" data-v="1" class="${LQALL?'':'on'}">Legal cards</button><button data-act="lqleg" data-v="0" class="${LQALL?'on':''}">All cards</button></div><div class="hint" id="lqc" style="margin:8px 2px"></div><div id="lqr"></div>`,'lq');
-  lqPaint(lid);setTimeout(()=>{const i=$('#lqs');i&&i.focus()},60)}
+let ADDTAB='quick',LQQ='',FSINIT=false,FSV='build',FSL=null;
+function loopSearch(lid,tab){LOOPCUR=lid;FSL=lid;const l=listById(lid);LQALL=l.type==='buy';LQCOL=[];LQCOST=[];LQQ='';FSINIT=false;FSV='build';BF.stage='builds';
+  const tabs=[['quick','Quick search'],['full','Full search']].concat(l.type==='buy'?[['decks','From decks']]:[]);
+  sheet('Add cards to “'+l.name+'”',`<div class="seg addtabs" id="addtabs">${tabs.map(t=>`<button data-act="lqtab" data-l="${lid}" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div id="lqbody"></div>`,'lq');
+  addTab(lid,tab||'quick')}
+function addTab(lid,t){ADDTAB=t;document.querySelectorAll('#addtabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));const B=$('#lqbody');if(!B)return;
+  if(t==='quick'){B.innerHTML=`<label class="inp plain"><span>🔍</span><input id="lqs" value="${esc(LQQ)}" placeholder="Name, card number (OP05-060) or effect…" autocomplete="off" autocapitalize="off"></label><div id="lqf">${lqFiltHTML()}</div><div class="seg" style="margin-top:8px"><button data-act="lqleg" data-v="1" class="${LQALL?'':'on'}">Legal cards</button><button data-act="lqleg" data-v="0" class="${LQALL?'on':''}">All cards</button></div><div class="hint" id="lqc" style="margin:8px 2px"></div><div id="lqr"></div>`;lqPaint(lid);setTimeout(()=>{const i=$('#lqs');i&&i.focus()},60)}
+  else if(t==='full'){if(!FSINIT)fsInit(lid);FSV==='res'?fsResults(lid):fsBuilder(lid)}
+  else{B.innerHTML=BF.stage==='pick'?bfPickHTML(lid):bfDecksHTML(lid);bfNextLabel();bfCount()}}
+/* full search, inside the same window */
+function fsInit(lid){const l=listById(lid),cs=LQCOST.slice().sort((a,b)=>a-b);FSINIT=true;FSV='build';
+  setSearch({addTo:lid,legal:l.type==='buy'?!LQALL:true,versions:l.type==='buy'||l.type==='wish',colors:LQCOL.length?LQCOL.slice():lockCols(lid,null),cost:cs.length?[cs[0],cs[cs.length-1]]:[0,10],q:'',gi:0,groups:[{terms:LQQ.trim()?[{k:'nameinc',v:LQQ.trim()}]:[],mode:'and'}]})}
+function fsBuilder(lid){FSV='build';const B=$('#lqbody');B.innerHTML=`<div id="sbody">${searchBody()}</div><button class="btn mt" id="showbtn" data-act="fsshow" data-l="${lid}">Show ${runSearch(S).length.toLocaleString()} cards</button>`}
+function fsResults(lid){FSV='res';S.tab='all';const B=$('#lqbody');const r=resultsInner();
+  B.innerHTML=`<div class="fshead"><button class="link" data-act="fsedit" data-l="${lid}">‹ Edit search</button><span class="hint">${esc(readsAs(S))}</span></div><div class="seg" style="margin:8px 0"><button class="${S.versions?'on':''}" data-act="vers" data-v="1">All versions</button><button class="${S.versions?'':'on'}" data-act="vers" data-v="0">One per card</button></div><div id="fsres"><div id="rows"></div><div class="more" id="more"></div></div>`;
+  SHOWN=60;paintRows($('#fsres'))}
 function lqPaint(lid){
   const l=listById(lid),inp=$('#lqs');if(!l||!inp)return;const q=inp.value.trim(),nq=norm(q),pq=pn(q).trim();
   const buyL=l.type==='buy',n=Object.keys(l.cards).length;$('#lqc').textContent=n+' card'+(n===1?'':'s')+(buyL?' on this list':' in this loop');

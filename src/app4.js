@@ -34,7 +34,7 @@ document.addEventListener('input',e=>{
   else if(t.id==='lq')paintLeaders(t.value);
   else if(t.id==='avq'){ADV.q=t.value;const l=$('#avlive');if(l)l.innerHTML=advLive()}
   else if(t.id==='avnq')ADV.nq=t.value;
-  else if(t.id==='lqs'){const lid=LOOPCUR;if(lid)lqPaint(lid)}
+  else if(t.id==='lqs'){LQQ=t.value;const lid=LOOPCUR;if(lid)lqPaint(lid)}
   else if(t.id==='lnotes'){const l=listById(curId());if(l){l.notes=t.value;l.ts=Date.now();clearTimeout(window._lnt);window._lnt=setTimeout(save,400)}}
   else if(t.id==='avtyped')ADV.typed=t.value;
   else if(t.dataset.in==='q'){}
@@ -102,13 +102,12 @@ document.addEventListener('click',e=>{
   case 'panel':rangeSheet(d.k);break;
   case 'rangedone':{let a0=+$('#r0').value,a1=+$('#r1').value;if(a0>a1)[a0,a1]=[a1,a0];if(d.k==='cost')S.cost=[a0,a1];else S.power=(a0===0&&a1>=13000)?null:[a0,a1];closeSheet('s');refreshSearch();break}
   case 'rangeclear':{if(d.k==='cost')S.cost=[0,10];else S.power=null;closeSheet('s');refreshSearch();break}
-  case 'lqfull':{const l=listById(d.l);if(!l)break;const q=($('#lqs')||{}).value||'';const cols=LQCOL.slice(),cs=LQCOST.slice().sort((a,b)=>a-b);closeSheet();
-    setSearch({addTo:l.id,legal:l.type==='loop'?!LQALL:l.type==='buy'?!LQALL:true,versions:l.type==='buy'||l.type==='wish',colors:cols.length?cols:lockCols(l.id,null),cost:cs.length?[cs[0],cs[cs.length-1]]:[0,10],q,gi:0});go('search');setTimeout(()=>{const i=document.querySelector('input[data-in=q]');if(i){i.focus();i.setSelectionRange(q.length,q.length)}},80);break}
+  case 'lqfull':addTab(d.l,'full');break;
   case 'lqcol':{const i=LQCOL.indexOf(d.k);i<0?LQCOL.push(d.k):LQCOL.splice(i,1);$('#lqf').innerHTML=lqFiltHTML();lqPaint(LOOPCUR);break}
   case 'lqcost':{const n=+d.k,i=LQCOST.indexOf(n);i<0?LQCOST.push(n):LQCOST.splice(i,1);$('#lqf').innerHTML=lqFiltHTML();lqPaint(LOOPCUR);break}
   case 'lqleg':{LQALL=d.v==='0';document.querySelectorAll('[data-act=lqleg]').forEach(b=>b.classList.toggle('on',(b.dataset.v==='0')===LQALL));lqPaint(LOOPCUR);break}
   case 'legal':S.legal=d.v==='1';refreshSearch();break;
-  case 'vers':S.versions=d.v==='1';if($('#rows')){if($('#ebody'))refreshSearch();else render(true)}else refreshSearch();break;
+  case 'vers':S.versions=d.v==='1';if($('#fsres')){fsResults(FSL);break}if($('#rows')){if($('#ebody'))refreshSearch();else render(true)}else refreshSearch();break;
   case 'mode':{const g=S.groups[+d.g];g.mode=g.mode==='or'?'and':'or';refreshSearch();break}
   case 'rm':S.groups[+d.g].terms.splice(+d.i,1);refreshSearch();break;
   case 'addterm':{S.groups[+d.g].terms.push({k:d.k,v:d.v});S.q='';S.gi=+d.g;refreshSearch(true);break}
@@ -122,8 +121,8 @@ document.addEventListener('click',e=>{
   case 'unhidel':{S.legal=false;S.tab='all';render(true);break}
   case 'unhiden':{S.cost=[0,10];S.power=null;S.counter='any';S.tab='all';render(true);break}
   case 'unhide':{S.colors=[];S.legal=false;S.cost=[0,10];S.power=null;S.counter='any';S.tab='all';render();break}
-  case 'view':{VIEW=d.v;document.querySelectorAll('[data-act=view]').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));paintRows($('.screen',app()));break}
-  case 'more':{SHOWN+=60;paintRows($('.screen',app()));break}
+  case 'view':{VIEW=d.v;document.querySelectorAll('[data-act=view]').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));paintRows($('#fsres')||$('.screen',app()));break}
+  case 'more':{SHOWN+=60;paintRows($('#fsres')||$('.screen',app()));break}
   case 'card':{const ctx={};if(d.deck)ctx.deck=d.deck;
     PTGT=d.deck||S.addTo||'';CARDSEQ=null;CSI=0;
     if(!d.deck){
@@ -136,7 +135,7 @@ document.addEventListener('click',e=>{
     if(S.tagTo){const arr=ST.tags[S.tagTo]=ST.tags[S.tagTo]||[];const i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1);save();A.textContent=i<0?'✓':'+';A.classList.toggle('n',i<0)}
     else if(S.addTo&&listById(S.addTo).type==='loop'){const on=toggleLoopCard(S.addTo,id);A.textContent=on?'✓':'+';A.classList.toggle('n',on)}
     else if(S.addTo){const _T=listById(S.addTo).type;const n=addCard(S.addTo,(_T==='buy'||_T==='wish')&&d.v?d.v:id,1);A.textContent=n;A.classList.add('n');if(listById(S.addTo).type==='deck'&&n>=maxCopies(BY[id]))toast('4 copies — the maximum')}
-    else listPicker(id);break}
+    else listPicker(id);if($('#fsres'))render(true);break}
   /* popup */
   case 'cnav':cardNav(+d.d);break
   case 'pv':{$('#pimg').src=img(d.v);{const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');let cx={};try{cx=JSON.parse(bd.dataset.ctx||'{}')}catch(e){}if(cx.deck){const l=listById(cx.deck);if(l){(l.vers=l.vers||{})[d.id]=d.v;l.ts=Date.now();save();render(true)}}}document.querySelectorAll('.ver').forEach(x=>x.classList.toggle('on',x.dataset.v===d.v));const cb=document.querySelector('[data-act="cover"]');if(cb)cb.dataset.v=d.v;break}
@@ -241,14 +240,17 @@ document.addEventListener('click',e=>{
   case 'tcgset':{ST.tcgpick=ST.tcgpick||{};if(d.p)ST.tcgpick[d.k]=+d.p;else delete ST.tcgpick[d.k];save();closeSheet('tp');render(true);break}
   case 'prices':closeSheet('pr');loadPrices(id);break;
   case 'bdel':{const l=listById(d.l);delete l.cards[id];l.ts=Date.now();save();render(true);toast('Deleted from the list');break}
-  case 'bfdecks':bfDecks(id);break;
-  case 'bfback':closeSheet('bfp');bfDecks(id);break;
-  case 'bfnext':{if(!BF.sel.size){toast('Tick at least one build');break}closeSheet('bfd');bfPick(d.l);break}
+  case 'bfdecks':loopSearch(id,'decks');break;
+  case 'lqtab':addTab(d.l,d.v);break;
+  case 'fsshow':fsResults(d.l);break;
+  case 'fsedit':fsBuilder(d.l);break;
+  case 'bfback':BF.stage='builds';addTab(id,'decks');break;
+  case 'bfnext':{if(!BF.sel.size){toast('Tick at least one build');break}BF.stage='pick';addTab(d.l,'decks');break}
   case 'bfch':{BF.ch[d.k]=+d.v;const row=A.closest('.bfrow2');row.querySelectorAll('.bfch button').forEach(b=>b.classList.toggle('on',b===A));const cb=row.querySelector('[data-bf]');if(cb&&!cb.checked){cb.checked=true;bfCount()}break}
   case 'bfall':document.querySelectorAll('[data-bf]').forEach(i=>i.checked=true);bfCount();break;
   case 'bfnone':document.querySelectorAll('[data-bf]').forEach(i=>i.checked=false);bfCount();break;
   case 'bfadd':{const L=listById(d.l);let add=0,skip=0;document.querySelectorAll('[data-bf]:checked').forEach(i=>{const k=i.value,t=BF.ch[k]??0,r=(BF.rows||[]).find(x=>x.k===k);if(!t){skip++;return}const x=L.cards[k]||(L.cards[k]={need:0,have:0});x.need=t;x.have=Math.min(x.have,t);if(r)x.of=Math.max(...r.per.map(p=>p[1]));add++});
-    if(!add&&!skip){toast('Tick at least one card');break}L.ts=Date.now();save();closeSheet('bfp');BF.sel.clear();render(true);toast(add?'Added '+add+' card'+(add===1?'':'s')+(skip?' · '+skip+' you already have enough of':''):'You already have enough of those');break}
+    if(!add&&!skip){toast('Tick at least one card');break}L.ts=Date.now();save();closeSheet('lq');BF.sel.clear();BF.stage='builds';render(true);toast(add?'Added '+add+' card'+(add===1?'':'s')+(skip?' · '+skip+' you already have enough of':''):'You already have enough of those');break}
   case 'rmcard':{delete listById(d.l).cards[id];save();render(true);break}
   }});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&document.querySelector('.sheetbg[data-sheet="card"]')&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')){e.preventDefault();cardNav(e.key==='ArrowRight'?1:-1)}});

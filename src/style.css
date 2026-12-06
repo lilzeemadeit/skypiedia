@@ -351,3 +351,7 @@ label.bfb{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-to
 .bfch{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px 32px}.bfch button{height:32px;padding:0 12px;border-radius:16px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.85);color:#1D1D1F;font-size:13px;font-weight:600}
 .bfch button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .bfbuy{font-weight:600}
+
+.addtabs{margin-bottom:10px}.addtabs button{font-size:14px}
+.fshead{display:flex;flex-direction:column;gap:2px}
+.bfph{margin:2px 0 4px;font-size:16px}
