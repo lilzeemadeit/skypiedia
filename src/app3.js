@@ -328,7 +328,7 @@ function buyRowHTML(l,k,x,mode){
   return `<div class="stile ${done?'done':''}"><button class="stimg" data-act="card" data-id="${c.id}" data-v="${k}" aria-label="${esc(c.name)}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(k)}" onerror="this.style.visibility='hidden'" alt="">${done?'<span class="stok">✓</span>':''}</button>
   <div class="stneed">${done?'<b>Got all</b>':`<b>Need ${left}</b>`}${x.have&&!done?`<small>${x.have} found</small>`:''}</div>
   <div class="stname">${esc(c.name)}</div><div class="stid">${c.id}${vl?' · '+esc(vl):''}</div>
-  ${p&&p.m!=null?`<div class="stid"><a href="${tcgLink(k,p)}" target="_blank" rel="noopener">${money(p.m)} ↗</a></div>`:''}
+  ${p?`<div class="stid"><a href="${tcgLink(k,p)}" target="_blank" rel="noopener">${p.m!=null?money(p.m):'TCGplayer'} ↗</a>${p.picked?` · <button class="link stlink" data-act="tcgpick" data-id="${esc(k)}">change</button>`:''}</div>`:PRICES&&tcgCands(k).length?`<div class="stid"><button class="link stlink" data-act="tcgpick" data-id="${esc(k)}">Match price ›</button></div>`:PRICES?`<div class="stid"><a href="${tcgLink(k,null)}" target="_blank" rel="noopener">Search TCGplayer ↗</a></div>`:''}
   <div class="stbtns">${done?`<button class="stundo" data-act="have" data-l="${l.id}" data-id="${esc(k)}" data-d="-1">Undo</button>`:`<button class="stfound" data-act="have" data-l="${l.id}" data-id="${esc(k)}" data-d="1">Found 1</button>${x.have?`<button class="stundo" data-act="have" data-l="${l.id}" data-id="${esc(k)}" data-d="-1" aria-label="Undo one">↺</button>`:''}`}</div></div>`}
 SCREENS.simple=p=>{
   const l=listById(p.id);const buy=l.type==='buy';
