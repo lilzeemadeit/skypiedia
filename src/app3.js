@@ -56,7 +56,7 @@ function cardPopup(id,v,ctx={}){CURCARD={id,v,ctx};
   const html=`<div class="cwrap">${nav}<img referrerpolicy="no-referrer" class="cardimg" id="pimg" src="${img(v)}" alt="${esc(c.name)}" onerror="this.style.opacity=.3"></div>
   <button class="btn line loopbtn" data-act="loopadd" data-id="${id}">🔁 Add to loop${loopsWith(id)?` · in ${loopsWith(id)}`:''}</button>
   ${c.cat!=='Leader'?addBar(id,ctx):''}
-  ${c.ver.length>1?`<div class="hint">${c.ver.length} versions — ${ctx.deck?'tap one to use it in this deck':'tap to switch'}</div><div class="vers">${c.ver.map(x=>`<button class="ver ${x[0]===v?'on':''}" data-act="pv" data-id="${id}" data-v="${x[0]}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(x[0])}" alt=""><small>${esc(x[1]||'')}<br>${esc(x[2]||'')}</small></button>`).join('')}</div>`:''}
+  ${c.ver.length>1?`<div class="hint">${c.ver.length} versions — ${ctx.deck?'tap one to use it in this deck':'tap to switch'}</div><div class="vers">${c.ver.map(x=>`<button class="ver ${x[0]===v?'on':''}" data-act="pv" data-id="${id}" data-v="${x[0]}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(x[0])}" alt=""><small>${tcgPid(x[0])||EXNAME[x[0]]?esc(artLabel(x[0]).split(' · ').slice(0,2).join(' · ')):esc(x[1]||'')}<br>${esc(x[2]||'')}</small></button>`).join('')}</div>`:''}
   <div style="font-size:12px;color:var(--muted)">${c.id} · ${c.cat}</div>
   <h3 style="margin:2px 0 6px;font-size:22px">${esc(c.name)}</h3>
   <div class="stats">${c.col.split('').map(x=>`<span class="pill" style="background:${HEX[x]};color:#fff">${CNAME[x]}</span>`).join('')}${c.cost!=null?`<span class="pill">Cost ${c.cost}</span>`:''}${c.power?`<span class="pill">Power ${c.power}</span>`:''}${c.counter?`<span class="pill">Counter +${c.counter}</span>`:''}${c.attrs.map(a=>tl('attr',a,esc(a),'pill')).join('')}<span class="pill" style="${legal(c)?'color:#1D7F45':'color:#B42318'}">${BANNED.has(c.id)?'Banned':legal(c)?'Legal':'Not legal'}</span></div>
@@ -299,16 +299,16 @@ SCREENS.leader=p=>{
   <button class="btn line mt" data-act="tagsearch" data-id="${p.id}" style="margin-bottom:30px">Find cards to tag</button></div>`};
 /* ---- buy / wish ---- */
 /* buy and wish lists key cards by the exact version (e.g. OP08-118_p1) or by the card number for the regular print */
-const verLabel=k=>{const v=VI[k];if(!v||k===baseOf(k))return '';return (/_p\d/.test(k)?'Alt art':/_r\d/.test(k)?'Reprint':'Version')+' · '+v[2]};
+const verLabel=k=>{if(k===baseOf(k))return '';if(tcgPid(k))return (EXLAB[k]||'TCGplayer version')+' · TCGplayer';const v=VI[k];if(!v)return '';return (EXNAME[k]||(/_p\d/.test(k)?'Alt art':/_r\d/.test(k)?'Reprint':'Version'))+' · '+v[2]};
 let PRICES=null;try{PRICES=JSON.parse(localStorage.getItem('skypiedia.prices')||'null')}catch(e){}
 const PRICE_URL='https://raw.githubusercontent.com/lilzeemadeit/skypiedia/main/prices.json';
 const money=n=>n==null?'':'$'+(+n).toFixed(2);
-function priceOf(k){if(!PRICES)return null;const p=PRICES.v&&PRICES.v[k];if(p)return {pid:p[0],m:p[1]!=null?p[1]:p[2]};
+function priceOf(k){if(!PRICES)return null;const tp=tcgPid(k);if(tp){const c=tcgCands(k).find(x=>x[0]===tp);return {pid:tp,m:c?c[2]:null}}const p=PRICES.v&&PRICES.v[k];if(p)return {pid:p[0],m:p[1]!=null?p[1]:p[2]};
   const pk=ST.tcgpick&&ST.tcgpick[k];if(pk){const c=tcgCands(k).find(x=>x[0]===pk);return {pid:pk,m:c?c[2]:null,picked:true}}return null}
 const tcgCands=k=>(PRICES&&PRICES.c&&PRICES.c[baseOf(k)])||[];
 const tcgImg=pid=>`https://tcgplayer-cdn.tcgplayer.com/product/${pid}_200w.jpg`;
 /* every TCGplayer version of a card, cheapest first; add the ones that match an art we know */
-function tcgOwnVer(cid,pid){const v=PRICES&&PRICES.v||{};for(const k in v)if(baseOf(k)===cid&&v[k][0]===pid)return k;const t=ST.tcgpick||{};for(const k in t)if(baseOf(k)===cid&&t[k]===pid)return k;return null}
+function tcgOwnVer(cid,pid){if(VB[cid+'~t'+pid])return cid+'~t'+pid;const v=PRICES&&PRICES.v||{};for(const k in v)if(baseOf(k)===cid&&v[k][0]===pid)return k;const t=ST.tcgpick||{};for(const k in t)if(baseOf(k)===cid&&t[k]===pid)return k;return null}
 function tcgAllSheet(cid,lid){const c=BY[cid];
   if(!PRICES){sheet('Prices for '+c.name,`<div class="hint">Prices aren’t loaded yet.</div><button class="btn mt" data-act="tcgload" data-l="${lid}" data-id="${cid}">Get TCGplayer prices</button>`,'tpa');return}
   const cs=[...tcgCands(cid)].sort((a,b)=>(a[2]??1e9)-(b[2]??1e9)),L=listById(lid);
@@ -336,7 +336,7 @@ function buyRowHTML(l,k,x,mode){
   const p=priceOf(k),left=Math.max(0,x.need-x.have);
   return `<div class="stile ${done?'done':''}"><button class="stimg" data-act="card" data-id="${c.id}" data-v="${k}" aria-label="${esc(c.name)}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(k)}" onerror="this.style.visibility='hidden'" alt="">${done?'<span class="stok">✓</span>':''}</button>
   <div class="stneed">${done?'<b>Got all</b>':`<b>Need ${left}</b>`}${x.have&&!done?`<small>${x.have} found</small>`:''}</div>
-  <div class="stname">${esc(c.name)}</div><div class="stid">${c.id}${vl?' · '+esc(vl):''}</div>
+  <div class="stname">${esc(c.name)}</div><div class="stid">${c.id}</div>${vl?`<div class="stvl">${esc(vl)}</div>`:''}
   ${p?`<div class="stid"><a href="${tcgLink(k,p)}" target="_blank" rel="noopener">${p.m!=null?money(p.m):'TCGplayer'} ↗</a>${p.picked?` · <button class="link stlink" data-act="tcgpick" data-id="${esc(k)}">change</button>`:''}</div>`:PRICES&&tcgCands(k).length?`<div class="stid"><button class="link stlink" data-act="tcgpick" data-id="${esc(k)}">Match price ›</button></div>`:PRICES?`<div class="stid"><a href="${tcgLink(k,null)}" target="_blank" rel="noopener">Search TCGplayer ↗</a></div>`:''}
   <div class="stbtns">${done?`<button class="stundo" data-act="have" data-l="${l.id}" data-id="${esc(k)}" data-d="-1">Undo</button>`:`<button class="stfound" data-act="have" data-l="${l.id}" data-id="${esc(k)}" data-d="1">Found 1</button>${x.have?`<button class="stundo" data-act="have" data-l="${l.id}" data-id="${esc(k)}" data-d="-1" aria-label="Undo one">↺</button>`:''}`}</div></div>`}
 SCREENS.simple=p=>{
@@ -483,7 +483,7 @@ const lqDirLabel=()=>{const t={cost:['↑ Low to high','↓ High to low'],color:
 let RELR=null;function relRank(c){if(!RELR){RELR={};const bmax={};CARDS.forEach(x=>{const i=RELORDER.indexOf(x.ver[0][2]);if(i>=0)bmax[x.block]=Math.max(bmax[x.block]??-1,i)});CARDS.forEach(x=>{const i=RELORDER.indexOf(x.ver[0][2]);RELR[x.id]=i>=0?i:(bmax[x.block]??RELORDER.length)+0.5})}return RELR[c.id]}
 const lqnum=c=>{const m=c.id.match(/-(\d+)/);return m?+m[1]:0};
 const LQSORTS={cost:['cost','Cost',(a,b)=>lqc(a,b)||lqk(a,b)||lqn(a,b)],color:['color','Color',(a,b)=>lqk(a,b)||lqc(a,b)||lqn(a,b)],name:['name','Name',(a,b)=>lqn(a,b)],newest:['newest','Newest',(a,b)=>relRank(a)-relRank(b)||lqnum(b)-lqnum(a)||lqn(a,b)]};
-const artLabel=v=>{const vi=VI[v];if(!vi)return '';const base=baseOf(v);if(v===base||v.split('@')[0]===base)return 'Regular';return (/_r\d/.test(v)?'Reprint':'Alt art')+' · '+vi[2]};
+const artLabel=v=>{if(tcgPid(v))return EXLAB[v]||'TCGplayer version';const vi=VI[v];if(!vi)return '';const base=baseOf(v);if(v===base||v.split('@')[0]===base)return 'Regular';return (EXNAME[v]||(/_r\d/.test(v)?'Reprint':'Alt art'))+' · '+vi[2]};
 function lqOneRow(l,c){const buyL=l.type==='buy',on=!!l.cards[c.id],bq=buyL&&l.cards[c.id]?l.cards[c.id].need:0;
   return `<div class="lqrow"><img referrerpolicy="no-referrer" loading="lazy" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><span class="hint">${c.id} · ${c.cat}${c.cat==='Leader'?'':' · cost '+(c.cost??'—')}</span></span><button class="av-p ${on&&!buyL?'on':''}" data-act="lqt" data-l="${l.id}" data-id="${c.id}">${buyL?(bq?'＋ ('+bq+')':'＋ Add'):on?'✓ Added':'＋ Add'}</button></div>`}
 function lqArtsRow(l,c){const buyL=l.type==='buy',vs=c.ver.filter((v,i,a)=>a.findIndex(x=>x[0].split('@')[0]===v[0].split('@')[0])===i);

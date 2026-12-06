@@ -273,6 +273,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if((e.k
 let _sx=null;document.addEventListener('touchstart',e=>{_sx=e.target.closest&&e.target.closest('.sheetbg[data-sheet="card"] .cwrap')?e.touches[0].clientX:null},{passive:true});
 document.addEventListener('touchend',e=>{if(_sx==null)return;const dx=e.changedTouches[0].clientX-_sx;_sx=null;if(Math.abs(dx)>50)cardNav(dx<0?1:-1)},{passive:true});
 applyTheme();
+/* extra arts from TCGplayer (daily job): listings that aren't official versions, plus TCGplayer's names for official alt arts */
+let EXLAB={},EXNAME={},EXRAW=null;const VER0={};CARDS.forEach(c=>VER0[c.id]=c.ver.length);
+const EXTRAS_URL='https://raw.githubusercontent.com/lilzeemadeit/skypiedia/main/extras.json';
+function applyExtras(X){if(!X||!X.x)return;EXRAW=X;
+  CARDS.forEach(c=>{if(c.ver.length>VER0[c.id]){c.ver.slice(VER0[c.id]).forEach(v=>{delete VB[v[0]];delete VI[v[0]]});c.ver.length=VER0[c.id]}});
+  EXLAB={};EXNAME=X.lab||{};const picked=new Set(Object.values(ST.tcgpick||{}).map(Number));
+  for(const cid in X.x){const c=BY[cid];if(!c)continue;X.x[cid].forEach(([pid,lab,set])=>{if(picked.has(+pid))return;const k=cid+'~t'+pid,v=[k,'TCGplayer',/Promotion/.test(set)?'Promo':set];c.ver.push(v);VB[k]=cid;VI[k]=v;EXLAB[k]=lab})}}
+try{applyExtras(JSON.parse(localStorage.getItem('skypiedia.extras')||'null'))}catch(e){}
+(async()=>{try{const last=+(localStorage.getItem('skypiedia.extras.t')||0);if(EXRAW&&Date.now()-last<6*3600e3)return;
+  const r=await fetch(EXTRAS_URL+'?d='+new Date().toISOString().slice(0,13),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+  try{localStorage.setItem('skypiedia.extras',JSON.stringify(j));localStorage.setItem('skypiedia.extras.t',String(Date.now()))}catch(e){}
+  const fresh=!EXRAW;applyExtras(j);if(fresh&&!document.querySelector('.sheetbg'))render(true)}catch(e){}})();
 go('home');
 
 /* drag to move the theme photo */

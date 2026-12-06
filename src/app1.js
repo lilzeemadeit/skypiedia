@@ -3,7 +3,8 @@ const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CARDS=DATA.cards.map(r=>({id:r[0],name:r[1],cat:r[2],col:r[3],cost:r[4],power:r[5],counter:r[6],block:r[7],text:r[8],trig:r[9],types:r[10],attrs:r[11],has:r[12],alias:r[13],ver:r[14]}));
 const BY={};CARDS.forEach(c=>{c.n=norm(c.name);c.an=c.alias.map(norm);c.tl=(c.text+' '+c.trig).toLowerCase();c.pe=pn(c.text);c.pt=pn(c.trig);BY[c.id]=c});
-const VB={},VI={};CARDS.forEach(c=>c.ver.forEach(v=>{VB[v[0]]=c.id;VI[v[0]]=v}));const baseOf=k=>VB[k]||String(k).split('@')[0].replace(/_[pr]\d+$/,'');
+const VB={},VI={};CARDS.forEach(c=>c.ver.forEach(v=>{VB[v[0]]=c.id;VI[v[0]]=v}));const baseOf=k=>VB[k]||String(k).split('~')[0].split('@')[0].replace(/_[pr]\d+$/,'');
+const tcgPid=k=>{const m=String(k).match(/~t(\d+)$/);return m?+m[1]:0};
 /* normalised card text: "[On K.O.]" -> " on ko ", "-2000 power" -> " minus 2000 power " so players can type it loosely */
 function pn(s){return ' '+String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b([a-z])\.(?=[a-z]\b)/g,'$1').replace(/[−–]\s*(?=\d)/g,' minus ').replace(/\+/g,' plus ').replace(/(^|\s)-(?=\d)/g,'$1 minus ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim()+' '}
 function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'')}
@@ -14,7 +15,7 @@ const HEX={R:'#D92D20',Y:'#E8B400',G:'#2E9E5B',B:'#2F6FD6',P:'#8A4FC7',K:'#1D1D1
 const CNAME={R:'Red',B:'Blue',G:'Green',P:'Purple',Y:'Yellow',K:'Black'};
 // Bandai blocks pictures shown inside other sites, so art goes through the Bounty Board card-img relay (same one the other builders use).
 const IMG_BASE='https://ebsgqefxokkgihfjrvvh.supabase.co/functions/v1/card-img?id=';
-const img=v=>IMG_BASE+encodeURIComponent(String(v).split('@')[0]);
+const img=v=>{const p=tcgPid(v);return p?`https://tcgplayer-cdn.tcgplayer.com/product/${p}_200w.jpg`:IMG_BASE+encodeURIComponent(String(v).split('@')[0])};
 const tcg=c=>'https://www.tcgplayer.com/search/one-piece-card-game/product?q='+encodeURIComponent(c.name+' '+c.id)+'&view=grid';
 const colorNames=c=>c.col.split('').map(x=>CNAME[x]).join(' · ');
 /* catalog for suggestions */

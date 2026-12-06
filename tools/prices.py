@@ -135,7 +135,8 @@ json.dump({'asOf': asof, 'v': out, 'c': pick}, open(os.path.join(ROOT, 'prices.j
 # ---- extra arts: TCGplayer listings that aren't one of the official versions ----
 def art_label(name, cid):
     """'Black Maria (Illustration Box Vol.2) (Textured)' -> 'Illustration Box Vol.2 · Textured'; drops number tags like (119) or (OP05-119)."""
-    tags = re.findall(r'\(([^()]*)\)', name)
+    tags = re.findall(r'\(([^()]*)\)|\[([^\[\]]*)\]', name)
+    tags = [a or b for a, b in tags]
     keep = [t.strip() for t in tags if t.strip() and not re.fullmatch(r'\d{3}|[A-Z]{1,3}\d{0,2}-\d{3}', t.strip())]
     tail = re.sub(r'^.*?\s-\s(?=[A-Z]{1,3}\d{0,2}-\d{3})', '', name) if not keep and ' - ' in name else ''
     return ' · '.join(keep) or (tail if tail and tail != name else '')

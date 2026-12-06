@@ -408,3 +408,6 @@ label.bfb{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-to
 .tpc.tpcol{align-items:stretch}.tpc.tpcol strong{font-size:14px}.tpc.tpcol a{line-height:0}.tpc.tpcol .av-p{margin-top:4px;width:100%}
 
 .sheet .hd .sback{flex:none;width:36px;height:36px;margin-right:6px;border:0;background:none;color:var(--accent);font-size:30px;line-height:30px;padding:0}
+
+.stvl{font-size:11px;line-height:1.25;opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bv .sub{white-space:normal}
