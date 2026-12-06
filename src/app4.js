@@ -250,8 +250,21 @@ document.addEventListener('click',e=>{
   case 'bfdeck':closeSheet('bfd');bfPick(d.l,d.d);break;
   case 'bfall':document.querySelectorAll('[data-bf]').forEach(i=>i.checked=true);bfCount();break;
   case 'bfnone':document.querySelectorAll('[data-bf]').forEach(i=>i.checked=false);bfCount();break;
-  case 'bfadd':{const L=listById(d.l);let add=0,skip=0;document.querySelectorAll('[data-bf]:checked').forEach(i=>{const k=i.value,n=+i.dataset.n,need=Math.max(0,n-ownedN(k));if(!need){skip++;return}const x=L.cards[k]||(L.cards[k]={need:0,have:0});x.need=Math.max(x.need,need);x.of=Math.max(x.of||0,n);add++});
-    if(!add&&!skip){toast('Tick at least one card');break}L.ts=Date.now();save();closeSheet('bfp');render(true);toast(add?'Added '+add+' card'+(add===1?'':'s')+(skip?' · '+skip+' you already own enough of':''):'You already own enough of those');break}
+  case 'bfadd':{const L=listById(d.l),dk=listById(d.d);let add=0,skip=0;const clash=[];
+    document.querySelectorAll('[data-bf]:checked').forEach(i=>{const k=i.value,n=+i.dataset.n,want=Math.max(0,n-ownedN(k));if(!want){skip++;return}
+      const x=L.cards[k];if(!x){L.cards[k]={need:want,have:0,src:[{d:dk.id,name:dk.name,n:want}]};add++;return}
+      x.src=x.src||[];const same=x.src.find(s=>s.d===dk.id);
+      if(same){x.need=Math.max(0,x.need-same.n+want);same.n=want;same.name=dk.name;add++;return}
+      if(BY[baseOf(k)].cat==='Leader'){x.need=Math.max(x.need,want);x.src.push({d:dk.id,name:dk.name,n:0});add++;return}
+      if(x.need+want<=4){x.need+=want;x.src.push({d:dk.id,name:dk.name,n:want});add++;return}
+      clash.push({k,want})});
+    if(!add&&!skip&&!clash.length){toast('Tick at least one card');break}
+    L.ts=Date.now();save();closeSheet('bfp');render(true);
+    if(clash.length){window._clash={l:L.id,d:dk.id,name:dk.name,items:clash.map(c=>({...c,more:false}))};clashSheet()}
+    else toast(add?'Added '+add+' card'+(add===1?'':'s')+(skip?' · '+skip+' you already own enough of':''):'You already own enough of those');break}
+  case 'clt':{const it=window._clash.items[+d.i];it.more=d.v==='1';clashSheet();break}
+  case 'clok':{const C=window._clash,L=listById(C.l);let m=0;C.items.forEach(it=>{const x=L.cards[it.k];if(!x)return;x.src=x.src||[];if(it.more){x.need+=it.want;x.src.push({d:C.d,name:C.name,n:it.want});m++}});L.ts=Date.now();save();closeSheet('clash');render(true);toast(m?'Added extra copies of '+m+' card'+(m===1?'':'s'):'Kept your list as it was');break}
+  case 'bnote':{const L=listById(d.l),x=L&&L.cards[id];if(!x)break;nameSheet('Note for '+BY[baseOf(id)].name,'Why you need these extras',x.note||'',n=>{n=n.trim();if(n)x.note=n.slice(0,80);else delete x.note;L.ts=Date.now();save();render(true)});break}
   case 'rmcard':{delete listById(d.l).cards[id];save();render(true);break}
   }});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&document.querySelector('.sheetbg[data-sheet="card"]')&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')){e.preventDefault();cardNav(e.key==='ArrowRight'?1:-1)}});

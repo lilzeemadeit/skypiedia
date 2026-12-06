@@ -363,3 +363,8 @@ a.pill.tlink{text-decoration:none;border:1px solid var(--accent,#0066CC)}
 .lrow .bedl{font-size:15px;padding:6px 10px;margin-right:2px}
 .bedacts{display:flex;gap:8px;margin-top:10px}.bedacts button{flex:1;height:38px;border-radius:10px;border:1px solid rgba(0,0,0,.12);background:rgba(var(--panel),.85);color:inherit;font-weight:600;font-size:14px;padding:0}
 .bedacts button.dz{color:#FF3B30}
+
+.sub.bwhy{color:var(--accent2);white-space:normal}
+.bnote{display:block;text-align:left;background:none;border:0;padding:2px 0 0;font-size:13px;color:inherit;opacity:.9;white-space:normal}
+.bnadd{flex:none;height:30px;padding:0 10px;border-radius:15px;border:1px dashed var(--accent);background:transparent;color:var(--accent);font-size:12px;font-weight:600;margin-right:6px}
+.clrow{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.08)}.clrow .seg button{font-size:13px}
