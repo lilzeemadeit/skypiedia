@@ -233,14 +233,15 @@ document.addEventListener('click',e=>{
   case 'docopy':{const t=$('#exp');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}toast('Copied');break}
   case 'buyfrom':{closeSheet('menu');const l=listById(id);const L=mkList('buy',null,'Buy: '+l.name);L.from=id;let k=0;Object.entries(l.cards).forEach(([cid,n])=>{const miss=Math.max(0,n-ownedN(cid));if(miss){L.cards[cid]={need:miss,have:0,of:n};k++}});if(!k){ST.lists.pop();save();toast('You own every card in this deck');break}save();go('simple',{id:L.id});break}
   case 'have':{const l=listById(d.l);const x=l.cards[id];if(!x)break;x.have=Math.max(0,Math.min(x.need,x.have+(+d.d)));l.ts=Date.now();save();render(true);break}
-  case 'bneed':{const l=listById(d.l);const x=l.cards[id];if(!x)break;x.need=Math.max(0,x.need+(+d.d));x.have=Math.min(x.have,x.need);l.ts=Date.now();save();render(true);break}
+  case 'bneed':{const l=listById(d.l);const x=l.cards[id];if(!x)break;x.need=Math.max(1,x.need+(+d.d));x.have=Math.min(x.have,x.need);l.ts=Date.now();save();render(true);break}
   case 'bchk':{const l=listById(d.l);const x=l.cards[id];if(!x)break;x.have=x.have>=x.need?0:x.need;l.ts=Date.now();save();render(true);break}
   case 'shopon':{const l=listById(id);l.shop=true;save();render();sheet('Update TCGplayer prices?',`<div class="hint">Pulls the TCGplayer market price for every card on this list, with a link to each card’s TCGplayer page. TCGplayer prices are refreshed once a day.</div><div class="acts2 mt"><button class="btn sec" data-act="closesheet">Not now</button><button class="btn" data-act="prices" data-id="${id}">Update prices</button></div>`,'pr');break}
   case 'shopoff':{const l=listById(id);l.shop=false;save();render();break}
   case 'tcgpick':tcgPickSheet(id);break;
   case 'tcgset':{ST.tcgpick=ST.tcgpick||{};if(d.p)ST.tcgpick[d.k]=+d.p;else delete ST.tcgpick[d.k];save();closeSheet('tp');render(true);break}
   case 'prices':closeSheet('pr');loadPrices(id);break;
-  case 'bdel':{const l=listById(d.l);delete l.cards[id];l.ts=Date.now();save();render(true);toast('Deleted from the list');break}
+  case 'bdel':{const l=listById(d.l);const x=l.cards[id];if(!x)break;delete l.cards[id];l.ts=Date.now();save();render(true);toastUndo(BY[baseOf(id)].name+' removed',()=>{l.cards[id]=x;l.ts=Date.now();save();render(true)});break}
+  case 'bmode':{const t=stack[stack.length-1];t.p.mode=d.v;render();break}
   case 'bfdecks':bfDecks(id);break;
   case 'bfback':closeSheet('bfp');bfDecks(id);break;
   case 'bfdeck':closeSheet('bfd');bfPick(d.l,d.d);break;

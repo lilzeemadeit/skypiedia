@@ -344,3 +344,13 @@ a.pill.tlink{text-decoration:none;border:1px solid var(--accent,#0066CC)}
 .bfth{display:flex;gap:4px;overflow:hidden}.bfth img{width:38px;height:53px;object-fit:cover;border-radius:4px;flex:none;background:rgba(0,0,0,.08)}
 
 .stepper button.bdel,.row .stepper button.bdel{width:auto!important;padding:0 12px!important;font-size:13px;font-weight:700;background:#FF3B30!important;border-color:#FF3B30!important;color:#fff!important;border-radius:17px}
+
+.toast.undo{display:flex;align-items:center;gap:14px}.toast.undo button{background:none;border:0;color:#5AC8FA;font-weight:700;font-size:15px;padding:0}
+.bsum{display:flex;gap:8px;margin-top:12px}.bsum div{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 4px;border-radius:14px;background:rgba(var(--panel),.75)}
+.bsum b{font-size:24px;line-height:1.1}.bsum small{font-size:12px;opacity:.75}
+.bview .bprog{display:block;height:6px;border-radius:3px;background:rgba(0,0,0,.12);margin:5px 0 3px;overflow:hidden;max-width:180px}.bview .bprog i{display:block;height:100%;background:#34C759;border-radius:3px}
+.bleft{flex:none;display:flex;flex-direction:column;align-items:center;min-width:64px}.bleft b{font-size:26px;line-height:1}.bleft small{font-size:11px;opacity:.75;text-align:center}.bleft b.ok{color:#34C759}
+.bview.done .nm{opacity:.6}.bview.done .thumb{opacity:.5}
+.bstep{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}.bstep small{font-size:11px;opacity:.75}
+.stepper button:disabled{opacity:.35}
+.btrash{flex:none;width:38px;height:38px;border-radius:19px;border:0;background:rgba(255,59,48,.14);font-size:17px;margin-left:6px;padding:0}

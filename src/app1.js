@@ -164,4 +164,5 @@ function restoreSnap(n){
   const scr=$('.screen',app());if(scr&&$('#rows',scr))paintRows(scr);
   if(scr)scr.scrollTop=n.sc;
   if(n.card){CARDSEQ=n.seq;CSI=n.si;PTGT=n.ptgt;cardPopup(n.card.id,n.card.v,n.card.ctx)}}
+function toastUndo(t,fn){document.querySelectorAll('.toast.undo').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast undo';d.innerHTML=`<span>${esc(t)}</span><button>Undo</button>`;d.querySelector('button').onclick=()=>{d.remove();fn()};document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1600)}
