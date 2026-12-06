@@ -355,3 +355,14 @@ label.bfb{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-to
 .addtabs{margin-bottom:10px}.addtabs button{font-size:14px}
 .fshead{display:flex;flex-direction:column;gap:2px}
 .bfph{margin:2px 0 4px;font-size:16px}
+
+.bfbtns{display:flex;gap:8px;margin-top:2px}.bfbtns .btn{flex:1;height:38px;font-size:14px}
+.bfth img{width:34px;height:48px}
+.bfgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin-top:10px}
+.bfg{display:flex;flex-direction:column;align-items:center;gap:4px}.bfg small{font-size:13px;font-weight:600}
+.bfgi{position:relative;width:100%;padding:0;border:3px solid transparent;border-radius:9px;background:none;line-height:0}
+.bfgi img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:6px;background:rgba(0,0,0,.1)}
+.bfg.on .bfgi{border-color:var(--accent)}.bfg.have .bfgi img{opacity:.4}.bfg.have small{opacity:.6}
+.bfck{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:12px;background:var(--accent);color:#fff;font-size:14px;line-height:24px;text-align:center;font-weight:700}
+.bfgs button{width:30px;height:30px}
+.clrow{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.08)}.clrow .seg button{font-size:14px}

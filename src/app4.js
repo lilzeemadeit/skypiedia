@@ -245,12 +245,14 @@ document.addEventListener('click',e=>{
   case 'fsshow':fsResults(d.l);break;
   case 'fsedit':fsBuilder(d.l);break;
   case 'bfback':BF.stage='builds';addTab(id,'decks');break;
-  case 'bfnext':{if(!BF.sel.size){toast('Tick at least one build');break}BF.stage='pick';addTab(d.l,'decks');break}
-  case 'bfch':{BF.ch[d.k]=+d.v;const row=A.closest('.bfrow2');row.querySelectorAll('.bfch button').forEach(b=>b.classList.toggle('on',b===A));const cb=row.querySelector('[data-bf]');if(cb&&!cb.checked){cb.checked=true;bfCount()}break}
-  case 'bfall':document.querySelectorAll('[data-bf]').forEach(i=>i.checked=true);bfCount();break;
-  case 'bfnone':document.querySelectorAll('[data-bf]').forEach(i=>i.checked=false);bfCount();break;
-  case 'bfadd':{const L=listById(d.l);let add=0,skip=0;document.querySelectorAll('[data-bf]:checked').forEach(i=>{const k=i.value,t=BF.ch[k]??0,r=(BF.rows||[]).find(x=>x.k===k);if(!t){skip++;return}const x=L.cards[k]||(L.cards[k]={need:0,have:0});x.need=t;x.have=Math.min(x.have,t);if(r)x.of=Math.max(...r.per.map(p=>p[1]));add++});
-    if(!add&&!skip){toast('Tick at least one card');break}L.ts=Date.now();save();closeSheet('lq');BF.sel.clear();BF.stage='builds';render(true);toast(add?'Added '+add+' card'+(add===1?'':'s')+(skip?' · '+skip+' you already have enough of':''):'You already have enough of those');break}
+  case 'bfpick':BF.did=d.d;BF.pick={};BF.stage='pick';addTab(d.l,'decks');break;
+  case 'bfaddall':{const dk=listById(d.d);bfMerge(d.l,dk,bfRows(dk).map(r=>[r.k,r.want,r.n]));break}
+  case 'bfgt':{const dk=listById(BF.did),r=bfRows(dk).find(x=>x.k===d.k);BF.pick[d.k]=BF.pick[d.k]?0:Math.max(1,r?r.want:1);const sc=$('#lqbody').scrollTop;addTab(FSL,'decks');$('#lqbody').scrollTop=sc;break}
+  case 'bfgq':{BF.pick[d.k]=Math.max(0,(BF.pick[d.k]||0)+(+d.d));addTab(FSL,'decks');break}
+  case 'bfselall':{bfRows(listById(BF.did)).forEach(r=>{if(r.want)BF.pick[r.k]=r.want});addTab(FSL,'decks');break}
+  case 'bfpickadd':{const dk=listById(BF.did),rows=bfRows(dk);bfMerge(d.l,dk,Object.entries(BF.pick).filter(([k,q])=>q>0).map(([k,q])=>[k,q,(rows.find(r=>r.k===k)||{n:q}).n]));break}
+  case 'bfov':{const o=BF.ov[+d.i];o.pick=+d.v;A.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===A));break}
+  case 'bfovdone':{const L=listById(d.l);BF.ov.forEach(o=>{const x=L.cards[o.k];if(x){x.need=o.pick;x.have=Math.min(x.have,x.need)}});L.ts=Date.now();save();closeSheet('lq');BF.stage='builds';render(true);toast('List updated');break}
   case 'rmcard':{delete listById(d.l).cards[id];save();render(true);break}
   }});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&document.querySelector('.sheetbg[data-sheet="card"]')&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')){e.preventDefault();cardNav(e.key==='ArrowRight'?1:-1)}});
