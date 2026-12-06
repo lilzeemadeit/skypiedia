@@ -380,3 +380,7 @@ label.bfb{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-to
 
 .lqsortrow{display:flex;gap:8px;align-items:flex-end}.lqsortrow .dd{flex:1}
 .lqdir{height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.85);color:#1D1D1F;font-size:13px;font-weight:600;white-space:nowrap}
+
+.bvn{flex:none;display:flex;flex-direction:column;align-items:center;min-width:56px}.bvn b{font-size:24px;line-height:1}.bvn small{font-size:11px;opacity:.75}
+.sub.bfound{color:#34C759;font-weight:600}
+.buyadd{display:flex;gap:8px}.buyadd .btn{flex:1}
