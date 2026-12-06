@@ -342,3 +342,5 @@ a.pill.tlink{text-decoration:none;border:1px solid var(--accent,#0066CC)}
 .bfb{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:10px 12px;border:0;border-top:1px solid rgba(0,0,0,.08);background:transparent;color:inherit;cursor:pointer}
 .bfbh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.bfbh b{font-size:15px}.bfbh small{opacity:.7;font-size:12px;flex:none}
 .bfth{display:flex;gap:4px;overflow:hidden}.bfth img{width:38px;height:53px;object-fit:cover;border-radius:4px;flex:none;background:rgba(0,0,0,.08)}
+
+.stepper button.bdel,.row .stepper button.bdel{width:auto!important;padding:0 12px!important;font-size:13px;font-weight:700;background:#FF3B30!important;border-color:#FF3B30!important;color:#fff!important;border-radius:17px}
