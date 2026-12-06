@@ -7,8 +7,8 @@ writes prices.json for the app plus prices-report.txt for checking the matches.
 
 prices.json: {"asOf": "...", "v": {versionId: [productId, market, low, sure]}}
   Only certain matches go in "v" (one candidate for one version). For everything
-  else, "c": {cardNumber: [[productId, name, price, set], ...]} lists every
-  TCGplayer product with that number, and the app lets the person pick by picture.
+  else, and for every card, "c": {cardNumber: [[productId, name, price, set], ...]}
+  lists every TCGplayer product with that number; the app shows them by picture.
 """
 import json, re, time, urllib.request, collections, datetime, os, sys
 
@@ -129,7 +129,7 @@ for cid, r in cards.items():
 asof = datetime.datetime.now(datetime.timezone.utc).strftime('%b %-d, %Y')
 # every TCGplayer product with this card number, so the app can let you pick the right art
 short = lambda gid: gname.get(gid, '').split(':')[0]
-pick = {cid: [[p[1], p[2], p[3] if p[3] is not None else p[4], short(p[0])] for p in sorted(products.get(cid, []), key=lambda p: p[1])][:16] for cid in sorted(need_pick) if products.get(cid)}
+pick = {cid: [[p[1], p[2], p[3] if p[3] is not None else p[4], short(p[0])] for p in sorted(products.get(cid, []), key=lambda p: p[1])][:16] for cid in sorted(cards) if products.get(cid)}  # every card, so the app can show all TCGplayer versions and prices
 json.dump({'asOf': asof, 'v': out, 'c': pick}, open(os.path.join(ROOT, 'prices.json'), 'w'), separators=(',', ':'))
 with open(os.path.join(ROOT, 'prices-report.txt'), 'w') as f:
     f.write(f'As of {asof}: {dict(stats)}; {sum(len(v) for v in products.values())} TCGplayer products with a card number\n')

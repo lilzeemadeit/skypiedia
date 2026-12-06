@@ -244,6 +244,12 @@ document.addEventListener('click',e=>{
   case 'shopupd':{const l=listById(id),own=$('#upown')&&$('#upown').checked;let n=0,gone=0;Object.entries(l.cards).forEach(([k,x])=>{if(!x.have)return;n+=x.have;if(own){const b=baseOf(k);ST.owned[b]=(ST.owned[b]||0)+x.have}x.need=Math.max(0,x.need-x.have);x.have=0;if(!x.need){delete l.cards[k];gone++}});l.shop=false;l.ts=Date.now();save();closeSheet('upd');render();toast('List updated · '+n+' found'+(gone?' · '+gone+' card'+(gone===1?'':'s')+' done':''));break}
   case 'bopen':{const t=stack[stack.length-1];if(t.name==='simple'&&t.p.id===id){t.p.mode=d.v;render()}else go('simple',{id,mode:d.v});break}
   case 'shopkeep':{const l=listById(id);l.shop=false;save();closeSheet('upd');render();break}
+  case 'tcgloadq':{A.remove();loadPrices(d.l).then(()=>{if($('#lqr'))lqPaint(LOOPCUR)});break}
+  case 'tcgall':tcgAllSheet(id,d.l);break;
+  case 'tcgload':{closeSheet('tpa');loadPrices(d.l).then(()=>{tcgAllSheet(id,d.l);if($('#lqr'))lqPaint(LOOPCUR)});break}
+  case 'tcgadd':{const L=listById(d.l);if(!L)break;if(L.type==='buy'){const n=addCard(d.l,d.k,1);toast('Added · '+n+' of this art')}else toggleLoopCard(d.l,baseOf(d.k));tcgAllSheet(d.c,d.l);if($('#lqr'))lqPaint(LOOPCUR);render(true);break}
+  case 'tcgaddpick':{const c=BY[d.c],pid=+d.p;sheet('Which art is this?',`<div class="tpyou"><img referrerpolicy="no-referrer" src="${tcgImg(pid)}" alt="" onerror="this.style.visibility='hidden'"><div><b>TCGplayer listing</b><div class="hint">Tap the matching art below. Skypiedia remembers it for prices.</div></div></div><div class="tpgrid">${c.ver.map(v=>`<button class="tpc" data-act="tcglink" data-l="${d.l}" data-c="${d.c}" data-k="${esc(v[0])}" data-p="${pid}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(v[0])}" alt="" onerror="this.style.visibility='hidden'"><b>${esc(artLabel(v[0]))}</b></button>`).join('')}</div>`,'tpw');break}
+  case 'tcglink':{const L=listById(d.l);ST.tcgpick=ST.tcgpick||{};ST.tcgpick[d.k]=+d.p;save();closeSheet('tpw');if(L&&L.type==='buy'){const n=addCard(d.l,d.k,1);toast('Added · '+n+' of this art')}else if(L)toggleLoopCard(d.l,d.c);tcgAllSheet(d.c,d.l);if($('#lqr'))lqPaint(LOOPCUR);render(true);break}
   case 'tcgpick':tcgPickSheet(id);break;
   case 'tcgset':{ST.tcgpick=ST.tcgpick||{};if(d.p)ST.tcgpick[d.k]=+d.p;else delete ST.tcgpick[d.k];save();closeSheet('tp');render(true);break}
   case 'prices':closeSheet('pr');loadPrices(id);break;
