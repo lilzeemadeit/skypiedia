@@ -434,17 +434,21 @@ function loopSheetBody(cid){
   ${cur&&cur.type==='loop'?`<button class="btn line mt" data-act="loopmore" data-l="${cur.id}">＋ Add more cards to “${esc(cur.name)}”</button>`:''}`}
 function loopSheet(cid){const d=sheet('Add '+BY[cid].name+' to a loop',`<div id="lpbody">${loopSheetBody(cid)}</div>`,'loop');return d}
 function loopSheetPaint(cid){const b=$('#lpbody');if(b)b.innerHTML=loopSheetBody(cid)}
-function loopSearch(lid){LOOPCUR=lid;const l=listById(lid);LQALL=l.type==='buy';
-  sheet('Add cards to “'+l.name+'”',`<label class="inp plain"><span>🔍</span><input id="lqs" placeholder="Name, card number (OP05-060) or effect…" autocomplete="off" autocapitalize="off"></label><div class="seg" style="margin-top:8px"><button data-act="lqleg" data-v="1" class="${LQALL?'':'on'}">Legal cards</button><button data-act="lqleg" data-v="0" class="${LQALL?'on':''}">All cards</button></div><div class="hint" id="lqc" style="margin:8px 2px"></div><div id="lqr"></div>`,'lq');
+let LQCOL=[],LQCOST=[];
+const lqOK=c=>(!LQCOL.length||[...c.col].some(k=>LQCOL.includes(k)))&&(!LQCOST.length||LQCOST.includes(Math.min(10,c.cost??-1)));
+function lqFiltHTML(){return `<div class="dots lqdots">`+Object.keys(HEX).map(k=>`<button class="dot ${LQCOL.includes(k)?'on':''}" style="--c:${HEX[k]}" data-act="lqcol" data-k="${k}" aria-label="${CNAME[k]}">${LQCOL.includes(k)?'✓':''}</button>`).join('')+`</div><div class="lqcost">`+[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${LQCOST.includes(n)?'on':''}" data-act="lqcost" data-k="${n}" aria-label="Cost ${n}${n===10?' or more':''}">${n}</button>`).join('')+`</div>`}
+function loopSearch(lid){LOOPCUR=lid;const l=listById(lid);LQALL=l.type==='buy';LQCOL=[];LQCOST=[];
+  sheet('Add cards to “'+l.name+'”',`<label class="inp plain"><span>🔍</span><input id="lqs" placeholder="Name, card number (OP05-060) or effect…" autocomplete="off" autocapitalize="off"></label><div id="lqf">${lqFiltHTML()}</div><div class="seg" style="margin-top:8px"><button data-act="lqleg" data-v="1" class="${LQALL?'':'on'}">Legal cards</button><button data-act="lqleg" data-v="0" class="${LQALL?'on':''}">All cards</button></div><div class="hint" id="lqc" style="margin:8px 2px"></div><div id="lqr"></div>`,'lq');
   lqPaint(lid);setTimeout(()=>{const i=$('#lqs');i&&i.focus()},60)}
 function lqPaint(lid){
   const l=listById(lid),inp=$('#lqs');if(!l||!inp)return;const q=inp.value.trim(),nq=norm(q),pq=pn(q).trim();
   const buyL=l.type==='buy',n=Object.keys(l.cards).length;$('#lqc').textContent=n+' card'+(n===1?'':'s')+(buyL?' on this list':' in this loop');
   let res=[];
-  if(nq||pq){
+  const filt=LQCOL.length||LQCOST.length;
+  if(nq||pq||filt){
     const ql=q.toLowerCase();
-    res=CARDS.filter(c=>c.cat!=='Leader'&&(LQALL||legal(c))&&(c.n.includes(nq)||c.an.some(a=>a.includes(nq))||c.id.toLowerCase().includes(ql)));
-    if(res.length<15&&pq.length>2){const seen=new Set(res);res=res.concat(CARDS.filter(c=>c.cat!=='Leader'&&!seen.has(c)&&(LQALL||legal(c))&&(c.pe+c.pt).includes(' '+pq+' ')).slice(0,30))}
+    res=CARDS.filter(c=>c.cat!=='Leader'&&(LQALL||legal(c))&&lqOK(c)&&(!(nq||pq)||c.n.includes(nq)||c.an.some(a=>a.includes(nq))||c.id.toLowerCase().includes(ql)));
+    if(res.length<15&&pq.length>2){const seen=new Set(res);res=res.concat(CARDS.filter(c=>c.cat!=='Leader'&&!seen.has(c)&&(LQALL||legal(c))&&lqOK(c)&&(c.pe+c.pt).includes(' '+pq+' ')).slice(0,30))}
     const CO='RGBPKY';res.sort((a,b)=>(a.cost-b.cost)||(CO.indexOf(a.col[0])-CO.indexOf(b.col[0]))||a.name.localeCompare(b.name));
-    res=res.slice(0,60)}
-  $('#lqr').innerHTML=res.length?res.map(c=>{const on=!!l.cards[c.id],bq=buyL&&l.cards[c.id]?l.cards[c.id].need:0;return `<div class="lqrow"><img referrerpolicy="no-referrer" loading="lazy" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><span class="hint">${c.id} · ${c.cat}${c.cat==='Leader'?'':' · cost '+(c.cost??'—')}</span></span><button class="av-p ${on&&!buyL?'on':''}" data-act="lqt" data-l="${lid}" data-id="${c.id}">${buyL?(bq?'＋ ('+bq+')':'＋ Add'):on?'✓ Added':'＋ Add'}</button></div>`}).join(''):`<div class="empty">${nq||pq?'No cards found.':'Type a name, a card number, or something from the effect.'}</div>`}
+    window._lqn=res.length;res=res.slice(0,60)}
+  $('#lqr').innerHTML=res.length?res.map(c=>{const on=!!l.cards[c.id],bq=buyL&&l.cards[c.id]?l.cards[c.id].need:0;return `<div class="lqrow"><img referrerpolicy="no-referrer" loading="lazy" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><span class="hint">${c.id} · ${c.cat}${c.cat==='Leader'?'':' · cost '+(c.cost??'—')}</span></span><button class="av-p ${on&&!buyL?'on':''}" data-act="lqt" data-l="${lid}" data-id="${c.id}">${buyL?(bq?'＋ ('+bq+')':'＋ Add'):on?'✓ Added':'＋ Add'}</button></div>`}).join(''):`<div class="empty">${nq||pq?'No cards found.':'Type a name, a card number or effect text — or pick a color or cost.'}</div>`;if((window._lqn||0)>60)$('#lqr').insertAdjacentHTML('beforeend',`<div class="hint c" style="margin:10px">Showing 60 of ${window._lqn}. Type a name or pick more filters to narrow it.</div>`);window._lqn=0}

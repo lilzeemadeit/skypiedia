@@ -328,3 +328,8 @@ a.pill.tlink{text-decoration:none;border:1px solid var(--accent,#0066CC)}
 .tpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tpc{display:flex;flex-direction:column;gap:3px;padding:6px;border-radius:10px;border:2px solid transparent;background:rgba(0,0,0,.05);text-align:left;font-size:11px;color:inherit}
 .tpc.on{border-color:var(--accent)}.tpc img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:5px;background:rgba(0,0,0,.08)}.tpc b{font-size:11px;line-height:1.2}.tpc span{opacity:.75}
+
+.lqdots{margin-top:10px}
+.lqcost{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin-top:8px}
+.lqcost button{height:34px;border-radius:9px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.85);color:#1D1D1F;font-weight:600;font-size:14px;padding:0}
+.lqcost button.on{background:var(--accent);border-color:var(--accent);color:#fff}
