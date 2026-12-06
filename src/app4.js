@@ -102,6 +102,8 @@ document.addEventListener('click',e=>{
   case 'panel':rangeSheet(d.k);break;
   case 'rangedone':{let a0=+$('#r0').value,a1=+$('#r1').value;if(a0>a1)[a0,a1]=[a1,a0];if(d.k==='cost')S.cost=[a0,a1];else S.power=(a0===0&&a1>=13000)?null:[a0,a1];closeSheet('s');refreshSearch();break}
   case 'rangeclear':{if(d.k==='cost')S.cost=[0,10];else S.power=null;closeSheet('s');refreshSearch();break}
+  case 'lqfull':{const l=listById(d.l);if(!l)break;const q=($('#lqs')||{}).value||'';const cols=LQCOL.slice(),cs=LQCOST.slice().sort((a,b)=>a-b);closeSheet();
+    setSearch({addTo:l.id,legal:l.type==='loop'?!LQALL:l.type==='buy'?!LQALL:true,versions:l.type==='buy'||l.type==='wish',colors:cols.length?cols:lockCols(l.id,null),cost:cs.length?[cs[0],cs[cs.length-1]]:[0,10],q,gi:0});go('search');setTimeout(()=>{const i=document.querySelector('input[data-in=q]');if(i){i.focus();i.setSelectionRange(q.length,q.length)}},80);break}
   case 'lqcol':{const i=LQCOL.indexOf(d.k);i<0?LQCOL.push(d.k):LQCOL.splice(i,1);$('#lqf').innerHTML=lqFiltHTML();lqPaint(LOOPCUR);break}
   case 'lqcost':{const n=+d.k,i=LQCOST.indexOf(n);i<0?LQCOST.push(n):LQCOST.splice(i,1);$('#lqf').innerHTML=lqFiltHTML();lqPaint(LOOPCUR);break}
   case 'lqleg':{LQALL=d.v==='0';document.querySelectorAll('[data-act=lqleg]').forEach(b=>b.classList.toggle('on',(b.dataset.v==='0')===LQALL));lqPaint(LOOPCUR);break}
