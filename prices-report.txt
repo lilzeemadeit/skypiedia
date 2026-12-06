@@ -1,4 +1,4 @@
-As of Dec 6, 2026: {'sure': 3828, 'unmatched': 693, 'order': 598}; 7314 TCGplayer products with a card number
+As of Dec 6, 2026: {'sure': 3828, 'unmatched': 693, 'order': 598, 'extra_arts': 2271}; 7314 TCGplayer products with a card number
 OK  EB01-001         ->  544523 Kouzuki Oden [EB01: Extra Booster Memorial Collection] $0.26
 OK  EB01-001_p1      ->  544524 Kouzuki Oden (Alternate Art) [EB01: Extra Booster Memorial Collection] $42.92
 OK  EB01-001_p2      ->  629086 Kouzuki Oden (SP) [EB02: Extra Booster Anime 25th Collection] $None
