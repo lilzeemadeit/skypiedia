@@ -245,10 +245,17 @@ document.addEventListener('click',e=>{
   case 'bopen':{const t=stack[stack.length-1];if(t.name==='simple'&&t.p.id===id){t.p.mode=d.v;render()}else go('simple',{id,mode:d.v});break}
   case 'shopkeep':{const l=listById(id);l.shop=false;save();closeSheet('upd');render();break}
   case 'tcgloadq':{A.remove();loadPrices(d.l).then(()=>{if($('#lqr'))lqPaint(LOOPCUR)});break}
+  case 'artadd':{const cid=d.c,pid=+d.p;addArt(cid,pid,d.lab||'',d.set||'').then(()=>{tcgAllSheet(cid,d.l||null);if($('#lqr'))lqPaint(LOOPCUR);render(true)});break}
+  case 'artnew':{const cid=d.c,pid=+d.p,x=tcgCands(cid).find(y=>y[0]===pid);closeSheet('tpw');addArt(cid,pid,x?artName(x[1]):'',x?x[3]:'').then(()=>{const L=listById(d.l);if(L&&L.type==='buy'){const n=addCard(d.l,cid+'~t'+pid,1);toast('Added to list · '+n)}else if(L)toggleLoopCard(d.l,cid);tcgAllSheet(cid,d.l);if($('#lqr'))lqPaint(LOOPCUR);render(true)});break}
+  case 'artrm':{removeMyArt(d.c,+d.p);tcgAllSheet(d.c,d.l||null);if($('#lqr'))lqPaint(LOOPCUR);render(true);toast('Removed from your arts');break}
+  case 'artreqs':ARTQ=null;go('artreq');loadArtQ();break;
+  case 'artok':{(async()=>{try{await sbf('/rest/v1/sky_added_arts',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},json:{card_id:d.c,tcg_pid:+d.p,label:d.lab||'',set_name:d.set||''}});await sbf(`/rest/v1/sky_art_requests?card_id=eq.${encodeURIComponent(d.c)}&tcg_pid=eq.${+d.p}&status=eq.open`,{method:'PATCH',headers:{Prefer:'return=minimal'},json:{status:'approved'}});toast('Approved · now in Skypiedia for everyone')}catch(e){toast('Couldn’t approve: '+e.message)}loadArtQ()})();break}
+  case 'artno':{(async()=>{try{await sbf(`/rest/v1/sky_art_requests?card_id=eq.${encodeURIComponent(d.c)}&tcg_pid=eq.${+d.p}&status=eq.open`,{method:'PATCH',headers:{Prefer:'return=minimal'},json:{status:'ignored'}});toast('Ignored')}catch(e){toast('Couldn’t update: '+e.message)}loadArtQ()})();break}
+  case 'artdel':{confirmSheet('Remove this art for everyone?',async()=>{closeSheet();try{await sbf(`/rest/v1/sky_added_arts?card_id=eq.${encodeURIComponent(d.c)}&tcg_pid=eq.${+d.p}`,{method:'DELETE',headers:{Prefer:'return=minimal'}});toast('Removed')}catch(e){toast('Couldn’t remove: '+e.message)}loadArtQ()});break}
   case 'tcgall':tcgAllSheet(id,d.l);break;
   case 'tcgload':{closeSheet('tpa');loadPrices(d.l).then(()=>{tcgAllSheet(id,d.l);if($('#lqr'))lqPaint(LOOPCUR)});break}
   case 'tcgadd':{const L=listById(d.l);if(!L)break;if(L.type==='buy'){const n=addCard(d.l,d.k,1);toast('Added · '+n+' of this art')}else toggleLoopCard(d.l,baseOf(d.k));tcgAllSheet(d.c,d.l);if($('#lqr'))lqPaint(LOOPCUR);render(true);break}
-  case 'tcgaddpick':{const c=BY[d.c],pid=+d.p;sheet('Which art is this?',`<div class="tpyou"><img referrerpolicy="no-referrer" src="${tcgImg(pid)}" alt="" onerror="this.style.visibility='hidden'"><div><b>TCGplayer listing</b><div class="hint">Tap the matching art below. Skypiedia remembers it for prices.</div></div></div><div class="tpgrid">${c.ver.map(v=>`<button class="tpc" data-act="tcglink" data-l="${d.l}" data-c="${d.c}" data-k="${esc(v[0])}" data-p="${pid}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(v[0])}" alt="" onerror="this.style.visibility='hidden'"><b>${esc(artLabel(v[0]))}</b></button>`).join('')}</div>`,'tpw');break}
+  case 'tcgaddpick':{const c=BY[d.c],pid=+d.p;sheet('Which art is this?',`<div class="tpyou"><img referrerpolicy="no-referrer" src="${tcgImg(pid)}" alt="" onerror="this.style.visibility='hidden'"><div><b>TCGplayer listing</b><div class="hint">Tap the matching art below. Skypiedia remembers it for prices.</div></div></div><div class="tpgrid"><button class="tpc tpnew" data-act="artnew" data-l="${d.l}" data-c="${d.c}" data-p="${pid}"><span class="tpplus">＋</span><b>It’s a new art</b><span>Add it${ISADMIN?' to Skypiedia':' for you and request it'}</span></button>${c.ver.filter(v=>!tcgPid(v[0])).map(v=>`<button class="tpc" data-act="tcglink" data-l="${d.l}" data-c="${d.c}" data-k="${esc(v[0])}" data-p="${pid}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(v[0])}" alt="" onerror="this.style.visibility='hidden'"><b>${esc(artLabel(v[0]))}</b></button>`).join('')}</div>`,'tpw');break}
   case 'tcglink':{const L=listById(d.l);ST.tcgpick=ST.tcgpick||{};ST.tcgpick[d.k]=+d.p;save();closeSheet('tpw');if(L&&L.type==='buy'){const n=addCard(d.l,d.k,1);toast('Added · '+n+' of this art')}else if(L)toggleLoopCard(d.l,d.c);tcgAllSheet(d.c,d.l);if($('#lqr'))lqPaint(LOOPCUR);render(true);break}
   case 'tcgpick':tcgPickSheet(id);break;
   case 'tcgset':{ST.tcgpick=ST.tcgpick||{};if(d.p)ST.tcgpick[d.k]=+d.p;else delete ST.tcgpick[d.k];save();closeSheet('tp');render(true);break}
@@ -277,9 +284,9 @@ applyTheme();
 let EXLAB={},EXNAME={},EXRAW=null;const VER0={};CARDS.forEach(c=>VER0[c.id]=c.ver.length);
 const EXTRAS_URL='https://raw.githubusercontent.com/lilzeemadeit/skypiedia/main/extras.json';
 function applyExtras(X){if(!X||!X.x)return;EXRAW=X;
-  CARDS.forEach(c=>{if(c.ver.length>VER0[c.id]){c.ver.slice(VER0[c.id]).forEach(v=>{delete VB[v[0]];delete VI[v[0]]});c.ver.length=VER0[c.id]}});
   EXLAB={};EXNAME=X.lab||{};const picked=new Set(Object.values(ST.tcgpick||{}).map(Number));
-  for(const cid in X.x){if(!BY[cid])continue;X.x[cid].forEach(([pid,lab])=>{EXLAB[cid+'~t'+pid]=lab})}}
+  for(const cid in X.x){if(!BY[cid])continue;X.x[cid].forEach(([pid,lab])=>{EXLAB[cid+'~t'+pid]=lab})}applyArts()}
+loadAdded().then(()=>{if(!document.querySelector('.sheetbg'))render(true)});
 try{applyExtras(JSON.parse(localStorage.getItem('skypiedia.extras')||'null'))}catch(e){}
 (async()=>{try{const last=+(localStorage.getItem('skypiedia.extras.t')||0);if(EXRAW&&Date.now()-last<6*3600e3)return;
   const r=await fetch(EXTRAS_URL+'?d='+new Date().toISOString().slice(0,13),{cache:'no-store'});if(!r.ok)return;const j=await r.json();

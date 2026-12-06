@@ -307,14 +307,44 @@ function priceOf(k){if(!PRICES)return null;const tp=tcgPid(k);if(tp){const c=tcg
   const pk=ST.tcgpick&&ST.tcgpick[k];if(pk){const c=tcgCands(k).find(x=>x[0]===pk);return {pid:pk,m:c?c[2]:null,picked:true}}return null}
 const tcgCands=k=>(PRICES&&PRICES.c&&PRICES.c[baseOf(k)])||[];
 const tcgImg=pid=>`https://tcgplayer-cdn.tcgplayer.com/product/${pid}_200w.jpg`;
+/* ---- added arts: TCGplayer listings people add to a card. Yours show for you right away; ones the admin approves show for everyone ---- */
+let ADDED=[];try{ADDED=JSON.parse(localStorage.getItem('skypiedia.added')||'[]')}catch(e){}
+const ARTTOUCH=new Set();
+const artName=n=>{const t=[...String(n).matchAll(/\(([^()]*)\)|\[([^\[\]]*)\]/g)].map(m=>(m[1]||m[2]||'').trim()).filter(x=>x&&!/^(\d{3}|[A-Z]{1,3}\d{0,2}-\d{3})$/.test(x));return t.join(' · ')};
+const shortSet=s=>/Promotion/.test(s||'')?'Promo':(s||'TCGplayer');
+function applyArts(){
+  ARTTOUCH.forEach(cid=>{const c=BY[cid];if(c&&c.ver.length>VER0[cid]){c.ver.slice(VER0[cid]).forEach(v=>{delete VB[v[0]];delete VI[v[0]]});c.ver.length=VER0[cid]}});ARTTOUCH.clear();
+  const seen=new Set();const add=(cid,pid,lab,set,mine)=>{const c=BY[cid],k=cid+'~t'+pid;if(!c||seen.has(k)||(ST.tcgpick&&Object.values(ST.tcgpick).map(Number).includes(+pid)))return;seen.add(k);const v=[k,mine?'Your art':'Added',shortSet(set)];c.ver.push(v);VB[k]=cid;VI[k]=v;if(lab)EXLAB[k]=lab;ARTTOUCH.add(cid)};
+  ADDED.forEach(a=>add(a.card_id,a.tcg_pid,a.label,a.set_name,false));
+  Object.entries(ST.myarts||{}).forEach(([cid,arr])=>arr.forEach(([pid,lab,set])=>add(cid,pid,lab,set,true)))}
+const isGlobalArt=(cid,pid)=>ADDED.some(a=>a.card_id===cid&&+a.tcg_pid===+pid);
+const isMyArt=(cid,pid)=>((ST.myarts||{})[cid]||[]).some(a=>+a[0]===+pid);
+async function loadAdded(){try{const r=await sbf('/rest/v1/sky_added_arts?select=card_id,tcg_pid,label,set_name');ADDED=r||[];try{localStorage.setItem('skypiedia.added',JSON.stringify(ADDED))}catch(e){}applyArts()}catch(e){}}
+/* add an art for yourself now, and ask the admin to add it for everyone (admin adds it straight away) */
+async function addArt(cid,pid,lab,set){ST.myarts=ST.myarts||{};const arr=ST.myarts[cid]=ST.myarts[cid]||[];if(!arr.some(a=>+a[0]===+pid))arr.push([+pid,lab,set]);save();applyArts();
+  if(!AUTH){toast('Added for you. Sign in to send the request');return}
+  try{if(ISADMIN){await sbf('/rest/v1/sky_added_arts',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},json:{card_id:cid,tcg_pid:+pid,label:lab,set_name:set}});await loadAdded();toast('Added to Skypiedia for everyone')}
+  else{await sbf('/rest/v1/sky_art_requests',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},json:{card_id:cid,tcg_pid:+pid,label:lab,set_name:set}});toast('Added for you · request sent')}}
+  catch(e){toast(/duplicate|409/i.test(e.message)?'Added for you · already requested':'Added for you · request didn’t send ('+e.message+')')}}
+function removeMyArt(cid,pid){const arr=(ST.myarts||{})[cid];if(!arr)return;ST.myarts[cid]=arr.filter(a=>+a[0]!==+pid);if(!ST.myarts[cid].length)delete ST.myarts[cid];save();applyArts()}
+/* admin: review requests and added arts */
+let ARTQ=null;
+SCREENS.artreq=()=>{const g={};(ARTQ||[]).forEach(r=>{const k=r.card_id+'|'+r.tcg_pid;(g[k]=g[k]||{...r,n:0}).n++});const reqs=Object.values(g).sort((a,b)=>b.n-a.n);
+  const row=(a,btns)=>{const c=BY[a.card_id];const pr=PRICES&&tcgCands(a.card_id).find(x=>x[0]===+a.tcg_pid);return `<div class="row artrow"><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${tcgImg(a.tcg_pid)}" alt="" onerror="this.style.visibility='hidden'"><div class="mid"><span class="nm">${esc(c?c.name:a.card_id)}</span><span class="sub">${esc(a.card_id)} · ${esc(a.label||'TCGplayer version')}</span><span class="sub">${esc(shortSet(a.set_name))}${pr&&pr[2]!=null?' · '+money(pr[2]):''}${a.n?` · <b>${a.n} request${a.n===1?'':'s'}</b>`:''} · <a href="https://www.tcgplayer.com/product/${a.tcg_pid}" target="_blank" rel="noopener">TCGplayer ↗</a></span></div><div class="artbtns">${btns}</div></div>`};
+  return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">Art requests</h1></div><div class="pad mt">
+  ${ARTQ===null?'<div class="hint">Loading…</div>':reqs.length?reqs.map(a=>row(a,`<button class="btn small" data-act="artok" data-c="${a.card_id}" data-p="${a.tcg_pid}" data-lab="${esc(a.label)}" data-set="${esc(a.set_name)}">Approve</button><button class="btn small sec" data-act="artno" data-c="${a.card_id}" data-p="${a.tcg_pid}">Ignore</button>`)).join(''):'<div class="empty">No open requests.</div>'}
+  <div class="lbl" style="margin-top:24px">Added for everyone (${ADDED.length})</div>
+  ${ADDED.map(a=>row(a,`<button class="btn small sec" data-act="artdel" data-c="${a.card_id}" data-p="${a.tcg_pid}">Remove</button>`)).join('')||'<div class="hint">None yet.</div>'}</div>`};
+async function loadArtQ(){try{ARTQ=await sbf('/rest/v1/sky_art_requests?select=card_id,tcg_pid,label,set_name,created_at&status=eq.open&order=created_at.desc')}catch(e){ARTQ=[];toast('Couldn’t load requests: '+e.message)}await loadAdded();if(stack[stack.length-1].name==='artreq')render(true)}
+
 /* every TCGplayer version of a card, cheapest first; add the ones that match an art we know */
 function tcgOwnVer(cid,pid){if(VB[cid+'~t'+pid])return cid+'~t'+pid;const v=PRICES&&PRICES.v||{};for(const k in v)if(baseOf(k)===cid&&v[k][0]===pid)return k;const t=ST.tcgpick||{};for(const k in t)if(baseOf(k)===cid&&t[k]===pid)return k;return null}
 function tcgAllSheet(cid,lid){const c=BY[cid];
   if(!PRICES){sheet('Prices for '+c.name,`<div class="hint">Prices aren’t loaded yet.</div><button class="btn mt" data-act="tcgload" data-l="${lid}" data-id="${cid}">Get TCGplayer prices</button>`,'tpa');return}
   const cs=[...tcgCands(cid)].sort((a,b)=>(a[2]??1e9)-(b[2]??1e9)),L=listById(lid);
-  sheet(c.name+' · '+cid,`<div class="hint">Every version on TCGplayer, cheapest first. Market prices as of ${esc(PRICES.asOf||'')}.</div>
+  sheet(c.name+' · '+cid,`<div class="hint">Every version on TCGplayer, cheapest first. Market prices as of ${esc(PRICES.asOf||'')}. If an art is missing from Skypiedia, tap “${ISADMIN?'Add to Skypiedia':'Add & request'}” under it.</div>
   ${cs.length?`<div class="tpgrid">${cs.map(x=>{const vk=tcgOwnVer(cid,x[0]),q=vk&&L&&L.type==='buy'&&L.cards[vk]?L.cards[vk].need:0;
-    return `<div class="tpc tpcol"><a href="https://www.tcgplayer.com/product/${x[0]}" target="_blank" rel="noopener"><img referrerpolicy="no-referrer" loading="lazy" src="${tcgImg(x[0])}" alt="" onerror="this.style.visibility='hidden'"></a><b>${esc(x[1])}</b><span>${esc(x[3])}</span><strong>${x[2]!=null?money(x[2]):'No price'}</strong>${L?(vk?`<button class="av-p ${q?'on':''}" data-act="tcgadd" data-l="${lid}" data-k="${esc(vk)}" data-c="${cid}">${q?'＋ ('+q+')':'＋ Add'}</button>`:`<button class="av-p" data-act="tcgaddpick" data-l="${lid}" data-c="${cid}" data-p="${x[0]}">＋ Add</button>`):''}</div>`}).join('')}</div>`:'<div class="empty">TCGplayer doesn’t list this card yet.</div>'}`,'tpa')}
+    return `<div class="tpc tpcol"><a href="https://www.tcgplayer.com/product/${x[0]}" target="_blank" rel="noopener"><img referrerpolicy="no-referrer" loading="lazy" src="${tcgImg(x[0])}" alt="" onerror="this.style.visibility='hidden'"></a><b>${esc(x[1])}</b><span>${esc(x[3])}</span><strong>${x[2]!=null?money(x[2]):'No price'}</strong>${L?(vk?`<button class="av-p ${q?'on':''}" data-act="tcgadd" data-l="${lid}" data-k="${esc(vk)}" data-c="${cid}">${q?'＋ ('+q+')':'＋ Add'}</button>`:`<button class="av-p" data-act="tcgaddpick" data-l="${lid}" data-c="${cid}" data-p="${x[0]}">＋ Add</button>`):''}${tcgPid(vk||'')?(isGlobalArt(cid,x[0])?'<small class="artst">✓ In Skypiedia</small>':`<small class="artst">Your art${ISADMIN?'':' · requested'} · <button class="link" data-act="artrm" data-c="${cid}" data-p="${x[0]}" data-l="${lid||''}">remove</button></small>`):vk?'':`<button class="link artreqb" data-act="artadd" data-c="${cid}" data-p="${x[0]}" data-lab="${esc(artName(x[1]))}" data-set="${esc(x[3])}" data-l="${lid||''}">${ISADMIN?'Missing? Add to Skypiedia':'Missing art? Add & request'}</button>`}</div>`}).join('')}</div>`:'<div class="empty">TCGplayer doesn’t list this card yet.</div>'}`,'tpa')}
 /* pick which TCGplayer listing is your exact printing: their picture next to yours */
 function tcgPickSheet(k){const c=BY[baseOf(k)],cs=tcgCands(k),cur=ST.tcgpick&&ST.tcgpick[k],vl=verLabel(k);
   sheet('Which one on TCGplayer?',`<div class="tpyou"><img referrerpolicy="no-referrer" src="${img(k)}" alt="" onerror="this.style.visibility='hidden'"><div><b>Your card</b><div class="hint">${esc(c.name)} · ${c.id}${vl?' · '+esc(vl):' · regular print'}</div><div class="hint">Tap the TCGplayer listing with the same art. Skypiedia remembers it.</div></div></div>
