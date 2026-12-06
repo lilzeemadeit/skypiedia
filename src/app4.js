@@ -243,11 +243,12 @@ document.addEventListener('click',e=>{
   case 'bdel':{const l=listById(d.l);delete l.cards[id];l.ts=Date.now();save();render(true);toast('Deleted from the list');break}
   case 'bfdecks':bfDecks(id);break;
   case 'bfback':closeSheet('bfp');bfDecks(id);break;
-  case 'bfdeck':closeSheet('bfd');bfPick(d.l,d.d);break;
+  case 'bfnext':{if(!BF.sel.size){toast('Tick at least one build');break}closeSheet('bfd');bfPick(d.l);break}
+  case 'bfch':{BF.ch[d.k]=+d.v;const row=A.closest('.bfrow2');row.querySelectorAll('.bfch button').forEach(b=>b.classList.toggle('on',b===A));const cb=row.querySelector('[data-bf]');if(cb&&!cb.checked){cb.checked=true;bfCount()}break}
   case 'bfall':document.querySelectorAll('[data-bf]').forEach(i=>i.checked=true);bfCount();break;
   case 'bfnone':document.querySelectorAll('[data-bf]').forEach(i=>i.checked=false);bfCount();break;
-  case 'bfadd':{const L=listById(d.l);let add=0,skip=0;document.querySelectorAll('[data-bf]:checked').forEach(i=>{const k=i.value,n=+i.dataset.n,need=Math.max(0,n-ownedN(k));if(!need){skip++;return}const x=L.cards[k]||(L.cards[k]={need:0,have:0});x.need=Math.max(x.need,need);x.of=Math.max(x.of||0,n);add++});
-    if(!add&&!skip){toast('Tick at least one card');break}L.ts=Date.now();save();closeSheet('bfp');render(true);toast(add?'Added '+add+' card'+(add===1?'':'s')+(skip?' · '+skip+' you already own enough of':''):'You already own enough of those');break}
+  case 'bfadd':{const L=listById(d.l);let add=0,skip=0;document.querySelectorAll('[data-bf]:checked').forEach(i=>{const k=i.value,t=BF.ch[k]??0,r=(BF.rows||[]).find(x=>x.k===k);if(!t){skip++;return}const x=L.cards[k]||(L.cards[k]={need:0,have:0});x.need=t;x.have=Math.min(x.have,t);if(r)x.of=Math.max(...r.per.map(p=>p[1]));add++});
+    if(!add&&!skip){toast('Tick at least one card');break}L.ts=Date.now();save();closeSheet('bfp');BF.sel.clear();render(true);toast(add?'Added '+add+' card'+(add===1?'':'s')+(skip?' · '+skip+' you already have enough of':''):'You already have enough of those');break}
   case 'rmcard':{delete listById(d.l).cards[id];save();render(true);break}
   }});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&document.querySelector('.sheetbg[data-sheet="card"]')&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')){e.preventDefault();cardNav(e.key==='ArrowRight'?1:-1)}});

@@ -344,20 +344,33 @@ SCREENS.simple=p=>{
   return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">${esc(l.name)}</h1><button class="x" data-act="deckmenu2" data-id="${l.id}">⋯</button></div>
   <div class="pad">${head}<div id="buyrows">${rows.map(([k,x])=>buyRowHTML(l,k,x)).join('')||'<div class="empty">Empty so far. Add cards below.</div>'}</div>
   <div style="height:110px"></div></div>${l.shop?'':`<div class="foot"><div class="buyadd"><button class="btn" data-act="loopmore" data-l="${l.id}">＋ Add cards</button><button class="btn sec" data-act="bfdecks" data-id="${l.id}">📋 From decks</button></div></div>`}`};
-/* add from decks: pick a deck, tick the cards, we subtract what you own */
+/* add from decks: tick one or more builds, then pick cards; cards in several builds (or already on the list) offer the right totals */
+let BF={sel:new Set(),ch:{}};
 function bfDecks(lid){const ds=ST.lists.filter(x=>x.type==='deck'&&!x.archived&&BY[x.leader]);
-  if(!ds.length){sheet('Add from a deck','<div class="empty">No decks yet.</div>','bfd');return}
+  if(!ds.length){sheet('Add from decks','<div class="empty">No decks yet.</div>','bfd');return}
+  BF.sel=new Set([...BF.sel].filter(id=>ds.some(d=>d.id===id)));
   const gs=leaderGroups(ds);
-  sheet('Add from a deck',`<div class="hint" style="margin-bottom:8px">Pick a Leader, then the build.</div>`+gs.map(([L,builds])=>{const c=BY[L];
-    return `<details class="bfl" ${gs.length===1?'open':''}><summary><img referrerpolicy="no-referrer" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><small>${c.col.split('').map(x=>`<span style="color:${x==='K'?'#A1A1A6':HEX[x]}">${CNAME[x]}</span>`).join(' · ')} · ${builds.length} build${builds.length===1?'':'s'}</small></span><i>▾</i></summary>
-    ${builds.map(dk=>{const cs=deckCards(dk).slice(0,7);return `<button class="bfb" data-act="bfdeck" data-l="${lid}" data-d="${dk.id}"><span class="bfbh"><b>${esc(dk.name)}</b><small>${dprog(dk)}/50 · ${dk.status==='completed'?'Completed':'Cooking'}</small></span><span class="bfth">${cs.map(({c,v})=>`<img referrerpolicy="no-referrer" loading="lazy" src="${img(v||c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'">`).join('')||'<small class="hint">No cards yet</small>'}</span></button>`}).join('')}</details>`}).join(''),'bfd')}
-function bfPick(lid,did){const dk=listById(did);const rows=[];if(dk.leader&&BY[dk.leader])rows.push([dk.leader,1]);Object.entries(dk.cards).forEach(([k,n])=>{if(BY[k]&&n>0)rows.push([k,n])});
-  sheet(dk.name,`<div class="hint">Ticked cards go on the buy list. Need = copies in the deck minus copies you own.</div>
-  <div class="bfacts"><button class="link" data-act="bfback" data-id="${lid}">‹ Other decks</button><button class="link" data-act="bfall">Select all</button><button class="link" data-act="bfnone">Clear</button></div>
-  <div id="bflist">${rows.map(([k,n])=>{const c=BY[k],own=ownedN(k),need=Math.max(0,n-own);return `<label class="bfrow ${need?'':'own'}"><input type="checkbox" data-bf="1" value="${k}" data-n="${n}"><img referrerpolicy="no-referrer" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><span class="hint">${c.id} · deck runs ${n}${own?`, you own ${own}`:''} → ${need?'need '+need:'you have enough'}</span></span></label>`}).join('')}</div>
-  <button class="btn mt" id="bfgo" data-act="bfadd" data-l="${lid}" data-d="${did}">Add 0 cards</button>`,'bfp')}
+  sheet('Add from decks',`<div class="hint" style="margin-bottom:8px">Tick one or more builds, then pick the cards.</div>`+gs.map(([L,builds])=>{const c=BY[L],anyOn=builds.some(b=>BF.sel.has(b.id));
+    return `<details class="bfl" ${gs.length===1||anyOn?'open':''}><summary><img referrerpolicy="no-referrer" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><small>${c.col.split('').map(x=>`<span style="color:${x==='K'?'#A1A1A6':HEX[x]}">${CNAME[x]}</span>`).join(' · ')} · ${builds.length} build${builds.length===1?'':'s'}</small></span><i>▾</i></summary>
+    ${builds.map(dk=>{const cs=deckCards(dk).slice(0,7);return `<label class="bfb"><span class="bfbh"><span class="bfbn"><input type="checkbox" data-bfd="1" value="${dk.id}" ${BF.sel.has(dk.id)?'checked':''}><b>${esc(dk.name)}</b></span><small>${dprog(dk)}/50 · ${dk.status==='completed'?'Completed':'Cooking'}</small></span><span class="bfth">${cs.map(({c,v})=>`<img referrerpolicy="no-referrer" loading="lazy" src="${img(v||c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'">`).join('')||'<small class="hint">No cards yet</small>'}</span></label>`}).join('')}</details>`}).join('')+
+  `<button class="btn mt" id="bfnext" data-act="bfnext" data-l="${lid}">Pick cards</button>`,'bfd');bfNextLabel()}
+function bfNextLabel(){const b=$('#bfnext');if(!b)return;const n=BF.sel.size;b.textContent=n?`Pick cards from ${n} build${n===1?'':'s'}`:'Tick a build above'}
+function bfOpts(r,onList){const own=r.own,maxN=Math.max(...r.per.map(p=>p[1])),sumN=r.per.reduce((a,p)=>a+p[1],0);
+  const o=[];if(onList)o.push(['keep',onList,`Keep ${onList}`]);
+  const sh=Math.max(onList,maxN-own),sep=onList?onList+sumN:Math.max(0,sumN-own);
+  o.push(['sh',sh,r.per.length>1?`${sh} · shared`:onList?`Top up to ${sh}`:`${sh}`]);o.push(['sep',sep,r.per.length>1?`${sep} · one set each`:`${sep} · on top`]);
+  const seen=new Set();return o.filter(x=>!seen.has(x[1])&&seen.add(x[1]))}
+function bfPick(lid){const L=listById(lid),ids=[...BF.sel].filter(id=>listById(id));const m={};
+  ids.forEach(did=>{const dk=listById(did);const add=(k,n)=>{(m[k]=m[k]||{k,per:[],own:ownedN(k)}).per.push([dk.name,n])};if(dk.leader&&BY[dk.leader])add(dk.leader,1);Object.entries(dk.cards).forEach(([k,n])=>{if(BY[k]&&n>0)add(k,n)})});
+  const rows=Object.values(m).sort((a,b)=>(BY[a.k].cat==='Leader'?-1:0)-(BY[b.k].cat==='Leader'?-1:0)||(BY[a.k].cost??99)-(BY[b.k].cost??99)||BY[a.k].name.localeCompare(BY[b.k].name));BF.rows=rows;BF.ch={};
+  sheet(ids.length===1?listById(ids[0]).name:ids.length+' builds',`<div class="hint">Tick the cards to buy. Numbers already take off what you own.</div>
+  <div class="bfacts"><button class="link" data-act="bfback" data-id="${lid}">‹ Change builds</button><button class="link" data-act="bfall">Select all</button><button class="link" data-act="bfnone">Clear</button></div>
+  <div id="bflist">${rows.map(r=>{const c=BY[r.k],onList=L.cards[r.k]?L.cards[r.k].need:0,op=bfOpts(r,onList);const def=op.find(x=>x[0]==='sh')||op[0];BF.ch[r.k]=def[1];
+    const brk=r.per.map(p=>`${esc(p[0])} ${p[1]}`).join(' · ')+(r.own?` · you own ${r.own}`:'')+(onList?` · ${onList} on list`:'');
+    return `<div class="bfrow2"><label class="bfrow ${def[1]?'':'own'}"><input type="checkbox" data-bf="1" value="${r.k}"><img referrerpolicy="no-referrer" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><span class="hint">${c.id} · ${brk}</span>${op.length===1?`<span class="hint bfbuy">${op[0][1]?'Buy '+op[0][1]:'You have enough'}</span>`:''}</span></label>${op.length>1?`<div class="bfch">${op.map(x=>`<button class="${x[1]===def[1]?'on':''}" data-act="bfch" data-k="${r.k}" data-v="${x[1]}">${x[2]}</button>`).join('')}</div>`:''}</div>`}).join('')}</div>
+  <button class="btn mt" id="bfgo" data-act="bfadd" data-l="${lid}">Add 0 cards</button>`,'bfp')}
 function bfCount(){const b=$('#bfgo');if(!b)return;const n=[...document.querySelectorAll('[data-bf]:checked')].length;b.textContent='Add '+n+' card'+(n===1?'':'s')}
-document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.bf)bfCount()});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.bf)bfCount();if(t.dataset.bfd){t.checked?BF.sel.add(t.value):BF.sel.delete(t.value);bfNextLabel()}});
 
 /* ---- themes ---- */
 const THEMES=[
