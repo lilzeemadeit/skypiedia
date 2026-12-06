@@ -41,7 +41,6 @@ SCREENS.home=()=>{
 function listRow(l){
   const n=listCount(l);const T={deck:'Deck build',buy:'Buy list',wish:'Wish list',loop:'Loop'}[l.type];
   const sub=l.type==='deck'?`${n}/50 · ${l.leader?esc(BY[l.leader].name):''}`:`${n} cards`;
-  if(l.type==='buy')return `<div class="lrow" data-act="open" data-id="${l.id}"><span class="mid"><b style="font-size:16px">${esc(l.name)}</b><span class="hint">${n} card${n===1?'':'s'} to buy</span></span><button class="link bedl" data-act="bopen" data-id="${l.id}" data-v="edit">Edit</button><button class="mng" data-act="bopen" data-id="${l.id}" data-v="view">View</button></div>`;
   return `<div class="lrow" data-act="open" data-id="${l.id}"><span class="mid"><b style="font-size:16px">${esc(l.name)}</b><span class="hint">${sub}</span></span><span class="tag ${l.type}">${T}</span><button class="mng" data-act="manage" data-id="${l.id}" aria-label="Manage ${esc(l.name)}">Manage</button></div>`}
 const listCount=l=>l.type==='buy'?Object.values(l.cards).reduce((a,x)=>a+x.need,0):Object.values(l.cards).reduce((a,x)=>a+x,0);
 
