@@ -1,0 +1,129 @@
+"""Daily TCGplayer price sync for Skypiedia.
+
+Runs once a day on GitHub Actions (see .github/workflows/prices.yml). Downloads
+TCGplayer's One Piece products and prices from tcgcsv.com (which itself updates
+once a day), matches each TCGplayer product to a Skypiedia card version, and
+writes prices.json for the app plus prices-report.txt for checking the matches.
+
+prices.json: {"asOf": "...", "v": {versionId: [productId, market, low, sure]}}
+  sure = 1 when the match is certain (only one candidate), 2 when versions were
+  paired by release order (very likely, worth a glance at the art).
+"""
+import json, re, time, urllib.request, collections, datetime, os, sys
+
+B = 'https://tcgcsv.com/tcgplayer/68'
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+
+def get(url):
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'skypiedia-price-sync (github.com/lilzeemadeit/skypiedia)'})
+            return json.load(urllib.request.urlopen(req, timeout=60))
+        except Exception as e:
+            if attempt == 2:
+                raise
+            time.sleep(3)
+
+
+raw = open(os.path.join(ROOT, 'src', 'data.js'), encoding='utf-8').read()
+data = json.loads(raw[raw.index('{'):raw.rindex('}') + 1])
+cards = {r[0]: r for r in data['cards']}
+
+groups = get(B + '/groups')['results']
+gname = {g['groupId']: g['name'] for g in groups}
+
+
+def set_code(name):
+    """'OP08: Two Legends' -> 'OP-08', 'OP14-EB04: ...' -> 'OP14-EB04', 'ST-14: ...' -> 'ST-14', 'EB01: ...' -> 'EB-01'."""
+    if 'Release Event' in name or 'Super Pre-Release' in name:
+        return None
+    m = re.match(r'(OP\d\d-EB\d\d):', name)
+    if m:
+        return m.group(1)
+    m = re.match(r'(OP|EB|PRB)(\d\d):', name)
+    if m:
+        return f'{m.group(1)}-{m.group(2)}'
+    m = re.match(r'ST-(\d\d):', name)
+    if m:
+        return f'ST-{m.group(1)}'
+    return None
+
+
+# products[number] -> list of (groupId, productId, name, market, low)
+products = collections.defaultdict(list)
+for g in groups:
+    gid = g['groupId']
+    try:
+        prods = get(f'{B}/{gid}/products')['results']
+        prices = get(f'{B}/{gid}/prices')['results']
+    except Exception as e:
+        print('skip group', gid, gname[gid], e, file=sys.stderr)
+        continue
+    pr = {}
+    for p in prices:
+        pid = p['productId']
+        # prefer the plain listing, then any finish
+        if pid not in pr or p.get('subTypeName') == 'Normal':
+            pr[pid] = (p.get('marketPrice'), p.get('lowPrice'))
+    for p in prods:
+        num = next((e['value'] for e in p.get('extendedData', []) if e.get('name') == 'Number'), None)
+        if not num:
+            continue
+        num = num.strip().upper()
+        m, lo = pr.get(p['productId'], (None, None))
+        products[num].append((gid, p['productId'], p['name'], m, lo))
+    time.sleep(0.25)
+
+PLAIN = re.compile(r'\s*\((\d{3})\)\s*')
+
+
+def is_plain(name):
+    """No variant tag in the name: 'Black Maria' or 'Tony Tony.Chopper (001)'."""
+    return '(' not in PLAIN.sub(' ', name)
+
+
+PROMO_LIKE = ('Promotion card', 'Other Product Card')
+out, report, stats = {}, [], collections.Counter()
+for cid, r in cards.items():
+    vers = r[14]
+    cands = products.get(cid, [])
+    by_set = collections.defaultdict(list)
+    for v in vers:
+        by_set[v[2]].append(v[0])
+    for s, vids in by_set.items():
+        if s in PROMO_LIKE:
+            pool = [p for p in cands if set_code(gname.get(p[0], '')) is None]
+        else:
+            pool = [p for p in cands if set_code(gname.get(p[0], '')) == s]
+        pool = sorted(pool, key=lambda p: p[1])
+        used = set()
+        pairs = []
+        # the regular print matches the one plain-named product
+        base = [v for v in vids if v == cid]
+        plain = [p for p in pool if is_plain(p[2])]
+        if base and len(plain) == 1:
+            pairs.append((cid, plain[0], 1)); used.add(plain[0][1])
+        rest_v = [v for v in vids if v not in [x[0] for x in pairs]]
+        rest_p = [p for p in pool if p[1] not in used]
+        if s in PROMO_LIKE and not (len(rest_v) == 1 and len(rest_p) == 1):
+            rest_v = []  # promo printings come from too many places to pair safely
+        if rest_v and len(rest_v) == len(rest_p):
+            sure = 1 if len(rest_v) == 1 else 2
+            pairs += [(v, p, sure) for v, p in zip(rest_v, rest_p)]
+        for v, p, sure in pairs:
+            out[v] = [p[1], p[3], p[4], sure]
+            stats['sure' if sure == 1 else 'order'] += 1
+            report.append(f'{"OK " if sure == 1 else "ORD"} {v:16} -> {p[1]:7} {p[2]} [{gname.get(p[0], "")}] ${p[3]}')
+        for v in vids:
+            if v not in out:
+                stats['unmatched'] += 1
+                report.append(f'--- {v:16} (set {s}) candidates: ' + '; '.join(f'{p[1]} {p[2]} [{gname.get(p[0], "")}]' for p in pool[:6]))
+
+asof = datetime.datetime.now(datetime.timezone.utc).strftime('%b %-d, %Y')
+json.dump({'asOf': asof, 'v': out}, open(os.path.join(ROOT, 'prices.json'), 'w'), separators=(',', ':'))
+with open(os.path.join(ROOT, 'prices-report.txt'), 'w') as f:
+    f.write(f'As of {asof}: {dict(stats)}; {sum(len(v) for v in products.values())} TCGplayer products with a card number\n')
+    f.write('\n'.join(sorted(report, key=lambda x: x[4:])))
+print(asof, dict(stats))
