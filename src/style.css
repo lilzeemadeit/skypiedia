@@ -359,3 +359,7 @@ a.pill.tlink{text-decoration:none;border:1px solid var(--accent,#0066CC)}
 .bzero .nm,.bzero .thumb{opacity:.5}
 .bedhead{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 14px;border-radius:14px;border:2px dashed var(--accent);font-weight:600}
 .bedit .sub.binfo{white-space:normal;overflow:visible}
+
+.lrow .bedl{font-size:15px;padding:6px 10px;margin-right:2px}
+.bedacts{display:flex;gap:8px;margin-top:10px}.bedacts button{flex:1;height:38px;border-radius:10px;border:1px solid rgba(0,0,0,.12);background:rgba(var(--panel),.85);color:inherit;font-weight:600;font-size:14px;padding:0}
+.bedacts button.dz{color:#FF3B30}
