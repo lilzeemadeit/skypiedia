@@ -99,7 +99,7 @@ function whyTags(c){
   return g.flatMap(x=>x.terms).filter(t=>termTest(t,c)).map(t=>termLabel(t)+': '+termVal(t)).join(' · ')}
 function rowHTML(x){
   const c=x.c,cs=c.col.split('')[0];
-  const inList=S.addTo?(ST.lists.find(l=>l.id===S.addTo)||{cards:{}}).cards[c.id]:0;
+  const _L=S.addTo&&ST.lists.find(l=>l.id===S.addTo);const inList=_L?_L.cards[(_L.type==='buy'||_L.type==='wish')&&x.v?x.v:c.id]:0;
   let nn=typeof inList==='object'?inList.need:inList;
   if(S.addTo&&(ST.lists.find(l=>l.id===S.addTo)||{}).type==='loop')nn=inList?'✓':0;
   if(S.tagTo)nn=(ST.tags[S.tagTo]||[]).includes(c.id)?'✓':0;
@@ -111,7 +111,7 @@ let VIEW='grid';
 const bandBg=c=>{const k=c.col.split('');return k.length>1?`linear-gradient(110deg,${HEX[k[0]]} 0 50%,${HEX[k[1]]} 50% 100%)`:(HEX[k[0]]||'#999')};
 function tileHTML2(x){
   const c=x.c;
-  const inList=S.addTo?(ST.lists.find(l=>l.id===S.addTo)||{cards:{}}).cards[c.id]:0;
+  const _L=S.addTo&&ST.lists.find(l=>l.id===S.addTo);const inList=_L?_L.cards[(_L.type==='buy'||_L.type==='wish')&&x.v?x.v:c.id]:0;
   let nn=typeof inList==='object'?inList.need:inList;
   if(S.tagTo)nn=(ST.tags[S.tagTo]||[]).includes(c.id)?'✓':0;
   if(S.addTo&&(ST.lists.find(l=>l.id===S.addTo)||{}).type==='loop')nn=inList?'✓':0;

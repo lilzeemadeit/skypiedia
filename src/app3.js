@@ -297,13 +297,55 @@ SCREENS.leader=p=>{
   ${items.map(({c,x})=>`<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${img(c.ver[0][0])}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="card" data-id="${c.id}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${c.cat}${c.cost!=null?' · cost '+c.cost:''}</span><span class="sub" style="color:var(--accent2)">${[x.tag?'Tagged':'',...x.decks.map(n=>'In '+n)].filter(Boolean).join(' · ')}</span></div>${x.tag?`<button class="plus" data-act="untag" data-l="${p.id}" data-id="${c.id}" aria-label="Remove tag" title="Remove tag">×</button>`:''}</div>`).join('')||'<div class="empty">Nothing yet.<br>Open any card and tap “Tag to a Leader”.</div>'}
   <button class="btn line mt" data-act="tagsearch" data-id="${p.id}" style="margin-bottom:30px">Find cards to tag</button></div>`};
 /* ---- buy / wish ---- */
+/* buy and wish lists key cards by the exact version (e.g. OP08-118_p1) or by the card number for the regular print */
+const verLabel=k=>{const v=VI[k];if(!v||k===baseOf(k))return '';return (/_p\d/.test(k)?'Alt art':/_r\d/.test(k)?'Reprint':'Version')+' · '+v[2]};
+let PRICES=null;try{PRICES=JSON.parse(localStorage.getItem('skypiedia.prices')||'null')}catch(e){}
+const PRICE_URL='https://raw.githubusercontent.com/lilzeemadeit/skypiedia/main/prices.json';
+const money=n=>n==null?'':'$'+(+n).toFixed(2);
+function priceOf(k){const p=PRICES&&PRICES.v&&PRICES.v[k];return p?{pid:p[0],m:p[1]!=null?p[1]:p[2],sure:p[3]===1}:null}
+const tcgLink=(k,p)=>p&&p.pid?`https://www.tcgplayer.com/product/${p.pid}`:`https://www.tcgplayer.com/search/one-piece-card-game/product?q=${encodeURIComponent(BY[baseOf(k)].name+' '+baseOf(k))}`;
+async function loadPrices(lid){
+  toast('Getting TCGplayer prices…');
+  try{const r=await fetch(PRICE_URL+'?d='+new Date().toISOString().slice(0,13),{cache:'no-store'});if(!r.ok)throw new Error(r.status);
+    const j=await r.json();PRICES=j;try{localStorage.setItem('skypiedia.prices',JSON.stringify(j))}catch(e){}
+    const l=listById(lid);const n=l?Object.keys(l.cards).filter(k=>priceOf(k)).length:0;toast('Prices updated · '+n+' of '+(l?Object.keys(l.cards).length:0)+' cards priced')}
+  catch(e){toast(String(e.message)==='404'?'Prices aren’t set up yet — try again tomorrow':'Couldn’t get prices — check your connection')}
+  if(listById(lid)&&$('#buyrows'))render(true)}
+function needNote(k,x){const own=ownedN(baseOf(k));return x.of?`Need ${x.need} · deck runs ${x.of}, you own ${own}`:own?`Need ${x.need} · you own ${own}`:`Need ${x.need}`}
+function buyRowHTML(l,k,x){
+  const c=BY[baseOf(k)],vl=verLabel(k),done=x.have>=x.need;
+  if(!l.shop)return `<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${img(k)}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="card" data-id="${c.id}" data-v="${k}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id}${vl?' · '+esc(vl):''}</span><span class="sub" style="color:var(--accent2)">${needNote(k,x)}</span></div><span class="stepper"><button data-act="bneed" data-l="${l.id}" data-id="${esc(k)}" data-d="-1" aria-label="Need one fewer">−</button><b>${x.need}</b><button data-act="bneed" data-l="${l.id}" data-id="${esc(k)}" data-d="1" aria-label="Need one more">+</button></span></div>`;
+  const p=priceOf(k);
+  return `<div class="row brow ${done?'done':''}"><button class="chkb ${done?'on':''}" data-act="bchk" data-l="${l.id}" data-id="${esc(k)}" aria-label="${done?'Un-check':'Got them all'}">${done?'✓':''}</button><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${img(k)}" onerror="this.style.visibility='hidden'" alt=""><div class="mid"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id}${vl?' · '+esc(vl):''}</span><span class="sub">${done?'Got all '+x.need:'Got '+x.have+' of '+x.need}</span><span class="sub bprice">${p&&p.m!=null?`<b>${money(p.m)}</b> ea · `:''}<a href="${tcgLink(k,p)}" target="_blank" rel="noopener">${p&&p.pid?'TCGplayer':'Search TCGplayer'} ↗</a>${p&&p.pid&&!p.sure?' <i>check the art matches</i>':''}</span></div><span class="stepper"><button data-act="have" data-l="${l.id}" data-id="${esc(k)}" data-d="-1" aria-label="One fewer">−</button><b>${x.have}</b><button data-act="have" data-l="${l.id}" data-id="${esc(k)}" data-d="1" aria-label="One more">+</button></span></div>`}
 SCREENS.simple=p=>{
   const l=listById(p.id);const buy=l.type==='buy';
-  const rows=Object.entries(l.cards).map(([id,q])=>({c:BY[id],q})).sort((a,b)=>a.c.name.localeCompare(b.c.name));
+  const ent=Object.entries(l.cards).filter(([k])=>BY[baseOf(k)]);
+  const byName=(a,b)=>BY[baseOf(a[0])].name.localeCompare(BY[baseOf(b[0])].name)||a[0].localeCompare(b[0]);
+  if(!buy){
+    const rows=ent.sort(byName);
+    return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">${esc(l.name)}</h1><button class="x" data-act="deckmenu2" data-id="${l.id}">⋯</button></div>
+    <div class="pad"><div class="hint mt">Cards you want someday.</div>
+    ${rows.map(([k])=>{const c=BY[baseOf(k)],vl=verLabel(k);return `<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${img(k)}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="card" data-id="${c.id}" data-v="${k}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${c.cat}${vl?' · '+esc(vl):''}</span></div><button class="plus" data-act="rmcard" data-l="${l.id}" data-id="${esc(k)}" aria-label="Remove">×</button></div>`}).join('')||'<div class="empty">Empty so far.</div>'}
+    <div style="height:100px"></div></div><div class="foot"><button class="btn" data-act="addsearch" data-id="${l.id}">Add cards</button></div>`}
+  const rows=ent.sort((a,b)=>l.shop?((a[1].have>=a[1].need)-(b[1].have>=b[1].need))||byName(a,b):byName(a,b));
+  const left=ent.reduce((s,[k,x])=>s+Math.max(0,x.need-x.have),0),tot=ent.reduce((s,[k,x])=>s+x.need,0);
+  let est=0,unp=0;ent.forEach(([k,x])=>{const m=Math.max(0,x.need-x.have);if(!m)return;const p=priceOf(k);if(p&&p.m!=null)est+=m*p.m;else unp++});
+  const head=l.shop?`<div class="shopbar"><div><b>🛒 Shop mode</b><span>${left?left+' card'+(left===1?'':'s')+' left':'All done!'}${PRICES&&left?' · about '+money(est)+(unp?' (+'+unp+' unpriced)':''):''}</span></div><button class="btn line small" data-act="shopoff" data-id="${l.id}">Done</button></div>
+    <div class="hint" style="margin:8px 2px">${PRICES&&PRICES.asOf?'TCGplayer market prices as of '+esc(PRICES.asOf)+'. ':'No prices loaded. '}<button class="link" data-act="prices" data-id="${l.id}">${PRICES?'Refresh prices':'Get prices'}</button></div>`
+    :`<button class="btn line mt" data-act="shopon" data-id="${l.id}">🛒 Shop mode</button><div class="hint mt">${tot?tot+' card'+(tot===1?'':'s')+' on this list. Use − / + to change how many you need.':''}</div>`;
   return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">${esc(l.name)}</h1><button class="x" data-act="deckmenu2" data-id="${l.id}">⋯</button></div>
-  <div class="pad"><div class="hint mt">${buy?'Tap − / + for how many you have. Cards turn done when you have enough.':'Cards you want someday.'}</div>
-  ${rows.map(({c,q})=>buy?`<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${img(c.ver[0][0])}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="card" data-id="${c.id}"><span class="nm" style="${q.have>=q.need?'text-decoration:line-through;color:#86868B':''}">${esc(c.name)}</span><span class="sub">${q.have>=q.need?'Done':(q.need-q.have)+' more needed'} · need ${q.need}</span></div><span class="stepper"><button data-act="have" data-l="${l.id}" data-id="${c.id}" data-d="-1">−</button><b>${q.have}</b><button data-act="have" data-l="${l.id}" data-id="${c.id}" data-d="1">+</button></span></div>`:`<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${img(c.ver[0][0])}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="card" data-id="${c.id}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${c.cat}</span></div><button class="plus" data-act="rmcard" data-l="${l.id}" data-id="${c.id}" aria-label="Remove">×</button></div>`).join('')||'<div class="empty">Empty so far.</div>'}
-  <div style="height:100px"></div></div><div class="foot"><button class="btn" data-act="addsearch" data-id="${l.id}">Add cards</button></div>`};
+  <div class="pad">${head}<div id="buyrows">${rows.map(([k,x])=>buyRowHTML(l,k,x)).join('')||'<div class="empty">Empty so far. Add cards below.</div>'}</div>
+  <div style="height:110px"></div></div>${l.shop?'':`<div class="foot"><div class="buyadd"><button class="btn sec" data-act="loopmore" data-l="${l.id}">⚡ Quick add</button><button class="btn sec" data-act="addsearch" data-id="${l.id}">🔍 Search</button><button class="btn" data-act="bfdecks" data-id="${l.id}">📋 From decks</button></div></div>`}`};
+/* add from decks: pick a deck, tick the cards, we subtract what you own */
+function bfDecks(lid){const ds=ST.lists.filter(x=>x.type==='deck'&&!x.archived).sort((a,b)=>(b.ts||0)-(a.ts||0));
+  sheet('Add from a deck',ds.length?`<div class="hint">Pick a deck, then tick the cards you want to get.</div>`+ds.map(dk=>{const c=BY[dk.leader];return `<button class="lprow" data-act="bfdeck" data-l="${lid}" data-d="${dk.id}">${c?`<img referrerpolicy="no-referrer" src="${img(dk.cover||c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'">`:''}<span class="mid"><b>${esc(dk.name)}</b><span class="hint">${c?esc(c.name)+' · ':''}${listCount(dk)} cards</span></span><i>›</i></button>`}).join(''):'<div class="empty">No decks yet.</div>','bfd')}
+function bfPick(lid,did){const dk=listById(did);const rows=[];if(dk.leader&&BY[dk.leader])rows.push([dk.leader,1]);Object.entries(dk.cards).forEach(([k,n])=>{if(BY[k]&&n>0)rows.push([k,n])});
+  sheet(dk.name,`<div class="hint">Ticked cards go on the buy list. Need = copies in the deck minus copies you own.</div>
+  <div class="bfacts"><button class="link" data-act="bfall">Select all</button><button class="link" data-act="bfnone">Clear</button></div>
+  <div id="bflist">${rows.map(([k,n])=>{const c=BY[k],own=ownedN(k),need=Math.max(0,n-own);return `<label class="bfrow ${need?'':'own'}"><input type="checkbox" data-bf="1" value="${k}" data-n="${n}"><img referrerpolicy="no-referrer" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><span class="hint">${c.id} · deck runs ${n}${own?`, you own ${own}`:''} → ${need?'need '+need:'you have enough'}</span></span></label>`}).join('')}</div>
+  <button class="btn mt" id="bfgo" data-act="bfadd" data-l="${lid}" data-d="${did}">Add 0 cards</button>`,'bfp')}
+function bfCount(){const b=$('#bfgo');if(!b)return;const n=[...document.querySelectorAll('[data-bf]:checked')].length;b.textContent='Add '+n+' card'+(n===1?'':'s')}
+document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.bf)bfCount()});
 
 /* ---- themes ---- */
 const THEMES=[
@@ -384,12 +426,12 @@ function loopSheetBody(cid){
   ${cur&&cur.type==='loop'?`<button class="btn line mt" data-act="loopmore" data-l="${cur.id}">＋ Add more cards to “${esc(cur.name)}”</button>`:''}`}
 function loopSheet(cid){const d=sheet('Add '+BY[cid].name+' to a loop',`<div id="lpbody">${loopSheetBody(cid)}</div>`,'loop');return d}
 function loopSheetPaint(cid){const b=$('#lpbody');if(b)b.innerHTML=loopSheetBody(cid)}
-function loopSearch(lid){LOOPCUR=lid;const l=listById(lid);
+function loopSearch(lid){LOOPCUR=lid;const l=listById(lid);LQALL=l.type==='buy';
   sheet('Add cards to “'+l.name+'”',`<label class="inp plain"><span>🔍</span><input id="lqs" placeholder="Name, card number (OP05-060) or effect…" autocomplete="off" autocapitalize="off"></label><div class="seg" style="margin-top:8px"><button data-act="lqleg" data-v="1" class="${LQALL?'':'on'}">Legal cards</button><button data-act="lqleg" data-v="0" class="${LQALL?'on':''}">All cards</button></div><div class="hint" id="lqc" style="margin:8px 2px"></div><div id="lqr"></div>`,'lq');
   lqPaint(lid);setTimeout(()=>{const i=$('#lqs');i&&i.focus()},60)}
 function lqPaint(lid){
   const l=listById(lid),inp=$('#lqs');if(!l||!inp)return;const q=inp.value.trim(),nq=norm(q),pq=pn(q).trim();
-  const n=Object.keys(l.cards).length;$('#lqc').textContent=n+' card'+(n===1?'':'s')+' in this loop';
+  const buyL=l.type==='buy',n=Object.keys(l.cards).length;$('#lqc').textContent=n+' card'+(n===1?'':'s')+(buyL?' on this list':' in this loop');
   let res=[];
   if(nq||pq){
     const ql=q.toLowerCase();
@@ -397,4 +439,4 @@ function lqPaint(lid){
     if(res.length<15&&pq.length>2){const seen=new Set(res);res=res.concat(CARDS.filter(c=>c.cat!=='Leader'&&!seen.has(c)&&(LQALL||legal(c))&&(c.pe+c.pt).includes(' '+pq+' ')).slice(0,30))}
     const CO='RGBPKY';res.sort((a,b)=>(a.cost-b.cost)||(CO.indexOf(a.col[0])-CO.indexOf(b.col[0]))||a.name.localeCompare(b.name));
     res=res.slice(0,60)}
-  $('#lqr').innerHTML=res.length?res.map(c=>{const on=!!l.cards[c.id];return `<div class="lqrow"><img referrerpolicy="no-referrer" loading="lazy" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><span class="hint">${c.id} · ${c.cat}${c.cat==='Leader'?'':' · cost '+(c.cost??'—')}</span></span><button class="av-p ${on?'on':''}" data-act="lqt" data-l="${lid}" data-id="${c.id}">${on?'✓ Added':'＋ Add'}</button></div>`}).join(''):`<div class="empty">${nq||pq?'No cards found.':'Type a name, a card number, or something from the effect.'}</div>`}
+  $('#lqr').innerHTML=res.length?res.map(c=>{const on=!!l.cards[c.id],bq=buyL&&l.cards[c.id]?l.cards[c.id].need:0;return `<div class="lqrow"><img referrerpolicy="no-referrer" loading="lazy" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><span class="hint">${c.id} · ${c.cat}${c.cat==='Leader'?'':' · cost '+(c.cost??'—')}</span></span><button class="av-p ${on&&!buyL?'on':''}" data-act="lqt" data-l="${lid}" data-id="${c.id}">${buyL?(bq?'＋ ('+bq+')':'＋ Add'):on?'✓ Added':'＋ Add'}</button></div>`}).join(''):`<div class="empty">${nq||pq?'No cards found.':'Type a name, a card number, or something from the effect.'}</div>`}
