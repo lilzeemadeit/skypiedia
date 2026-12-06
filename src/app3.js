@@ -2,7 +2,8 @@
 function sheet(title,html,id){
   closeSheet(id);
   const d=document.createElement('div');d.className='sheetbg';d.dataset.sheet=id||'s';
-  d.innerHTML=`<div class="sheet" role="dialog" aria-label="${esc(title)}"><div class="grab"></div><div class="hd"><h2>${esc(title)}</h2><button class="x" data-act="closesheet" aria-label="Close">×</button></div><div class="bd">${html}</div></div>`;
+  const under=document.querySelector('.sheetbg');
+  d.innerHTML=`<div class="sheet" role="dialog" aria-label="${esc(title)}"><div class="grab"></div><div class="hd">${under?'<button class="sback" data-act="closesheet" aria-label="Back">‹</button>':''}<h2>${esc(title)}</h2><button class="x" data-act="closesheet" aria-label="Close">×</button></div><div class="bd">${html}</div></div>`;
   d.addEventListener('click',e=>{if(e.target===d)d.remove()});
   document.body.appendChild(d);return d}
 function closeSheet(id){document.querySelectorAll('.sheetbg'+(id?`[data-sheet="${id}"]`:'')).forEach(x=>x.remove())}

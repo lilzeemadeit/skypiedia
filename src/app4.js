@@ -64,7 +64,7 @@ document.addEventListener('click',e=>{
   if(a!=='leader'||A.tagName!=='A'){} if(A.tagName==='A'&&A.getAttribute('href')==='#')e.preventDefault();
   switch(a){
   case 'back':back();break;
-  case 'closesheet':closeSheet();break;
+  case 'closesheet':{const all=document.querySelectorAll('.sheetbg');if(all.length)all[all.length-1].remove();break}
   case 'settings':go('settings');break;
   case 'new':go('new');break;
   case 'lists':LV='decks';LT='deck';go('lists');break;
