@@ -364,7 +364,7 @@ AFTER.settings=scr=>{$('#nm',scr).addEventListener('input',e=>{ST.name=e.target.
 /* ---------- Loops: combos worth remembering, without making a deck ---------- */
 const loopsAll=()=>ST.lists.filter(l=>l.type==='loop'&&!l.archived).sort((a,b)=>(b.ts||0)-(a.ts||0));
 const loopsWith=id=>loopsAll().filter(l=>l.cards[id]).length;
-let LOOPCUR=null,LQALL=false;
+let LOOPCUR=null;
 function toggleLoopCard(lid,cid,force){const l=listById(lid);if(!l)return false;const has=!!l.cards[cid];const want=force===undefined?!has:force;if(want&&!has)l.cards[cid]=1;else if(!want&&has)delete l.cards[cid];l.ts=Date.now();save();LOOPCUR=lid;return want}
 SCREENS.loop=p=>{
   const l=listById(p.id);if(!l)return'<div class="top"><button class="back" data-act="back">‹</button><h1>Loop</h1></div>';
@@ -385,7 +385,7 @@ function loopSheetBody(cid){
 function loopSheet(cid){const d=sheet('Add '+BY[cid].name+' to a loop',`<div id="lpbody">${loopSheetBody(cid)}</div>`,'loop');return d}
 function loopSheetPaint(cid){const b=$('#lpbody');if(b)b.innerHTML=loopSheetBody(cid)}
 function loopSearch(lid){LOOPCUR=lid;const l=listById(lid);
-  sheet('Add cards to “'+l.name+'”',`<label class="inp plain"><span>🔍</span><input id="lqs" placeholder="Name, card number (OP05-060) or effect…" autocomplete="off" autocapitalize="off"></label><div class="seg" style="margin-top:8px"><button data-act="lqleg" data-v="1" class="${LQALL?'':'on'}">Legal cards</button><button data-act="lqleg" data-v="0" class="${LQALL?'on':''}">All cards</button></div><div class="hint" id="lqc" style="margin:8px 2px"></div><div id="lqr"></div>`,'lq');
+  sheet('Add cards to “'+l.name+'”',`<label class="inp plain"><span>🔍</span><input id="lqs" placeholder="Name, card number (OP05-060) or effect…" autocomplete="off" autocapitalize="off"></label><div class="hint" id="lqc" style="margin:8px 2px"></div><div id="lqr"></div>`,'lq');
   lqPaint(lid);setTimeout(()=>{const i=$('#lqs');i&&i.focus()},60)}
 function lqPaint(lid){
   const l=listById(lid),inp=$('#lqs');if(!l||!inp)return;const q=inp.value.trim(),nq=norm(q),pq=pn(q).trim();
@@ -393,8 +393,8 @@ function lqPaint(lid){
   let res=[];
   if(nq||pq){
     const ql=q.toLowerCase();
-    res=CARDS.filter(c=>c.cat!=='Leader'&&(LQALL||legal(c))&&(c.n.includes(nq)||c.an.some(a=>a.includes(nq))||c.id.toLowerCase().includes(ql)));
-    if(res.length<15&&pq.length>2){const seen=new Set(res);res=res.concat(CARDS.filter(c=>c.cat!=='Leader'&&!seen.has(c)&&(LQALL||legal(c))&&(c.pe+c.pt).includes(' '+pq+' ')).slice(0,30))}
+    res=CARDS.filter(c=>c.cat!=='Leader'&&(c.n.includes(nq)||c.an.some(a=>a.includes(nq))||c.id.toLowerCase().includes(ql)));
+    if(res.length<15&&pq.length>2){const seen=new Set(res);res=res.concat(CARDS.filter(c=>c.cat!=='Leader'&&!seen.has(c)&&(c.pe+c.pt).includes(' '+pq+' ')).slice(0,30))}
     const CO='RGBPKY';res.sort((a,b)=>(a.cost-b.cost)||(CO.indexOf(a.col[0])-CO.indexOf(b.col[0]))||a.name.localeCompare(b.name));
     res=res.slice(0,60)}
   $('#lqr').innerHTML=res.length?res.map(c=>{const on=!!l.cards[c.id];return `<div class="lqrow"><img referrerpolicy="no-referrer" loading="lazy" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><span class="hint">${c.id} · ${c.cat}${c.cat==='Leader'?'':' · cost '+(c.cost??'—')}</span></span><button class="av-p ${on?'on':''}" data-act="lqt" data-l="${lid}" data-id="${c.id}">${on?'✓ Added':'＋ Add'}</button></div>`}).join(''):`<div class="empty">${nq||pq?'No cards found.':'Type a name, a card number, or something from the effect.'}</div>`}

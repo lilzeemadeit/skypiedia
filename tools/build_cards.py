@@ -25,10 +25,6 @@ for base,vs in by.items():
         for t in re.findall(r'\[([^\]]+)\]',lead):
             t2=re.sub(r' x\d+$','',t)
             if t2 in KW or t2 in ('On Play','When Attacking','On K.O.','Activate: Main','Main','Counter','End of Your Turn',"On Your Opponent's Attack"): has.add(t2)
-    # printed keyword anywhere (tag + reminder text, not a grant to another card) or granted to this card itself
-    for k in KW:
-        K=re.escape(k)
-        if re.search(r'(?<!gain )(?<!gains )\['+K+r'(?: x\d+)?\] ?\(',eff) or re.search(r'\b(?:this|This) (?:Character|card|Leader) (?:also )?gains? (?:\[[^\]]+\] )?\['+K+r'\]',eff): has.add(k)
     al=[x for m in alias.findall(eff) for x in re.findall(r'\[([^\]]+)\]',m)]
     seen=set();ver=[]
     for v in vs:
