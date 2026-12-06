@@ -233,6 +233,8 @@ document.addEventListener('click',e=>{
   case 'bchk':{const l=listById(d.l);const x=l.cards[id];if(!x)break;x.have=x.have>=x.need?0:x.need;l.ts=Date.now();save();render(true);break}
   case 'shopon':{const l=listById(id);l.shop=true;save();render();sheet('Update TCGplayer prices?',`<div class="hint">Pulls the TCGplayer market price for every card on this list, with a link to each card’s TCGplayer page. TCGplayer prices are refreshed once a day.</div><div class="acts2 mt"><button class="btn sec" data-act="closesheet">Not now</button><button class="btn" data-act="prices" data-id="${id}">Update prices</button></div>`,'pr');break}
   case 'shopoff':{const l=listById(id);l.shop=false;save();render();break}
+  case 'tcgpick':tcgPickSheet(id);break;
+  case 'tcgset':{ST.tcgpick=ST.tcgpick||{};if(d.p)ST.tcgpick[d.k]=+d.p;else delete ST.tcgpick[d.k];save();closeSheet('tp');render(true);break}
   case 'prices':closeSheet('pr');loadPrices(id);break;
   case 'bfdecks':bfDecks(id);break;
   case 'bfdeck':closeSheet('bfd');bfPick(d.l,d.d);break;

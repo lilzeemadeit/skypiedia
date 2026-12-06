@@ -6,8 +6,9 @@ once a day), matches each TCGplayer product to a Skypiedia card version, and
 writes prices.json for the app plus prices-report.txt for checking the matches.
 
 prices.json: {"asOf": "...", "v": {versionId: [productId, market, low, sure]}}
-  sure = 1 when the match is certain (only one candidate), 2 when versions were
-  paired by release order (very likely, worth a glance at the art).
+  Only certain matches go in "v" (one candidate for one version). For everything
+  else, "c": {cardNumber: [[productId, name, price, set], ...]} lists every
+  TCGplayer product with that number, and the app lets the person pick by picture.
 """
 import json, re, time, urllib.request, collections, datetime, os, sys
 
@@ -86,6 +87,7 @@ def is_plain(name):
 
 PROMO_LIKE = ('Promotion card', 'Other Product Card')
 out, report, stats = {}, [], collections.Counter()
+need_pick = set()
 for cid, r in cards.items():
     vers = r[14]
     cands = products.get(cid, [])
@@ -113,16 +115,22 @@ for cid, r in cards.items():
             sure = 1 if len(rest_v) == 1 else 2
             pairs += [(v, p, sure) for v, p in zip(rest_v, rest_p)]
         for v, p, sure in pairs:
-            out[v] = [p[1], p[3], p[4], sure]
+            if sure == 1:
+                out[v] = [p[1], p[3], p[4], 1]
             stats['sure' if sure == 1 else 'order'] += 1
             report.append(f'{"OK " if sure == 1 else "ORD"} {v:16} -> {p[1]:7} {p[2]} [{gname.get(p[0], "")}] ${p[3]}')
         for v in vids:
             if v not in out:
+                need_pick.add(cid)
+            if v not in out and v not in [x[0] for x in pairs]:
                 stats['unmatched'] += 1
                 report.append(f'--- {v:16} (set {s}) candidates: ' + '; '.join(f'{p[1]} {p[2]} [{gname.get(p[0], "")}]' for p in pool[:6]))
 
 asof = datetime.datetime.now(datetime.timezone.utc).strftime('%b %-d, %Y')
-json.dump({'asOf': asof, 'v': out}, open(os.path.join(ROOT, 'prices.json'), 'w'), separators=(',', ':'))
+# every TCGplayer product with this card number, so the app can let you pick the right art
+short = lambda gid: gname.get(gid, '').split(':')[0]
+pick = {cid: [[p[1], p[2], p[3] if p[3] is not None else p[4], short(p[0])] for p in sorted(products.get(cid, []), key=lambda p: p[1])][:16] for cid in sorted(need_pick) if products.get(cid)}
+json.dump({'asOf': asof, 'v': out, 'c': pick}, open(os.path.join(ROOT, 'prices.json'), 'w'), separators=(',', ':'))
 with open(os.path.join(ROOT, 'prices-report.txt'), 'w') as f:
     f.write(f'As of {asof}: {dict(stats)}; {sum(len(v) for v in products.values())} TCGplayer products with a card number\n')
     f.write('\n'.join(sorted(report, key=lambda x: x[4:])))

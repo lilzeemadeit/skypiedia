@@ -33,7 +33,7 @@ async function authCall(kind,email,pw){
   if(!j.access_token)return 'confirm';
   AUTH={access:j.access_token,refresh:j.refresh_token,exp:nowS()+(j.expires_in||3600),user:{id:j.user.id,email:j.user.email}};saveAuth();return 'ok'}
 /* ---- sync ---- */
-const SYNCKEYS=['name','lists','tags','owned','theme','myTheme'];
+const SYNCKEYS=['name','lists','tags','owned','theme','myTheme','tcgpick'];
 function mergeState(L,C){
   const out={...L};
   const byId={};(C.lists||[]).forEach(l=>byId[l.id]=l);
@@ -41,7 +41,7 @@ function mergeState(L,C){
   Object.values(byId).forEach(l=>lists.push(l));out.lists=lists;
   const tags={...(C.tags||{})};for(const k in (L.tags||{}))tags[k]=[...new Set([...(tags[k]||[]),...L.tags[k]])];out.tags=tags;
   const ow={...(C.owned||{})};for(const k in (L.owned||{}))ow[k]=Math.max(ow[k]||0,L.owned[k]);out.owned=ow;
-  out.name=L.name||C.name||'';out.theme=L.theme||C.theme;out.myTheme=L.myTheme||C.myTheme;return out}
+  out.tcgpick={...(C.tcgpick||{}),...(L.tcgpick||{})};out.name=L.name||C.name||'';out.theme=L.theme||C.theme;out.myTheme=L.myTheme||C.myTheme;return out}
 const pick=s=>{const o={};SYNCKEYS.forEach(k=>{if(s[k]!==undefined)o[k]=s[k]});return o};
 async function pushState(){
   if(!AUTH)return;const at=new Date().toISOString();
