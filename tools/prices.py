@@ -131,6 +131,53 @@ asof = datetime.datetime.now(datetime.timezone.utc).strftime('%b %-d, %Y')
 short = lambda gid: gname.get(gid, '').split(':')[0]
 pick = {cid: [[p[1], p[2], p[3] if p[3] is not None else p[4], short(p[0])] for p in sorted(products.get(cid, []), key=lambda p: p[1])][:16] for cid in sorted(cards) if products.get(cid)}  # every card, so the app can show all TCGplayer versions and prices
 json.dump({'asOf': asof, 'v': out, 'c': pick}, open(os.path.join(ROOT, 'prices.json'), 'w'), separators=(',', ':'))
+
+# ---- extra arts: TCGplayer listings that aren't one of the official versions ----
+def art_label(name, cid):
+    """'Black Maria (Illustration Box Vol.2) (Textured)' -> 'Illustration Box Vol.2 · Textured'; drops number tags like (119) or (OP05-119)."""
+    tags = re.findall(r'\(([^()]*)\)', name)
+    keep = [t.strip() for t in tags if t.strip() and not re.fullmatch(r'\d{3}|[A-Z]{1,3}\d{0,2}-\d{3}', t.strip())]
+    tail = re.sub(r'^.*?\s-\s(?=[A-Z]{1,3}\d{0,2}-\d{3})', '', name) if not keep and ' - ' in name else ''
+    return ' · '.join(keep) or (tail if tail and tail != name else '')
+
+def pool_key(gid):
+    return set_code(gname.get(gid, '')) or 'PROMO'
+
+extras, labels = {}, {}
+for cid, r in cards.items():
+    prods = products.get(cid, [])
+    if not prods:
+        continue
+    vers = [v[0] for v in r[14]]
+    sure_pids = {out[v][0]: v for v in vers if v in out}
+    # name the official versions we matched for sure
+    for pid_, v in sure_pids.items():
+        if v != cid:
+            pr = next((p for p in prods if p[1] == pid_), None)
+            lab = art_label(pr[2], cid) if pr else ''
+            if lab:
+                labels[v] = lab
+    ours = collections.Counter('PROMO' if v[2] in PROMO_LIKE else v[2] for v in r[14])
+    pools = collections.defaultdict(list)
+    for p in prods:
+        pools[pool_key(p[0])].append(p)
+    for key, plist in pools.items():
+        plist = sorted(plist, key=lambda p: p[1])
+        sure_here = [p for p in plist if p[1] in sure_pids]
+        left_ours = max(0, ours.get(key, 0) - len(sure_here))
+        unmatched = [p for p in plist if p[1] not in sure_pids]
+        if len(unmatched) <= left_ours:
+            continue  # every listing here is (probably) one of ours
+        # the plain-named listings are most likely ours; the rest are extra arts
+        plain = [p for p in unmatched if is_plain(p[2])][:left_ours]
+        others = [p for p in unmatched if p not in plain]
+        drop = left_ours - len(plain)
+        extra = others[drop:] if drop > 0 else others
+        for p in extra:
+            extras.setdefault(cid, []).append([p[1], art_label(p[2], cid) or short(p[0]), short(p[0])])
+json.dump({'asOf': asof, 'x': extras, 'lab': labels}, open(os.path.join(ROOT, 'extras.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
+stats['extra_arts'] = sum(len(v) for v in extras.values())
+
 with open(os.path.join(ROOT, 'prices-report.txt'), 'w') as f:
     f.write(f'As of {asof}: {dict(stats)}; {sum(len(v) for v in products.values())} TCGplayer products with a card number\n')
     f.write('\n'.join(sorted(report, key=lambda x: x[4:])))
