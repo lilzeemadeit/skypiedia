@@ -11,7 +11,7 @@ const listById=id=>ST.lists.find(l=>l.id===id);
 const maxCopies=c=>/you may have any number of this card in your deck/i.test(c.text||'')?Infinity:4;
 function addCard(lid,cid,d){
   const L=listById(lid);if(!L)return 0;
-  if(L.type==='buy'){const x=L.cards[cid]||(L.cards[cid]={need:0,have:0});x.need=Math.max(0,x.need+d);if(!x.need&&!x.have)delete L.cards[cid];L.ts=Date.now();save();return x.need}
+  if(L.type==='buy'){const x=L.cards[cid]||(L.cards[cid]={need:0,have:0});x.need=Math.max(0,x.need+d);x.have=Math.min(x.have,x.need);L.ts=Date.now();save();return x.need}
   let n=(L.cards[cid]||0)+d;
   if(L.type==='deck'&&d>0)n=Math.min(Math.max(maxCopies(BY[cid]),L.cards[cid]||0),n);
   if(L.type==='loop')n=Math.min(n,1);
