@@ -333,3 +333,12 @@ a.pill.tlink{text-decoration:none;border:1px solid var(--accent,#0066CC)}
 .lqcost{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin-top:8px}
 .lqcost button{height:34px;border-radius:9px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.85);color:#1D1D1F;font-weight:600;font-size:14px;padding:0}
 .lqcost button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.bfl{border-radius:14px;background:rgba(var(--panel),.55);margin-bottom:8px;overflow:hidden}
+.bfl summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer}.bfl summary::-webkit-details-marker{display:none}
+.bfl summary img{width:40px;height:56px;object-fit:cover;border-radius:5px;flex:none}
+.bfl summary .mid{flex:1;display:flex;flex-direction:column;min-width:0}.bfl summary b{font-size:16px}.bfl summary small{font-size:13px;opacity:.85}
+.bfl summary i{font-style:normal;opacity:.6;transition:transform .2s}.bfl[open] summary i{transform:rotate(180deg)}
+.bfb{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:10px 12px;border:0;border-top:1px solid rgba(0,0,0,.08);background:transparent;color:inherit;cursor:pointer}
+.bfbh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.bfbh b{font-size:15px}.bfbh small{opacity:.7;font-size:12px;flex:none}
+.bfth{display:flex;gap:4px;overflow:hidden}.bfth img{width:38px;height:53px;object-fit:cover;border-radius:4px;flex:none;background:rgba(0,0,0,.08)}

@@ -241,6 +241,7 @@ document.addEventListener('click',e=>{
   case 'tcgset':{ST.tcgpick=ST.tcgpick||{};if(d.p)ST.tcgpick[d.k]=+d.p;else delete ST.tcgpick[d.k];save();closeSheet('tp');render(true);break}
   case 'prices':closeSheet('pr');loadPrices(id);break;
   case 'bfdecks':bfDecks(id);break;
+  case 'bfback':closeSheet('bfp');bfDecks(id);break;
   case 'bfdeck':closeSheet('bfd');bfPick(d.l,d.d);break;
   case 'bfall':document.querySelectorAll('[data-bf]').forEach(i=>i.checked=true);bfCount();break;
   case 'bfnone':document.querySelectorAll('[data-bf]').forEach(i=>i.checked=false);bfCount();break;
