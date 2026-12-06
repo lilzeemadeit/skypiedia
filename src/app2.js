@@ -120,7 +120,7 @@ function tileHTML2(x){
     <div class="face"><div class="band" style="background:${bandBg(c)}"><span>${c.cost!=null?c.cost:'–'}</span><span>${c.power||''}</span></div>
     <div class="fb"><b>${esc(c.name)}</b><small>${esc(c.types.join(' / '))}</small><p>${esc((c.text||'').replace(/\s*\([^)]*\)/g,''))}</p></div><div class="fid">${c.id}</div></div>
     <img referrerpolicy="no-referrer" loading="lazy" alt="" src="${img(x.v)}" onerror="this.remove()">
-    ${x.vl?`<span class="vtag">${esc(x.vl.split(' · ')[0])}</span>`:''}
+    ${x.vl&&x.vl.split(' · ')[0]==='Leader'?`<span class="vtag">Leader</span>`:''}
     <button class="cplus ${nn?'n':''}" data-act="plus" data-id="${c.id}" data-v="${x.v}" aria-label="Add">${nn||'+'}</button>
     ${w?`<span class="why">${esc(w)}</span>`:''}</div>`}
 
