@@ -103,6 +103,8 @@ document.addEventListener('click',e=>{
   case 'rangedone':{let a0=+$('#r0').value,a1=+$('#r1').value;if(a0>a1)[a0,a1]=[a1,a0];if(d.k==='cost')S.cost=[a0,a1];else S.power=(a0===0&&a1>=13000)?null:[a0,a1];closeSheet('s');refreshSearch();break}
   case 'rangeclear':{if(d.k==='cost')S.cost=[0,10];else S.power=null;closeSheet('s');refreshSearch();break}
   case 'lqfull':addTab(d.l,'full');break;
+  case 'lqart':{LQART=d.v==='1';document.querySelectorAll('[data-act=lqart]').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===LQART));lqPaint(LOOPCUR);break}
+  case 'lqv':{const L=listById(d.l);if(!L)break;const sc=$('#lqbody')?$('#lqbody').closest('.bd'):null,top=sc?sc.scrollTop:0;if(L.type==='buy'){const n=addCard(d.l,d.k,1);toast('Added · '+n+' of this art')}else toggleLoopCard(d.l,baseOf(d.k));lqPaint(d.l);if(sc)sc.scrollTop=top;render(true);break}
   case 'lqcol':{const i=LQCOL.indexOf(d.k);i<0?LQCOL.push(d.k):LQCOL.splice(i,1);$('#lqf').innerHTML=lqFiltHTML();lqPaint(LOOPCUR);break}
   case 'lqcost':{const n=+d.k,i=LQCOST.indexOf(n);i<0?LQCOST.push(n):LQCOST.splice(i,1);$('#lqf').innerHTML=lqFiltHTML();lqPaint(LOOPCUR);break}
   case 'lqleg':{LQALL=d.v==='0';document.querySelectorAll('[data-act=lqleg]').forEach(b=>b.classList.toggle('on',(b.dataset.v==='0')===LQALL));lqPaint(LOOPCUR);break}

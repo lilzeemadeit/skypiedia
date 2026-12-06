@@ -366,3 +366,12 @@ label.bfb{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-to
 .bfck{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:12px;background:var(--accent);color:#fff;font-size:14px;line-height:24px;text-align:center;font-weight:700}
 .bfgs button{width:30px;height:30px}
 .clrow{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.08)}.clrow .seg button{font-size:14px}
+
+.lqarts{padding:10px 0;border-bottom:1px solid rgba(0,0,0,.08)}.lqarts b{font-size:15px}
+.lqstrip{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.lqa{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:3px}.lqa small{font-size:10px;text-align:center;line-height:1.2;opacity:.8}
+.lqai{position:relative;width:72px;padding:0;border:3px solid transparent;border-radius:8px;background:none;line-height:0}
+.lqai img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:5px;background:rgba(0,0,0,.1)}
+.lqa.on .lqai{border-color:var(--accent)}
+.lqap{position:absolute;right:4px;bottom:4px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#fff;color:#1D1D1F;font-size:13px;font-weight:700;line-height:24px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.lqa.on .lqap{background:var(--accent);color:#fff}
