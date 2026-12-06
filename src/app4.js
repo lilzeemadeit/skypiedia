@@ -279,12 +279,12 @@ const EXTRAS_URL='https://raw.githubusercontent.com/lilzeemadeit/skypiedia/main/
 function applyExtras(X){if(!X||!X.x)return;EXRAW=X;
   CARDS.forEach(c=>{if(c.ver.length>VER0[c.id]){c.ver.slice(VER0[c.id]).forEach(v=>{delete VB[v[0]];delete VI[v[0]]});c.ver.length=VER0[c.id]}});
   EXLAB={};EXNAME=X.lab||{};const picked=new Set(Object.values(ST.tcgpick||{}).map(Number));
-  for(const cid in X.x){const c=BY[cid];if(!c)continue;X.x[cid].forEach(([pid,lab,set])=>{if(picked.has(+pid))return;const k=cid+'~t'+pid,v=[k,'TCGplayer',/Promotion/.test(set)?'Promo':set];c.ver.push(v);VB[k]=cid;VI[k]=v;EXLAB[k]=lab})}}
+  for(const cid in X.x){if(!BY[cid])continue;X.x[cid].forEach(([pid,lab])=>{EXLAB[cid+'~t'+pid]=lab})}}
 try{applyExtras(JSON.parse(localStorage.getItem('skypiedia.extras')||'null'))}catch(e){}
 (async()=>{try{const last=+(localStorage.getItem('skypiedia.extras.t')||0);if(EXRAW&&Date.now()-last<6*3600e3)return;
   const r=await fetch(EXTRAS_URL+'?d='+new Date().toISOString().slice(0,13),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   try{localStorage.setItem('skypiedia.extras',JSON.stringify(j));localStorage.setItem('skypiedia.extras.t',String(Date.now()))}catch(e){}
-  const fresh=!EXRAW;applyExtras(j);if(fresh&&!document.querySelector('.sheetbg'))render(true)}catch(e){}})();
+  applyExtras(j)}catch(e){}})();
 go('home');
 
 /* drag to move the theme photo */
