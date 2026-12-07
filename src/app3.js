@@ -64,7 +64,7 @@ function cardPopup(id,v,ctx={}){CURCARD={id,v,ctx};
   ${(()=>{const w=legalWhy(c);return `<div class="${w.ok?'good':'warn'}" style="margin:8px 0">${w.ok?'✓':'✗'} ${esc(w.t)}</div>`})()}
   ${c.text?`<div class="efx">${linkText(c.text)}</div>`:''}${c.trig?`<div class="efx">${linkText(c.trig)}</div>`:''}
   ${c.alias.length?`<div class="hint">Also counts as: ${c.alias.map(esc).join(', ')}</div>`:''}
-  <div class="cell" style="cursor:default"><span>I own</span><span class="v stepper"><button data-act="own" data-id="${id}" data-d="-1">−</button><b id="ownn">${own}</b><button data-act="own" data-id="${id}" data-d="1">+</button></span></div>
+  <div class="efx ownrow"><span>I own</span><span class="v stepper"><button data-act="own" data-id="${id}" data-d="-1">−</button><b id="ownn">${own}</b><button data-act="own" data-id="${id}" data-d="1">+</button></span></div>
   ${tg.length?`<div class="hint mt">Tagged to: ${tg.map(l=>`<a href="#" data-act="leader" data-id="${l}">${esc(BY[l].name)}</a>`).join(', ')}</div>`:''}
   <div class="acts">
     ${c.cat==='Leader'?`<button class="btn" data-act="leader" data-id="${id}">See cards for this Leader</button>`:`<button class="btn" data-act="addlist" data-id="${id}">Add to a list</button><button class="btn sec" data-act="tagleader" data-id="${id}">Tag to a Leader</button>`}
