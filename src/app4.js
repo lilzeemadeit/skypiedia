@@ -228,6 +228,8 @@ document.addEventListener('click',e=>{
   case 'namesave':{const v=$('#nmi').value;closeSheet('name');window._nameCb(v);break}
   case 'confirmgo':closeSheet('confirm');window._cf();break;
   /* deck */
+  case 'dview':ST.deckView=d.v;save();render(true);break;
+  case 'dchk':DCHK=!DCHK;render(true);break;
   case 'dtabsw':DTAB=d.v;render(true);break;
   case 'status':{const l=listById(id);l.status=d.v;l.date=today();l.ts=Date.now();save();closeSheet('menu');render(true);toast(d.v==='completed'?'Marked Completed':'Moved back to Cooking');break}
   case 'inc':case 'dec':{addCard(d.deck,id,a==='inc'?1:-1);render(true);break}

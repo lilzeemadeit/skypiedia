@@ -486,3 +486,14 @@ html.themed :is(.cwadd,.cwb){background:rgba(var(--panelrgb),var(--panelop,.6));
 
 .seg2row{display:flex;gap:8px}.seg2row .seg{flex:1;min-width:0}.seg2row .seg button{font-size:14px;height:36px;padding:0 4px;white-space:nowrap}
 .vlbtn{width:auto;padding:0 16px;flex:none}.vlbtn span{opacity:.75;font-weight:500;margin-left:4px}
+.dchkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.dchk{border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;border:1px solid;white-space:nowrap;background:none}
+.dchk.ok{background:#E9F7EF;border-color:#9AD6B1;color:#1D7F45}.dchk.bad{background:#FFF6E5;border-color:#F2C46D;color:#8A5A00;cursor:pointer}
+.dview{flex:none}.dview button{height:34px;font-size:13px;padding:0 12px}
+.dtgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.dtile{display:flex;flex-direction:column;align-items:center;gap:6px}
+.dtimg{position:relative;border:0;padding:0;background:none;width:100%;aspect-ratio:5/7;border-radius:8px;overflow:hidden}
+.dtimg img{width:100%;height:100%;object-fit:cover;display:block}
+.dtn{position:absolute;right:5px;bottom:5px;min-width:24px;height:24px;border-radius:12px;background:rgba(0,0,0,.72);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.dtst{gap:6px}.dtst button{width:30px;height:30px;font-size:17px}.dtst b{min-width:14px;text-align:center}
+.tabs{flex-shrink:0}.dview button{white-space:nowrap;flex:none}
