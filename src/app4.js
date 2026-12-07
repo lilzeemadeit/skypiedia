@@ -228,13 +228,6 @@ document.addEventListener('click',e=>{
   case 'namesave':{const v=$('#nmi').value;closeSheet('name');window._nameCb(v);break}
   case 'confirmgo':closeSheet('confirm');window._cf();break;
   /* deck */
-  case 'showmiss':{ST.showMiss=!ST.showMiss;save();DOWNED=ST.showMiss?d.deck:null;render(true);break}
-  case 'ownedit':DOWNED=d.deck;render(true);break;
-  case 'ownsave':DOWNED=null;render(true);toast('Saved what you have');break;
-  case 'ownd':{const n=+d.n,h=Math.min(ownedN(id),n),to=Math.max(0,Math.min(n,h+(+d.d)));if(to===h)break;const v=to<n?to:Math.max(n,ownedN(id));if(v)ST.owned[id]=v;else delete ST.owned[id];save();render(true);break}
-  case 'ownall':{const dk=listById(curId());const n=id===dk.leader?1:(dk.cards[id]||0);const h=Math.min(ownedN(id),n);if(h>=n){if(n)delete ST.owned[id]}else ST.owned[id]=Math.max(n,ownedN(id));save();render(true);break}
-  case 'ownbulk':{const dk=listById(d.deck),run=()=>{[[dk.leader,1],...Object.entries(dk.cards)].forEach(([cid,n])=>{if(d.v==='1')ST.owned[cid]=Math.max(n,ownedN(cid));else delete ST.owned[cid]});save();render(true)};
-    if(d.v==='1')run();else confirmSheet('Set every card in this deck to 0 owned? This also clears them from your collection for other decks.',()=>{closeSheet();run()});break}
   case 'dview':ST.deckView=d.v;save();render(true);break;
   case 'dchk':DCHK=!DCHK;render(true);break;
   case 'dtabsw':DTAB=d.v;render(true);break;
