@@ -113,7 +113,7 @@ async function themeSpec(t){
   else if(t.simg){const blob=await (await fetch(t.simg)).blob();const path=`${Date.now()}-p${Math.random().toString(36).slice(2,7)}.jpg`;await refreshAuth();
     const r=await fetch(`${SB_URL}/storage/v1/object/sky-themes/${path}`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+AUTH.access,'Content-Type':'image/jpeg'},body:blob});if(!r.ok)throw new Error('Pop-up photo upload failed');spec.simg=`${SB_URL}/storage/v1/object/public/sky-themes/${path}`}
   if(t.simg){spec.sov=t.sov??.72;spec.spx=t.spx??50;spec.spy=t.spy??50;spec.sblur=t.sblur||0}
-  if(t.sstyle==='overlay'){spec.sstyle='overlay';spec.scol=t.scol||rgbHex(t.panel);spec.sstr=t.sstr??.18}
+  if(t.sstyle==='overlay'){spec.sstyle='overlay';spec.scol=t.scol||rgbHex(t.panel);spec.sstr=t.sstr??.35}
   return spec}
 async function publishTheme(name,updateId){
   const t=customBase();if(!name||!name.trim()){toast('Give it a name first');return}
