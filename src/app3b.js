@@ -58,6 +58,7 @@ async function syncNow(first){
     else if(new Date(cloud.updated_at)>new Date(ST.syncedAt)){Object.assign(ST,cloud.data||{});ST.syncedAt=cloud.updated_at;save0();applyTheme();SYNCMSG='Synced just now'}
     else SYNCMSG='Synced just now';
     try{const a=await sbf('/rest/v1/sky_admins?select=user_id');ISADMIN=a.length>0}catch(e){ISADMIN=false}
+    if(ISADMIN)setTimeout(ensureOgImage,1500);
   }catch(e){SYNCMSG='Couldn’t sync: '+niceErr(e.message);SYNCERR=true}
   BUSY=false;updateChips();const s=document.querySelector('.screen');if(s&&['account','home','lists','settings','theme'].includes(stack[stack.length-1].name))render(true)}
 const save0=()=>{try{localStorage.setItem('skypiedia.v1',JSON.stringify(ST))}catch(e){}};
@@ -82,11 +83,23 @@ async function loadDefaultTheme(){
     if(rows[0]&&rows[0].value&&rows[0].value.spec){const v=rows[0].value;DEFID=v.id||null;DEFTHEME={id:'site',name:v.name||'Site default',...v.spec};try{localStorage.setItem('skypiedia.deftheme',JSON.stringify(DEFTHEME))}catch(e){}
       if(!ST.theme)applyTheme()}
     else{DEFID=null;DEFTHEME=null;try{localStorage.removeItem('skypiedia.deftheme')}catch(e){};if(!ST.theme)applyTheme()}}catch(e){}}
+/* link preview: a 1200x630 picture of the site default background, saved at one fixed address */
+async function makeOgImage(spec,forId){
+  const W=1200,H=630,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const cols=String(spec.bg||'#335').match(/#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)/g)||['#335'];const gr=g.createLinearGradient(0,0,W,H);cols.forEach((x,i)=>gr.addColorStop(cols.length>1?i/(cols.length-1):0,x));g.fillStyle=gr;g.fillRect(0,0,W,H);
+  if(spec.img){await new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const z=spec.zoom||1,k=Math.max(W/im.width,H/im.height)*z,w=im.width*k,h=im.height*k,px=(spec.px??50)/100,py=(spec.py??50)/100;g.drawImage(im,(W-w)*px,(H-h)*py,w,h);ok()};im.onerror=no;im.src=spec.img+(spec.img.includes('?')?'&':'?')+'og=1'})}
+  if(spec.dim){g.fillStyle=`rgba(0,0,0,${spec.dim})`;g.fillRect(0,0,W,H)}
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));await refreshAuth();
+  const r=await fetch(`${SB_URL}/storage/v1/object/sky-themes/og-default.jpg`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+AUTH.access,'Content-Type':'image/jpeg','x-upsert':'true','cache-control':'max-age=300'},body:blob});
+  if(!r.ok)throw new Error('Preview image upload failed');
+  await sbf('/rest/v1/sky_settings?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},json:{key:'og_image',value:{for:forId,at:new Date().toISOString()},updated_at:new Date().toISOString()}})}
+async function ensureOgImage(){if(!ISADMIN||!DEFTHEME)return;try{const r=await sbf('/rest/v1/sky_settings?select=value&key=eq.og_image');const v=r[0]&&r[0].value;if(v&&v.for===DEFID)return;const {id,name,...spec}=DEFTHEME;await makeOgImage(spec,DEFID)}catch(e){}}
 async function setDefaultTheme(dbid){
   const t=DBTHEMES.find(x=>x.dbid===dbid)||THEMES.find(x=>x.id===dbid);if(!t)return;
   const {id,dbid:_d,name,...spec}=t;
   await sbf('/rest/v1/sky_settings?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},json:{key:'default_theme',value:{id:dbid,name,spec},updated_at:new Date().toISOString()}});
-  await loadDefaultTheme();toast('Now the default for everyone');render(true)}
+  await loadDefaultTheme();toast('Now the default for everyone');render(true);
+  try{await makeOgImage(spec,dbid);toast('Default set · link preview updated')}catch(e){toast('Default set · link preview didn’t update ('+e.message+')')}}
 async function themeSpec(t){
   const spec={dim:t.dim,px:t.px??50,py:t.py??50,zoom:t.zoom||1,panel:t.panel,op:t.op,text:t.text,textc:t.textc||null,mutedc:t.mutedc||null,accent:t.accent,bg:(t.img?'#444':t.bg)};
   if(t.img&&/^https?:/.test(t.img))spec.img=t.img;
