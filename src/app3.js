@@ -378,7 +378,7 @@ SCREENS.simple=p=>{
     return `<div class="top"><button class="back" data-act="back">‹</button><h1 style="font-size:22px">${esc(l.name)}</h1><button class="x" data-act="deckmenu2" data-id="${l.id}">⋯</button></div>
     <div class="pad"><div class="hint mt">Cards you want someday.</div>
     ${rows.map(([k])=>{const c=BY[baseOf(k)],vl=verLabel(k);return `<div class="row"><span class="bar" style="background:${HEX[c.col[0]]}"></span><img referrerpolicy="no-referrer" class="thumb" loading="lazy" src="${img(k)}" onerror="this.style.visibility='hidden'" alt=""><div class="mid" data-act="card" data-id="${c.id}" data-v="${k}"><span class="nm">${esc(c.name)}</span><span class="sub">${c.id} · ${c.cat}${vl?' · '+esc(vl):''}</span></div><button class="plus" data-act="rmcard" data-l="${l.id}" data-id="${esc(k)}" aria-label="Remove">×</button></div>`}).join('')||'<div class="empty">Empty so far.</div>'}
-    <div style="height:100px"></div></div><div class="foot"><button class="btn" data-act="addsearch" data-id="${l.id}">Add cards</button></div>`}
+    <div style="height:100px"></div></div><div class="foot"><button class="btn" data-act="loopmore" data-l="${l.id}">＋ Add cards</button></div>`}
   const mode=l.shop?'shop':(p.mode||'view');
   const rows=ent.sort((a,b)=>l.shop?((a[1].have>=a[1].need)-(b[1].have>=b[1].need))||byName(a,b):byName(a,b));
   const left=ent.reduce((s,[k,x])=>s+Math.max(0,x.need-x.have),0),tot=ent.reduce((s,[k,x])=>s+x.need,0);
@@ -521,10 +521,10 @@ function lqOneRow(l,c){const buyL=l.type==='buy',on=!!l.cards[c.id],bq=buyL&&l.c
   return `<div class="lqrow"><img referrerpolicy="no-referrer" loading="lazy" src="${img(c.ver[0][0])}" alt="" onerror="this.style.visibility='hidden'"><span class="mid"><b>${esc(c.name)}</b><span class="hint">${c.id} · ${c.cat}${c.cat==='Leader'?'':' · cost '+(c.cost??'—')}</span></span><button class="av-p ${on&&!buyL?'on':''}" data-act="lqt" data-l="${l.id}" data-id="${c.id}">${buyL?(bq?'＋ ('+bq+')':'＋ Add'):on?'✓ Added':'＋ Add'}</button></div>`}
 function lqArtsRow(l,c){const buyL=l.type==='buy',vs=c.ver.filter((v,i,a)=>a.findIndex(x=>x[0].split('@')[0]===v[0].split('@')[0])===i);
   return `<div class="lqarts"><div class="lqah"><span><b>${esc(c.name)}</b> <span class="hint">${c.id} · ${c.cat}${c.cat==='Leader'?'':' · cost '+(c.cost??'—')} · ${vs.length} art${vs.length===1?'':'s'}</span></span><button class="lqpbtn" data-act="tcgall" data-l="${l.id}" data-id="${c.id}">$ Prices</button></div>
-  <div class="lqstrip">${vs.map(v=>{const k=v[0],q=buyL?(l.cards[k]?l.cards[k].need:0):(l.cards[c.id]&&k===c.ver[0][0]?1:0);
+  <div class="lqstrip">${vs.map(v=>{const k=v[0],q=buyL?(l.cards[k]?l.cards[k].need:0):l.type==='wish'?(l.cards[k]?1:0):(l.cards[c.id]&&k===c.ver[0][0]?1:0);
     return `<div class="lqa ${q?'on':''}"><button class="lqai" data-act="lqv" data-l="${l.id}" data-k="${esc(k)}" aria-label="Add ${esc(c.name)} ${esc(artLabel(k))}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(k)}" alt="" onerror="this.style.visibility='hidden'"><span class="lqap">${q?(buyL?q:'✓'):'＋'}</span></button><small>${esc(artLabel(k))}</small>${(()=>{const pr=priceOf(k);return pr&&pr.m!=null?`<small class="lqpr">${money(pr.m)}</small>`:''})()}</div>`}).join('')}</div></div>`}
 let ADDTAB='quick',LQQ='',FSINIT=false,FSV='build',FSL=null;
-function loopSearch(lid,tab){LOOPCUR=lid;FSL=lid;const l=listById(lid);LQALL=l.type==='buy';LQART=l.type==='buy'||l.type==='wish';LQCOL=[];LQCOST=[];LQQ='';FSINIT=false;FSV='build';BF.stage='builds';
+function loopSearch(lid,tab){LOOPCUR=lid;FSL=lid;const l=listById(lid);LQALL=l.type==='buy'||l.type==='wish';LQART=l.type==='buy'||l.type==='wish';LQCOL=[];LQCOST=[];LQQ='';FSINIT=false;FSV='build';BF.stage='builds';
   const tabs=[['quick','Quick search'],['full','Full search']].concat(l.type==='buy'?[['decks','From decks']]:[]);
   sheet('Add cards to “'+l.name+'”',`<div class="seg addtabs" id="addtabs">${tabs.map(t=>`<button data-act="lqtab" data-l="${lid}" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div id="lqbody"></div>`,'lq');
   addTab(lid,tab||'quick')}
@@ -534,7 +534,7 @@ function addTab(lid,t){ADDTAB=t;document.querySelectorAll('#addtabs button').for
   else{B.innerHTML=BF.stage==='pick'?bfPickHTML(lid):BF.stage==='ov'?bfOvHTML(lid):bfDecksHTML(lid)}}
 /* full search, inside the same window */
 function fsInit(lid){const l=listById(lid),cs=LQCOST.slice().sort((a,b)=>a-b);FSINIT=true;FSV='build';
-  setSearch({addTo:lid,legal:l.type==='buy'?!LQALL:true,versions:l.type==='buy'||l.type==='wish',colors:LQCOL.length?LQCOL.slice():lockCols(lid,null),cost:cs.length?[cs[0],cs[cs.length-1]]:[0,10],q:'',gi:0,groups:[{terms:LQQ.trim()?[{k:'nameinc',v:LQQ.trim()}]:[],mode:'and'}]})}
+  setSearch({addTo:lid,legal:l.type==='buy'||l.type==='wish'?!LQALL:true,versions:l.type==='buy'||l.type==='wish',colors:LQCOL.length?LQCOL.slice():lockCols(lid,null),cost:cs.length?[cs[0],cs[cs.length-1]]:[0,10],q:'',gi:0,groups:[{terms:LQQ.trim()?[{k:'nameinc',v:LQQ.trim()}]:[],mode:'and'}]})}
 function fsBuilder(lid){FSV='build';const B=$('#lqbody');B.innerHTML=`<div id="sbody">${searchBody()}</div><button class="btn mt" id="showbtn" data-act="fsshow" data-l="${lid}">Show ${runSearch(S).length.toLocaleString()} cards</button>`}
 function fsResults(lid){FSV='res';S.tab='all';const B=$('#lqbody');const r=resultsInner();
   B.innerHTML=`<div class="fshead"><button class="link" data-act="fsedit" data-l="${lid}">‹ Edit search</button><span class="hint">${esc(readsAs(S))}</span></div><div class="seg" style="margin:8px 0"><button class="${S.versions?'on':''}" data-act="vers" data-v="1">All versions</button><button class="${S.versions?'':'on'}" data-act="vers" data-v="0">One per card</button></div><div id="fsres"><div id="rows"></div><div class="more" id="more"></div></div>`;

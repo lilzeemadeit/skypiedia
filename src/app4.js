@@ -106,7 +106,7 @@ document.addEventListener('click',e=>{
   case 'lqfull':addTab(d.l,'full');break;
   case 'lqdir':{LQDIR=-LQDIR;A.textContent=lqDirLabel();lqPaint(LOOPCUR);break}
   case 'lqart':{LQART=d.v==='1';document.querySelectorAll('[data-act=lqart]').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===LQART));lqPaint(LOOPCUR);break}
-  case 'lqv':{const L=listById(d.l);if(!L)break;const sc=$('#lqbody')?$('#lqbody').closest('.bd'):null,top=sc?sc.scrollTop:0;if(L.type==='buy'){const n=addCard(d.l,d.k,1);toast('Added · '+n+' of this art')}else toggleLoopCard(d.l,baseOf(d.k));lqPaint(d.l);if(sc)sc.scrollTop=top;render(true);break}
+  case 'lqv':{const L=listById(d.l);if(!L)break;const sc=$('#lqbody')?$('#lqbody').closest('.bd'):null,top=sc?sc.scrollTop:0;if(L.type==='buy'){const n=addCard(d.l,d.k,1);toast('Added · '+n+' of this art')}else if(L.type==='wish'){const on=toggleLoopCard(d.l,d.k);toast(on?'Added to wish list':'Removed from wish list')}else toggleLoopCard(d.l,baseOf(d.k));lqPaint(d.l);if(sc)sc.scrollTop=top;render(true);break}
   case 'lqcol':{const i=LQCOL.indexOf(d.k);i<0?LQCOL.push(d.k):LQCOL.splice(i,1);$('#lqf').innerHTML=lqFiltHTML();lqPaint(LOOPCUR);break}
   case 'lqcost':{const n=+d.k,i=LQCOST.indexOf(n);i<0?LQCOST.push(n):LQCOST.splice(i,1);$('#lqf').innerHTML=lqFiltHTML();lqPaint(LOOPCUR);break}
   case 'lqleg':{LQALL=d.v==='0';document.querySelectorAll('[data-act=lqleg]').forEach(b=>b.classList.toggle('on',(b.dataset.v==='0')===LQALL));lqPaint(LOOPCUR);break}
@@ -156,7 +156,7 @@ document.addEventListener('click',e=>{
   case 'loopt':{const on=toggleLoopCard(d.l,id);if($('#loopgrid'))render(true);loopSheetPaint(id);const cc=CURCARD;if(cc&&cc.id===id){const bt=document.querySelector('.loopbtn');if(bt)bt.innerHTML='🔁 Add to loop'+(loopsWith(id)?' · in '+loopsWith(id):'')}toast(on?'Added to loop':'Removed from loop');break}
   case 'lpcreate':{const nm=(($('#lpname')||{}).value||'').trim();if(!nm){toast('Name the loop first');break}const L=mkList('loop',null,nm);toggleLoopCard(L.id,id,true);loopSheetPaint(id);toast('Created “'+nm+'” and added');break}
   case 'loopmore':loopSearch(d.l);break
-  case 'lqt':{const L=listById(d.l);if(L&&L.type==='buy'){addCard(d.l,id,1);toast('Added · need '+L.cards[id].need)}else toggleLoopCard(d.l,id);lqPaint(d.l);if($('#loopgrid')||$('#buyrows'))render(true);break}
+  case 'lqt':{const L=listById(d.l);if(L&&L.type==='buy'){addCard(d.l,id,1);toast('Added · need '+L.cards[id].need)}else toggleLoopCard(d.l,id);lqPaint(d.l);render(true);break}
   case 'lcard':CARDSEQ=null;cardPopup(id,BY[id].ver[0][0],{});break
   case 'cardnewbuild':newBuildSheet(id);break
   case 'nbcreate':{const L=($('#nbl')||{}).value,nm=(($('#nbn')||{}).value||'').trim();if(!L||!BY[L])break;const nl=mkList('deck',L,nm||autoBuildName(L));addCard(nl.id,id,1);PTGT=nl.id;const cc=CURCARD;closeSheet();toast('Created “'+nl.name+'” with this card');if(cc&&cc.id===id)cardPopup(cc.id,cc.v,cc.ctx);break}
