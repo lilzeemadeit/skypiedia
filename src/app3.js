@@ -572,7 +572,7 @@ function fsInit(lid){const l=listById(lid),cs=LQCOST.slice().sort((a,b)=>a-b);FS
   setSearch({addTo:lid,legal:l.type==='buy'||l.type==='wish'?!LQALL:true,versions:l.type==='buy'||l.type==='wish',colors:LQCOL.length?LQCOL.slice():lockCols(lid,null),cost:cs.length?[cs[0],cs[cs.length-1]]:[0,10],q:'',gi:0,groups:[{terms:LQQ.trim()?[{k:'nameinc',v:LQQ.trim()}]:[],mode:'and'}]})}
 function fsBuilder(lid){FSV='build';const B=$('#lqbody');B.innerHTML=`<div id="sbody">${searchBody()}</div><button class="btn mt" id="showbtn" data-act="fsshow" data-l="${lid}">Show ${runSearch(S).length.toLocaleString()} cards</button>`}
 function fsResults(lid){FSV='res';S.tab='all';const B=$('#lqbody');const r=resultsInner();
-  B.innerHTML=`<div class="fshead"><button class="link" data-act="fsedit" data-l="${lid}">‹ Edit search</button><span class="hint">${esc(readsAs(S))}</span></div><div class="seg" style="margin:8px 0"><button class="${S.versions?'on':''}" data-act="vers" data-v="1">All versions</button><button class="${S.versions?'':'on'}" data-act="vers" data-v="0">One per card</button></div><div id="fsres"><div id="rows"></div><div class="more" id="more"></div></div>`;
+  B.innerHTML=`<div class="fshead"><button class="link" data-act="fsedit" data-l="${lid}">‹ Edit search</button><span class="hint">${esc(readsAs(S))}</span></div><div style="margin:8px 0">${resToggles()}</div><div id="fsres"><div id="rows"></div><div class="more" id="more"></div></div>`;
   SHOWN=60;paintRows($('#fsres'))}
 function lqPaint(lid){
   const l=listById(lid),inp=$('#lqs');if(!l||!inp)return;const q=inp.value.trim(),nq=norm(q),pq=pn(q).trim();

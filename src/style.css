@@ -483,3 +483,5 @@ html.themed :is(.cwadd,.cwb){background:rgba(var(--panelrgb),var(--panelop,.6));
 .cwadd b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}
 .cwadd .pst{gap:6px;flex:none}.cwadd .pst button{width:30px;height:30px;font-size:16px}.cwadd .pst b{font-size:17px;min-width:18px;text-align:center}
 .cardsheet .efx:not(.ownrow),html.themed .cardsheet .efx:not(.ownrow){background:rgba(128,128,128,.07);border:1px solid var(--line,rgba(128,128,128,.25))}
+
+.seg2row{display:flex;gap:8px}.seg2row .seg{flex:1;min-width:0}.seg2row .seg button{font-size:14px;height:36px;padding:0 4px;white-space:nowrap}
