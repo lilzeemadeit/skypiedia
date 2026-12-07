@@ -212,7 +212,8 @@ document.addEventListener('click',e=>{
   case 'inc':case 'dec':{addCard(d.deck,id,a==='inc'?1:-1);render(true);break}
   case 'hand':HAND=shuffleHand(listById(curId()));render(true);break;
   case 'deckmenu':deckMenu(id);break;
-  case 'manage':{const l=listById(id);if(!l)break;const dk=l.type==='deck';
+  case 'gmanage':gManage(d.ids.split(','));break;
+  case 'manage':{closeSheet('gm');const l=listById(id);if(!l)break;const dk=l.type==='deck';
     sheet(esc(l.name),`<div class="acts"><button class="btn sec" data-act="mgrename" data-id="${id}">Rename</button>${dk?`<button class="btn sec" data-act="mgcover" data-id="${id}">Change cover photo</button><button class="btn sec" data-act="mgstatus" data-id="${id}">${l.status==='completed'?'Move back to Cooking':'Mark as Completed'}</button>`:''}<button class="btn sec" data-act="mgdup" data-id="${id}">Duplicate</button><button class="btn sec" data-act="mgarchive" data-id="${id}">Archive</button><button class="btn danger" data-act="mgdel" data-id="${id}">Delete…</button></div>`,'menu');break}
   case 'mgdup':case 'dupit':{closeSheet('menu');const l=listById(id);if(!l)break;const from=a==='dupit';
     const base=l.name.replace(/\s+\d+$/,'');let mx=1;ST.lists.forEach(x=>{const m=x.name.match(/^(.*?)(?:\s+(\d+))?$/);if(m&&m[1]===base)mx=Math.max(mx,m[2]?+m[2]:1)});

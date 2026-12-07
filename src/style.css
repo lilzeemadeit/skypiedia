@@ -416,3 +416,7 @@ label.bfb{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-to
 .artst{display:block;margin-top:6px;font-size:11px;opacity:.85}.artst .link{font-size:11px;padding:0}
 .tpnew{border:2px dashed var(--accent)!important;justify-content:center;align-items:center;text-align:center;min-height:120px}.tpplus{font-size:30px;color:var(--accent);line-height:1}
 .artrow .artbtns{display:flex;flex-direction:column;gap:6px;flex:none}.artrow .thumb{width:44px;height:62px}
+
+.ghead{position:relative}
+.ghead .gmg{margin-left:auto;flex:none;height:38px;padding:0 16px;border-radius:19px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.18);color:inherit;font-weight:700;font-size:15px}
+.gmrow{border-top:0;border-bottom:1px solid rgba(0,0,0,.08)}
