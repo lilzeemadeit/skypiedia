@@ -201,6 +201,10 @@ document.addEventListener('click',e=>{
   case 'pubsave':publishTheme(($('#pubname')||{}).value,customBase().srcDb).catch(e=>toast(niceErr(e.message)));break
   case 'editdb':editDbTheme(id);break
   case 'publish':publishTheme(($('#pubname')||{}).value).catch(e=>toast(niceErr(e.message)));break
+  case 'thedit':{closeSheet();const b=document.createElement('button');b.dataset.act='editdb';b.dataset.id=id;b.hidden=true;document.body.appendChild(b);b.click();b.remove();break}
+  case 'thmanage':themeManager();break;
+  case 'threname':{const t=DBTHEMES.find(x=>x.dbid===id);if(!t)break;nameSheet('Rename theme','Theme name',t.name,async n=>{n=n.trim().slice(0,40);if(!n)return;try{await sbf('/rest/v1/sky_themes?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},json:{name:n}});await loadDbThemes();if(DEFID===id)await setDefaultTheme(id);toast('Renamed');render(true);themeManager()}catch(e){toast(niceErr(e.message))}});break}
+  case 'thdel':{const t=DBTHEMES.find(x=>x.dbid===id);if(!t)break;if(DEFID===id){toast('That’s the default. Make another theme the default first.');break}confirmSheet('Delete “'+t.name+'” for everyone?',async()=>{closeSheet();try{await deleteTheme(id);if(ST.theme&&ST.theme.dbid===id){delete ST.theme;save();applyTheme()}render(true);if(DBTHEMES.length)themeManager()}catch(e){toast(niceErr(e.message))}});break}
   case 'deltheme':deleteTheme(id).catch(e=>toast(niceErr(e.message)));break
   case 'setdefault':setDefaultTheme(id).catch(e=>toast(niceErr(e.message)));break
   case 'pickthemeid':{if(id==='sitedefault'){delete ST.theme;save();applyTheme();render(true);break}if(id==='custom'){const t=customBase();ST.myTheme=t;setTheme(t)}else setTheme([...THEMES,...DBTHEMES].find(x=>x.id===id));render(true);break}
