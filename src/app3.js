@@ -156,11 +156,10 @@ SCREENS.lists=()=>{
   ${LV==='other'?`<div class="chips">${chip('all','All')}${chip('loop','Loops')}${chip('wish','Wish lists')}</div>`:''}${sub}
   <div class="pad" style="padding-bottom:30px">${body}${arch&&LV==='decks'?`<div class="cell mt" data-act="archive"><span>Archive</span><span class="v">${arch} ›</span></div>`:''}</div>`};
 SCREENS.archive=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Archive</h1></div><div class="pad mt">${ST.lists.filter(l=>l.archived).map(l=>`<div class="lrow"><span class="mid"><b>${esc(l.name)}</b></span><button class="btn small sec" data-act="unarchive" data-id="${l.id}">Restore</button><button class="btn small danger" data-act="del" data-id="${l.id}">Delete</button></div>`).join('')||'<div class="empty">Nothing archived.</div>'}</div>`;
-SCREENS.new=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>New list</h1></div><div class="pad mt" style="display:flex;flex-direction:column;gap:12px">
+SCREENS.new=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Create new</h1></div><div class="pad newc">
   <button class="big s" data-act="mk" data-t="deck"><span class="ic">🃏</span><span><b>Deck build</b><small>Pick a Leader, build 50 cards</small></span></button>
-  <button class="big s" data-act="mk" data-t="loop"><span class="ic">🔁</span><span><b>Loop</b><small>A combo or infinite you want to remember</small></span></button>
-  <button class="big s" data-act="mk" data-t="buy"><span class="ic">🛒</span><span><b>Buy list</b><small>Cards you need to get</small></span></button>
-  <button class="big s" data-act="mk" data-t="wish"><span class="ic">✨</span><span><b>Wish list</b><small>Cards you want someday</small></span></button></div>`;
+  <button class="big s" data-act="mkll"><span class="ic">🔁</span><span><b>Lists &amp; loops</b><small>A loop (combo to remember) or a wish list</small></span></button>
+  <button class="big s" data-act="mk" data-t="buy"><span class="ic">🛒</span><span><b>Buy list</b><small>Cards you need to get</small></span></button></div>`;
 function mkList(type,leader,name){
   const l={id:uid(),type,name:name||'Untitled',cards:{},ts:Date.now(),date:today()};
   if(type==='deck'){l.leader=leader;l.status='cooking';l.name=name||BY[leader].name+' build'}

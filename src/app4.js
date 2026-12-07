@@ -71,6 +71,8 @@ document.addEventListener('click',e=>{
   case 'closesheet':{const all=document.querySelectorAll('.sheetbg');if(all.length)all[all.length-1].remove();break}
   case 'settings':go('settings');break;
   case 'new':go('new');break;
+  case 'mkll':sheet('Lists & loops',`<div class="newc2"><button class="big s" data-act="mkll2" data-t="loop"><span class="ic">🔁</span><span><b>Loop</b><small>A combo or infinite you want to remember</small></span></button><button class="big s" data-act="mkll2" data-t="wish"><span class="ic">✨</span><span><b>Wish list</b><small>Cards you want someday</small></span></button></div>`,'mkll');break;
+  case 'mkll2':{closeSheet('mkll');const b=document.createElement('button');b.dataset.act='mk';b.dataset.t=d.t;b.hidden=true;document.body.appendChild(b);b.click();b.remove();break}
   case 'lists':LV='decks';LT='deck';go('lists');break;
   case 'lview':LV=d.v;LT=d.v==='decks'?'deck':d.v==='buy'?'buy':'all';render();break;
   case 'otherlists':LV='other';LT='all';go('lists');break;
