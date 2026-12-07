@@ -25,9 +25,10 @@ const lockCols=(addTo,tagTo)=>{const l=addTo&&listById(addTo);if(l&&l.type==='de
 function setSearch(extra){S=Object.assign(newS(),extra||{})}
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.dataset.col){const cb=customBase(),v=t.value,k=t.dataset.col;setTheme(ST.myTheme={...cb,id:'custom',...(k==='panel'?{panel:hexRgb(v)}:k==='textc'?{textc:v}:k==='mutedc'?{mutedc:v}:{accent:v})});return}
+  if(t.dataset.col){const cb=customBase(),v=t.value,k=t.dataset.col;setTheme(ST.myTheme={...cb,id:'custom',...(k==='panel'?{panel:hexRgb(v)}:k==='textc'?{textc:v}:k==='mutedc'?{mutedc:v}:k==='scol'?{scol:v}:{accent:v})});return}
   if(t.dataset.th==='zoom'){const cb=customBase();const z=+t.value/100;setTheme(ST.myTheme={...cb,zoom:z,id:'custom'});const cl=document.querySelector('.crop .cl');if(cl)cl.style.setProperty('--zoom',z);return}
   if(t.dataset.th){const v=+t.value/100;const cb=customBase();if(t.dataset.th==='shade'){const s=+t.value;setTheme(ST.myTheme={...cb,panel:`${s},${s},${s}`,id:'custom'});return}
+  if(t.dataset.th==='sstr'){setTheme(ST.myTheme={...cb,sstr:v,id:'custom'});return}
   if(t.dataset.th==='sblur'){setTheme(ST.myTheme={...cb,sblur:+t.value,id:'custom'});return}
   if(t.dataset.th==='sov'){setTheme(ST.myTheme={...cb,sov:v,id:'custom'});const pv=document.querySelector('.spv');if(pv)pv.style.setProperty('--sheetov',v);return}
   if(t.dataset.th==='dim')setTheme(ST.myTheme={...cb,dim:v,id:'custom'});else setTheme(ST.myTheme={...cb,op:v,id:'custom'});return}
@@ -67,6 +68,7 @@ document.addEventListener('click',e=>{
   if(a!=='leader'||A.tagName!=='A'){} if(A.tagName==='A'&&A.getAttribute('href')==='#')e.preventDefault();
   switch(a){
   case 'back':back();break;
+  case 'sstyle':{const cb=customBase();updateCustom({...cb,sstyle:d.v==='overlay'?'overlay':'behind',...(d.v==='overlay'&&!cb.scol?{scol:rgbHex(cb.panel)}:{})});break}
   case 'srm':{const cb=customBase();const {simg,sov,...rest}=cb;updateCustom({...rest,simg:null});break}
   case 'closesheet':{const all=document.querySelectorAll('.sheetbg');if(all.length)all[all.length-1].remove();break}
   case 'settings':go('settings');break;
