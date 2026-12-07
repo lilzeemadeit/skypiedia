@@ -498,3 +498,15 @@ html.themed :is(.cwadd,.cwb){background:rgba(var(--panelrgb),var(--panelop,.6));
 .dtst{gap:6px}.dtst button{width:30px;height:30px;font-size:17px}.dtst b{min-width:14px;text-align:center}
 .tabs{flex-shrink:0}.dview button{white-space:nowrap;flex:none}
 .dtlead{height:30px;display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--muted,#6E6E73)}
+
+.hvrow .mid{min-width:0}.hvneed{font-weight:600;color:var(--accent)}
+.hvbox{display:flex;align-items:center;gap:5px;flex:none}.hvbox span{font-size:13px;color:var(--muted,#6E6E73);margin-right:2px}
+.hvbox button{width:32px;height:32px;border-radius:16px;border:1px solid #D2D2D7;background:#fff;font-size:17px;padding:0;color:inherit}
+html.themed .hvbox button{background:rgba(var(--panelrgb),1);border-color:var(--line);color:var(--text)}
+.hvbox input{width:42px;height:34px;border-radius:8px;border:1px solid #D2D2D7;text-align:center;font-size:16px;font-weight:600;background:#fff;color:#1D1D1F;-moz-appearance:textfield}
+.hvbox input::-webkit-outer-spin-button,.hvbox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.hvsum{text-align:center;font-size:14px;margin-bottom:8px}
+.unst{color:#D9822B}.unsdot{display:inline-flex;width:18px;height:18px;border-radius:9px;background:#D9822B;color:#fff;font-size:12px;align-items:center;justify-content:center;margin-left:4px}
+.lkban{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13px;padding:8px 12px;border-radius:12px;background:rgba(128,128,128,.12)}.lkban .link{padding:0;font-size:13px;flex:none}
+.acts2 .btn{white-space:nowrap;padding-left:6px;padding-right:6px}
+html.themed .hvbox input,.hvbox input{background:#fff;color:#1D1D1F;-webkit-text-fill-color:#1D1D1F;opacity:1}

@@ -16,6 +16,7 @@ function skull(cols,size=44){
   return `<img class="jolly" alt="" aria-hidden="true" width="${size}" height="${size}" src="${jollyCache.get(key)}">`}
 function render(keep){
   if(typeof applyArts==='function')applyArts();
+  if(typeof syncAllLinked==='function')syncAllLinked();
   const t=stack[stack.length-1];const old=$('.screen',app());const sc=keep&&old?old.scrollTop:0;
   const scr=document.createElement('div');scr.className='screen';
   const f=SCREENS[t.name];scr.innerHTML=(t.name==='home'?'':'<button class="homelink" data-act="gohome" aria-label="Home"><span>⌂</span> Skypiedia</button>')+f(t.p);
