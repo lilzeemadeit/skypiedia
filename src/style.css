@@ -420,3 +420,8 @@ label.bfb{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-to
 .ghead{position:relative}
 .ghead .gmg{margin-left:auto;flex:none;height:38px;padding:0 16px;border-radius:19px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.18);color:inherit;font-weight:700;font-size:15px}
 .gmrow{border-top:0;border-bottom:1px solid rgba(0,0,0,.08)}
+
+.lrow .mng.bed,.lrow .mng.bvw{min-width:72px;height:40px;padding:0 16px;font-size:15px}
+.lrow .mng.bvw{background:var(--accent);border-color:var(--accent);color:#fff}
+.lrow .mng.bed{margin-right:8px}
+.lrow .mng.bed{margin-left:auto;margin-right:0}.lrow .mng.bvw{margin-left:8px}
