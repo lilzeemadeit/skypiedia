@@ -1,6 +1,6 @@
 /* Events + init */
 function updateCount(){const n=runSearch(S).length;const c=$('#count');if(c)c.textContent=n.toLocaleString()+' cards match';const b=$('#showbtn');if(b)b.textContent='Show '+n.toLocaleString()+' cards'}
-function hvSum(){const e=document.getElementById('hvsum');if(!e||!HD)return;const dk=listById(HD.deck);const k=deckRows(dk).reduce((a,[cid,n])=>a+Math.max(0,n-(HD.v[cid]||0)),0);e.innerHTML=k?`You’ll buy <b>${k}</b> card${k===1?'':'s'}`:'You have everything'}
+function hvSum(){return;const e=document.getElementById('hvsum');if(!e||!HD)return;const dk=listById(HD.deck);const k=deckRows(dk).reduce((a,[cid,n])=>a+Math.max(0,n-(HD.v[cid]||0)),0);e.innerHTML=k?`You’ll buy <b>${k}</b> card${k===1?'':'s'}`:'You have everything'}
 function refreshSearch(focus){
   const sb=$('#sbody');if(sb)sb.innerHTML=searchBody();
   const eb=$('#ebody');if(eb)eb.innerHTML=searchBody().replace(/<div class="hint mt" id="count">.*?<\/div>/,'');
@@ -33,7 +33,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.th==='sblur'){setTheme(ST.myTheme={...cb,sblur:+t.value,id:'custom'});return}
   if(t.dataset.th==='sov'){setTheme(ST.myTheme={...cb,sov:v,id:'custom'});const pv=document.querySelector('.spv');if(pv)pv.style.setProperty('--sheetov',v);return}
   if(t.dataset.th==='dim')setTheme(ST.myTheme={...cb,dim:v,id:'custom'});else setTheme(ST.myTheme={...cb,op:v,id:'custom'});return}
-  if(t.dataset.in==='hv'&&HD){const n=+t.dataset.n,v=Math.max(0,Math.min(n,parseInt(t.value)||0));if(t.value!==''&&String(v)!==t.value)t.value=v;HD.v[t.dataset.id]=v;const e2=document.querySelector(`[data-hvn="${t.dataset.id}"]`);if(e2)e2.textContent=v>=n?'✓ Have all':'Buy '+(n-v);hvSum();return}
+  if(t.dataset.in==='hv'&&HD){const n=+t.dataset.n,v=Math.max(0,Math.min(99,parseInt(t.value)||0));if(t.value!==''&&String(v)!==t.value)t.value=v;HD.v[t.dataset.id]=v;const e2=document.querySelector(`[data-hvn="${t.dataset.id}"]`);if(e2)e2.textContent=v>=n?'✓ Enough':'Short '+(n-v);return}
   if(t.dataset.in==='q'){S.q=t.value;S.gi=+t.dataset.g;const el=document.querySelector(`[data-sug="${S.gi}"]`);if(el)el.innerHTML=sugHTML(S.q,S.gi)}
   else if(t.dataset.in==='nameq'){S.nameQ=t.value;updateCount()}
   else if(t.id==='lq')paintLeaders(t.value);
@@ -231,13 +231,14 @@ document.addEventListener('click',e=>{
   case 'confirmgo':closeSheet('confirm');window._cf();break;
   /* deck */
   case 'buyhave':{closeSheet('menu');HD=null;go('buyhave',{id});break}
-  case 'hvd':{const n=+d.n,v=Math.max(0,Math.min(n,(HD.v[id]||0)+(+d.d)));HD.v[id]=v;render(true);break}
+  case 'hvd':{const v=Math.max(0,Math.min(99,(HD.v[id]||0)+(+d.d)));HD.v[id]=v;render(true);break}
   case 'hvback':HD=null;back();break;
-  case 'hvview':HD=null;go('simple',{id},true);break;
-  case 'lkdeck':{const i=stack.map((x,j)=>x.name==='deck'&&x.p.id===id?j:-1).filter(j=>j>=0).pop();if(i!=null&&i>=0){stack.length=i+1;render()}else openList(id);break}
-  case 'hvsave':{const dk=listById(id);let L=linkedBuy(id);const fresh=!L;if(!L){L=mkList('buy',null,'Buy: '+dk.name);L.from=id;L.link=1}
-    L.own={};L.snap={};deckRows(dk).forEach(([cid,n])=>{L.snap[cid]=n;const h=Math.min(HD.v[cid]||0,n);if(h)L.own[cid]=h});syncLinked(L);L.ts=Date.now();save();HD=null;
-    const k=Object.values(L.cards).reduce((a,x)=>a+x.need,0);go('simple',{id:L.id},true);toast(fresh?(k?'Buy list made · '+k+' to buy':'You have every card · list is empty'):'Buy list updated');break}
+  case 'mkbuy':mkBuySheet();break;
+  case 'mkbuyd':closeSheet('mkb');mkBuySheet('decks');break;
+  case 'mkbuye':{closeSheet('mkb');const b=document.createElement('button');b.dataset.act='mk';b.dataset.t='buy';b.hidden=true;document.body.appendChild(b);b.click();b.remove();break}
+  case 'mkbuyp':{closeSheet('mkbd');const had=linkedBuy(id);const L=mkLinked(id);go('simple',{id:L.id});if(!had)toast('Buy list made');break}
+  case 'lkdeck':{closeSheet('menu');const i=stack.map((x,j)=>x.name==='deck'&&x.p.id===id?j:-1).filter(j=>j>=0).pop();if(i!=null&&i>=0){stack.length=i+1;render()}else openList(id);break}
+  case 'hvsave':{const dk=listById(id);dk.haveSnap={};deckRows(dk).forEach(([cid,n])=>{dk.haveSnap[cid]=n;const v=HD.v[cid]||0;if(v)ST.owned[cid]=v;else delete ST.owned[cid]});dk.ts=Date.now();save();HD=null;back();toast('Saved cards you have');break}
   case 'dview':ST.deckView=d.v;save();render(true);break;
   case 'dchk':DCHK=!DCHK;render(true);break;
   case 'dtabsw':DTAB=d.v;render(true);break;
@@ -247,7 +248,7 @@ document.addEventListener('click',e=>{
   case 'deckmenu':deckMenu(id);break;
   case 'gmanage':gManage(d.ids.split(','));break;
   case 'manage':{closeSheet('gm');const l=listById(id);if(!l)break;const dk=l.type==='deck';
-    sheet(esc(l.name),`<div class="acts"><button class="btn sec" data-act="mgrename" data-id="${id}">Rename</button>${dk?`<button class="btn sec" data-act="mgcover" data-id="${id}">Change cover photo</button><button class="btn sec" data-act="mgstatus" data-id="${id}">${l.status==='completed'?'Move back to Cooking':'Mark as Completed'}</button>`:''}<button class="btn sec" data-act="mgdup" data-id="${id}">Duplicate</button><button class="btn sec" data-act="mgarchive" data-id="${id}">Archive</button><button class="btn danger" data-act="mgdel" data-id="${id}">Delete…</button></div>`,'menu');break}
+    sheet(esc(l.name),`<div class="acts"><button class="btn sec" data-act="mgrename" data-id="${id}">Rename</button>${dk?`<button class="btn sec" data-act="mgcover" data-id="${id}">Change cover photo</button><button class="btn sec" data-act="mgstatus" data-id="${id}">${l.status==='completed'?'Move back to Cooking':'Mark as Completed'}</button>`:''}${l.type==='buy'&&l.link&&listById(l.from)?`<button class="btn sec" data-act="lkdeck" data-id="${l.from}">Open the deck</button><button class="btn sec" data-act="buyhave" data-id="${l.from}">📦 Cards I have</button>`:l.type==='buy'?`<button class="btn sec" data-act="bopen" data-id="${id}" data-v="edit">Edit list</button><button class="btn sec" data-act="mgdup" data-id="${id}">Duplicate</button>`:`<button class="btn sec" data-act="mgdup" data-id="${id}">Duplicate</button>`}<button class="btn sec" data-act="mgarchive" data-id="${id}">Archive</button><button class="btn danger" data-act="mgdel" data-id="${id}">Delete…</button></div>`,'menu');break}
   case 'mgdup':case 'dupit':{closeSheet('menu');const l=listById(id);if(!l)break;const from=a==='dupit';
     const base=l.name.replace(/\s+\d+$/,'');let mx=1;ST.lists.forEach(x=>{const m=x.name.match(/^(.*?)(?:\s+(\d+))?$/);if(m&&m[1]===base)mx=Math.max(mx,m[2]?+m[2]:1)});
     nameSheet('Name the copy','Name',base+' '+(mx+1),n=>{const c=JSON.parse(JSON.stringify(l));c.id=uid();c.name=n.trim()||base+' '+(mx+1);c.ts=Date.now();c.date=today();c.archived=false;if(c.type==='deck')c.status='cooking';ST.lists.push(c);save();toast('Copied — “'+c.name+'”');if(from){DTAB='cards';HAND=null;go('deck',{id:c.id})}else render(true)});break}
@@ -268,16 +269,16 @@ document.addEventListener('click',e=>{
   case 'copylist':{closeSheet('menu');exportSheet(id,'sim');break}
   case 'copylist_old':{closeSheet('menu');const t=exportText(listById(id));sheet('Deck list',`<textarea id="exp" readonly style="width:100%;height:220px;border:1px solid #D2D2D7;border-radius:12px;padding:10px;font:14px ui-monospace,Menlo,monospace">${esc(t)}</textarea><button class="btn mt" data-act="docopy">Copy</button><div class="hint mt">Format: count x card number, Leader first.</div>`,'exp');break}
   case 'docopy':{const t=$('#exp');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}toast('Copied');break}
-  case 'buyfrom':{closeSheet('menu');HD=null;go('buyhave',{id});break}
+  case 'buyfrom':{closeSheet('menu');const had=linkedBuy(id);const L=mkLinked(id);go('simple',{id:L.id});if(!had)toast('Buy list made');break}
   case 'have':{const l=listById(d.l);const x=l.cards[id];if(!x)break;x.have=Math.max(0,Math.min(x.need,x.have+(+d.d)));l.ts=Date.now();save();render(true);break}
   case 'bneed':{const l=listById(d.l);const x=l.cards[id];if(!x)break;x.need=Math.max(0,x.need+(+d.d));x.have=Math.min(x.have,x.need);l.ts=Date.now();save();render(true);break}
   case 'bchk':{const l=listById(d.l);const x=l.cards[id];if(!x)break;x.have=x.have>=x.need?0:x.need;l.ts=Date.now();save();render(true);break}
   case 'shopon':{const l=listById(id);l.shop=true;save();render();sheet('Update TCGplayer prices?',`<div class="hint">Pulls the TCGplayer market price for every card on this list, with a link to each card’s TCGplayer page. TCGplayer prices are refreshed once a day.</div><div class="acts2 mt"><button class="btn sec" data-act="closesheet">Not now</button><button class="btn" data-act="prices" data-id="${id}">Update prices</button></div>`,'pr');break}
   case 'shopoff':{const l=listById(id);const f=Object.values(l.cards).reduce((s,x)=>s+(x.have||0),0);if(!f){l.shop=false;save();render();break}
     sheet('Update your list?',`<div class="hint">You found ${f} card${f===1?'':'s'}. Update the list to take ${f===1?'it':'them'} off what you still need to buy?</div><label class="bfrow" style="border:0"><input type="checkbox" id="upown"><span class="mid"><b>Also add to my collection</b><span class="hint">Counts them as cards you own</span></span></label><div class="acts mt"><button class="btn" data-act="shopupd" data-id="${id}">Update list</button><button class="btn sec" data-act="shopkeep" data-id="${id}">Keep found counts for later</button><button class="btn line" data-act="closesheet">Stay in shop mode</button></div>`,'upd');break}
-  case 'shopupd':{const l=listById(id),own=$('#upown')&&$('#upown').checked;let n=0,gone=0;if(l.link){l.own=l.own||{};Object.entries(l.cards).forEach(([k,x])=>{if(!x.have)return;n+=x.have;const b=baseOf(k);if(own)ST.owned[b]=(ST.owned[b]||0)+x.have;l.own[b]=(l.own[b]||0)+x.have;if((l.snap||{})[b]==null)l.snap[b]=x.of;x.have=0});const before=Object.keys(l.cards).length;syncLinked(l);gone=before-Object.keys(l.cards).length;l.shop=false;l.ts=Date.now();save();closeSheet('upd');render();toast('List updated · '+n+' found'+(gone?' · '+gone+' card'+(gone===1?'':'s')+' done':''));break}
+  case 'shopupd':{const l=listById(id),own=$('#upown')&&$('#upown').checked;let n=0,gone=0;if(l.link){Object.entries(l.cards).forEach(([k,x])=>{if(!x.have)return;n+=x.have;const b=baseOf(k);ST.owned[b]=(ST.owned[b]||0)+x.have;x.have=0});const before=Object.keys(l.cards).length;syncLinked(l);gone=before-Object.keys(l.cards).length;l.shop=false;l.ts=Date.now();save();closeSheet('upd');render();toast('List updated · '+n+' found'+(gone?' · '+gone+' card'+(gone===1?'':'s')+' done':''));break}
     Object.entries(l.cards).forEach(([k,x])=>{if(!x.have)return;n+=x.have;if(own){const b=baseOf(k);ST.owned[b]=(ST.owned[b]||0)+x.have}x.need=Math.max(0,x.need-x.have);x.have=0;if(!x.need){delete l.cards[k];gone++}});l.shop=false;l.ts=Date.now();save();closeSheet('upd');render();toast('List updated · '+n+' found'+(gone?' · '+gone+' card'+(gone===1?'':'s')+' done':''));break}
-  case 'bopen':{const t=stack[stack.length-1];if(t.name==='simple'&&t.p.id===id){t.p.mode=d.v;render()}else go('simple',{id,mode:d.v});break}
+  case 'bopen':{closeSheet('menu');const t=stack[stack.length-1];if(t.name==='simple'&&t.p.id===id){t.p.mode=d.v;render()}else go('simple',{id,mode:d.v});break}
   case 'shopkeep':{const l=listById(id);l.shop=false;save();closeSheet('upd');render();break}
   case 'tcgloadq':{A.remove();loadPrices(d.l).then(()=>{if($('#lqr'))lqPaint(LOOPCUR)});break}
   case 'artadd':{const cid=d.c,pid=+d.p;addArt(cid,pid,d.lab||'',d.set||'').then(()=>{tcgAllSheet(cid,d.l||null);if($('#lqr'))lqPaint(LOOPCUR);render(true)});break}
