@@ -310,7 +310,16 @@ try{applyExtras(JSON.parse(localStorage.getItem('skypiedia.extras')||'null'))}ca
   const r=await fetch(EXTRAS_URL+'?d='+new Date().toISOString().slice(0,13),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   try{localStorage.setItem('skypiedia.extras',JSON.stringify(j));localStorage.setItem('skypiedia.extras.t',String(Date.now()))}catch(e){}
   applyExtras(j)}catch(e){}})();
-go('home');
+/* remember where you are in this tab, so a refresh brings you back to the same screen */
+function saveNav(){try{const sc=$('.screen',app());sessionStorage.setItem('skypiedia.nav',JSON.stringify({stack,S,ptgt:PTGT,sc:sc?sc.scrollTop:0,shown:SHOWN,t:Date.now()}))}catch(e){}}
+window.addEventListener('pagehide',saveNav);window.addEventListener('beforeunload',saveNav);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNav()});
+(()=>{let n=null;try{n=JSON.parse(sessionStorage.getItem('skypiedia.nav')||'null')}catch(e){}
+  const ok=e=>e&&SCREENS[e.name]&&(!e.p||!e.p.id||listById(e.p.id)||BY[e.p.id]);
+  if(n&&Array.isArray(n.stack)&&n.stack.length>1){const keep=[];for(const e of n.stack){if(!ok(e))break;keep.push(e)}
+    if(keep.length>1){try{stack.push(...keep);if(n.S)S=n.S;if(n.ptgt&&listById(n.ptgt))PTGT=n.ptgt;render();
+      if(n.shown&&typeof paintRows==='function'&&n.shown>SHOWN&&$('#rows')){SHOWN=n.shown;paintRows($('.screen',app()))}
+      if(n.sc)[60,250,600,1200].forEach(ms=>setTimeout(()=>{const sc=$('.screen',app());if(sc&&Math.abs(sc.scrollTop-n.sc)>4)sc.scrollTop=n.sc},ms));return}catch(e){stack.length=0}}}
+  go('home')})();
 
 /* drag to move the theme photo */
 let CROP=null;
