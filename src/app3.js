@@ -444,6 +444,7 @@ function applyTheme(t){
   const bg=t.img?`url(${t.img})`:t.bg;
   s.setProperty('--bgimg',bg);s.setProperty('--bgpos',`${t.px??50}% ${t.py??50}%`);s.setProperty('--zoom',t.zoom||1);s.setProperty('--dim',t.dim||0);s.setProperty('--panelrgb',t.panel);s.setProperty('--panelop',t.op);s.setProperty('--accent',t.accent||'#0066CC');
   s.setProperty('--text',t.textc||(t.text==='light'?'#F5F5F7':'#1D1D1F'));s.setProperty('--muted',t.mutedc||(t.textc?'color-mix(in srgb,'+t.textc+' 72%,transparent)':(t.text==='light'?'#C7C7CC':'#6E6E73')));s.setProperty('--line',t.text==='light'?'rgba(255,255,255,.22)':'rgba(0,0,0,.12)');
+  h.classList.toggle('sheetimg',!t.plain&&!!t.simg);if(t.simg){s.setProperty('--simg',`url(${t.simg})`);s.setProperty('--sheetov',t.sov??.72)}
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t.plain?'#ffffff':(t.text==='light'?'#111111':'#ffffff')}
 function setTheme(t){ST.theme=t;save();applyTheme(t)}
 const swatchBg=t=>t.img?`url(${t.img}) ${t.px??50}% ${t.py??50}%/cover`:t.bg;
@@ -460,6 +461,10 @@ SCREENS.theme=()=>{
   <div class="lbl">Photo dimming</div><input type="range" min="0" max="80" value="${Math.round((c.dim||0)*100)}" data-th="dim">
   <div class="lbl">Box color</div><div class="cpick"><input type="color" value="${rgbHex(c.panel)}" data-col="panel"><span>The boxes behind your text</span></div>
   <div class="lbl">Box see-through</div><input type="range" min="30" max="100" value="${Math.round((c.op||.6)*100)}" data-th="op"><div class="hint">Lower = more of your photo shows through the boxes.</div>
+  <div class="lbl">Pop-up background</div><div class="hint">A photo behind pop-up windows like Add cards, Edit search and card options.</div>
+  ${c.simg?`<div class="spv" style="--simg:url(${c.simg});--sheetov:${c.sov??.72};--panelrgb:${c.panel}"><b>Add cards</b><span>Preview</span></div>`:''}
+  <div class="acts2 mt"><label class="btn sec" style="cursor:pointer;display:flex;align-items:center;justify-content:center">${c.simg?'Change photo':'Choose a photo'}<input type="file" accept="image/*" data-in="sfile" style="display:none"></label>${c.simg?'<button class="btn line" data-act="srm">Remove</button>':''}</div>
+  ${c.simg?`<div class="lbl">Pop-up photo fade</div><input type="range" min="20" max="95" value="${Math.round((c.sov??.72)*100)}" data-th="sov"><div class="hint">Higher = easier to read, lower = more photo.</div>`:''}
   <div class="lbl">Text style</div><div class="seg"><button class="${c.text==='dark'?'on':''}" data-act="ttext" data-v="dark">Dark text</button><button class="${c.text==='light'?'on':''}" data-act="ttext" data-v="light">Light text</button></div><div class="hint">A quick start. Fine-tune with the colors below.</div>
   <div class="lbl">Main text</div><div class="cpick"><input type="color" value="${c.textc||(c.text==='light'?'#F5F5F7':'#1D1D1F')}" data-col="textc"><span>Titles, names and card text</span></div>
   <div class="lbl">Secondary text</div><div class="cpick"><input type="color" value="${c.mutedc||(c.text==='light'?'#C7C7CC':'#6E6E73')}" data-col="mutedc"><span>Small labels, hints and counts</span></div><button class="link" data-act="tmuted0" style="padding:4px 0">Match main text automatically</button><div></div>
@@ -469,9 +474,9 @@ const rgbHex=p=>'#'+(p||'20,20,24').split(',').map(n=>(+n).toString(16).padStart
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
 function customBase(){return ST.myTheme||{id:'custom',name:'My theme',bg:'#444',dim:.25,panel:'20,20,24',op:.6,text:'light',accent:'#0066CC'}}
 function updateCustom(patch){const t={...customBase(),...patch,id:'custom'};ST.myTheme=t;setTheme(t);const keep=$('.screen',app()).scrollTop;render();$('.screen',app()).scrollTop=keep}
-function photoToTheme(file){
+function photoToTheme(file,field){field=field||'img';
   const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    let u=c.toDataURL('image/jpeg',.78);try{updateCustom({img:u,px:50,py:50,zoom:1,dim:Math.max(customBase().dim,.2)})}catch(e){toast('That photo is too big to save')}};im.src=r.result};r.readAsDataURL(file)}
+    let u=c.toDataURL('image/jpeg',.78);try{updateCustom(field==='simg'?{simg:u,sov:customBase().sov??.72}:{img:u,px:50,py:50,zoom:1,dim:Math.max(customBase().dim,.2)})}catch(e){toast('That photo is too big to save')}};im.src=r.result};r.readAsDataURL(file)}
 SCREENS.settings=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Settings</h1></div><div class="pad mt">
   <div class="lbl">You</div><label class="inp plain"><input id="nm" placeholder="Your name" value="${esc(ST.name)}"></label>
   <div class="lbl">Account</div><div class="cell" data-act="account"><span>${AUTH?'Signed in':'Sign in to sync'}</span><span class="v">${AUTH?esc(AUTH.user.email):'optional'} ›</span></div>

@@ -96,6 +96,10 @@ async function themeSpec(t){
     const r=await fetch(`${SB_URL}/storage/v1/object/sky-themes/${path}`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+AUTH.access,'Content-Type':'image/jpeg'},body:blob});
     if(!r.ok)throw new Error('Photo upload failed');
     spec.img=`${SB_URL}/storage/v1/object/public/sky-themes/${path}`}
+  if(t.simg&&/^https?:/.test(t.simg))spec.simg=t.simg;
+  else if(t.simg){const blob=await (await fetch(t.simg)).blob();const path=`${Date.now()}-p${Math.random().toString(36).slice(2,7)}.jpg`;await refreshAuth();
+    const r=await fetch(`${SB_URL}/storage/v1/object/sky-themes/${path}`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+AUTH.access,'Content-Type':'image/jpeg'},body:blob});if(!r.ok)throw new Error('Pop-up photo upload failed');spec.simg=`${SB_URL}/storage/v1/object/public/sky-themes/${path}`}
+  if(t.simg)spec.sov=t.sov??.72;
   return spec}
 async function publishTheme(name,updateId){
   const t=customBase();if(!name||!name.trim()){toast('Give it a name first');return}

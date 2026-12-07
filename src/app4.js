@@ -28,6 +28,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.col){const cb=customBase(),v=t.value,k=t.dataset.col;setTheme(ST.myTheme={...cb,id:'custom',...(k==='panel'?{panel:hexRgb(v)}:k==='textc'?{textc:v}:k==='mutedc'?{mutedc:v}:{accent:v})});return}
   if(t.dataset.th==='zoom'){const cb=customBase();const z=+t.value/100;setTheme(ST.myTheme={...cb,zoom:z,id:'custom'});const cl=document.querySelector('.crop .cl');if(cl)cl.style.setProperty('--zoom',z);return}
   if(t.dataset.th){const v=+t.value/100;const cb=customBase();if(t.dataset.th==='shade'){const s=+t.value;setTheme(ST.myTheme={...cb,panel:`${s},${s},${s}`,id:'custom'});return}
+  if(t.dataset.th==='sov'){setTheme(ST.myTheme={...cb,sov:v,id:'custom'});const pv=document.querySelector('.spv');if(pv)pv.style.setProperty('--sheetov',v);return}
   if(t.dataset.th==='dim')setTheme(ST.myTheme={...cb,dim:v,id:'custom'});else setTheme(ST.myTheme={...cb,op:v,id:'custom'});return}
   if(t.dataset.in==='q'){S.q=t.value;S.gi=+t.dataset.g;const el=document.querySelector(`[data-sug="${S.gi}"]`);if(el)el.innerHTML=sugHTML(S.q,S.gi)}
   else if(t.dataset.in==='nameq'){S.nameQ=t.value;updateCount()}
@@ -57,6 +58,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.sort){ST.sort=t.value;save();render(true);return}
   if(t.dataset.lqsort){LQSORT=t.value;LQDIR=1;const dz=$('#lqdir');if(dz)dz.textContent=lqDirLabel();const l=$('#lqsortl');if(l)l.textContent=LQSORTS[LQSORT][1];lqPaint(LOOPCUR);return}
   if(t.dataset.in==='tfile'&&t.files[0]){photoToTheme(t.files[0]);return}
+  if(t.dataset.in==='sfile'&&t.files[0]){photoToTheme(t.files[0],'simg');return}
   if(t.dataset.act==='counter'){S.counter=t.value==='any'?'any':+t.value;refreshSearch()}});
 document.addEventListener('click',e=>{
   const A=e.target.closest('[data-act]');if(!A||A.tagName==='SELECT')return;
@@ -64,6 +66,7 @@ document.addEventListener('click',e=>{
   if(a!=='leader'||A.tagName!=='A'){} if(A.tagName==='A'&&A.getAttribute('href')==='#')e.preventDefault();
   switch(a){
   case 'back':back();break;
+  case 'srm':{const cb=customBase();const {simg,sov,...rest}=cb;updateCustom({...rest,simg:null});break}
   case 'closesheet':{const all=document.querySelectorAll('.sheetbg');if(all.length)all[all.length-1].remove();break}
   case 'settings':go('settings');break;
   case 'new':go('new');break;
