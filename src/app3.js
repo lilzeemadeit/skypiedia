@@ -54,7 +54,7 @@ function cardPopup(id,v,ctx={}){CURCARD={id,v,ctx};
   const dseq=ctx.deck?[listById(ctx.deck).leader,...deckCards(listById(ctx.deck)).map(x=>x.c.id)]:[];const di=dseq.indexOf(id);
   const nav=(dseq.length>1||(!ctx.deck&&CARDSEQ&&CARDSEQ.length>1))?`<button class="cnav l" data-act="cnav" data-d="-1" aria-label="Previous card">‹</button><button class="cnav r" data-act="cnav" data-d="1" aria-label="Next card">›</button>`:'';
   const html=`<div class="cwrap">${nav}<img referrerpolicy="no-referrer" class="cardimg" id="pimg" src="${img(v)}" alt="${esc(c.name)}" onerror="this.style.opacity=.3"></div>
-  <button class="btn line loopbtn" data-act="loopadd" data-id="${id}">🔁 Add to loop${loopsWith(id)?` · in ${loopsWith(id)}`:''}</button>
+  ${(()=>{const T=(S&&S.addTo&&listById(S.addTo))||(PTGT&&listById(PTGT));return T&&T.type==='loop'?`<button class="btn line loopbtn" data-act="loopadd" data-id="${id}">🔁 Add to loop${loopsWith(id)?` · in ${loopsWith(id)}`:''}</button>`:''})()}
   ${c.cat!=='Leader'?addBar(id,ctx):''}
   ${c.ver.length>1?`<div class="hint">${c.ver.length} versions — ${ctx.deck?'tap one to use it in this deck':'tap to switch'}</div><div class="vers">${c.ver.map(x=>`<button class="ver ${x[0]===v?'on':''}" data-act="pv" data-id="${id}" data-v="${x[0]}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(x[0])}" alt=""><small>${tcgPid(x[0])||EXNAME[x[0]]?esc(artLabel(x[0]).split(' · ').slice(0,2).join(' · ')):esc(x[1]||'')}<br>${esc(x[2]||'')}</small></button>`).join('')}</div>`:''}
   <div style="font-size:12px;color:var(--muted)">${c.id} · ${c.cat}</div>
