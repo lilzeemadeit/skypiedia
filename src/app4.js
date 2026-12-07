@@ -28,6 +28,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.col){const cb=customBase(),v=t.value,k=t.dataset.col;setTheme(ST.myTheme={...cb,id:'custom',...(k==='panel'?{panel:hexRgb(v)}:k==='textc'?{textc:v}:k==='mutedc'?{mutedc:v}:{accent:v})});return}
   if(t.dataset.th==='zoom'){const cb=customBase();const z=+t.value/100;setTheme(ST.myTheme={...cb,zoom:z,id:'custom'});const cl=document.querySelector('.crop .cl');if(cl)cl.style.setProperty('--zoom',z);return}
   if(t.dataset.th){const v=+t.value/100;const cb=customBase();if(t.dataset.th==='shade'){const s=+t.value;setTheme(ST.myTheme={...cb,panel:`${s},${s},${s}`,id:'custom'});return}
+  if(t.dataset.th==='sblur'){setTheme(ST.myTheme={...cb,sblur:+t.value,id:'custom'});return}
   if(t.dataset.th==='sov'){setTheme(ST.myTheme={...cb,sov:v,id:'custom'});const pv=document.querySelector('.spv');if(pv)pv.style.setProperty('--sheetov',v);return}
   if(t.dataset.th==='dim')setTheme(ST.myTheme={...cb,dim:v,id:'custom'});else setTheme(ST.myTheme={...cb,op:v,id:'custom'});return}
   if(t.dataset.in==='q'){S.q=t.value;S.gi=+t.dataset.g;const el=document.querySelector(`[data-sug="${S.gi}"]`);if(el)el.innerHTML=sugHTML(S.q,S.gi)}
@@ -202,6 +203,9 @@ document.addEventListener('click',e=>{
   case 'editdb':editDbTheme(id);break
   case 'publish':publishTheme(($('#pubname')||{}).value).catch(e=>toast(niceErr(e.message)));break
   case 'thedit':{closeSheet();const b=document.createElement('button');b.dataset.act='editdb';b.dataset.id=id;b.hidden=true;document.body.appendChild(b);b.click();b.remove();break}
+  case 'spreview':popPreview();break;
+  case 'thnew':{const fresh=()=>{ST.myTheme={id:'custom',name:'My theme',bg:'#444',dim:.25,panel:'20,20,24',op:.6,text:'light',accent:'#0066CC'};setTheme(ST.myTheme);render();setTimeout(()=>{const m=$('#mkown');if(m)m.scrollIntoView({behavior:'smooth'})},60)};
+    const my=ST.myTheme;if(my&&(my.img||my.simg||my.accent!=='#0066CC')&&!my.srcDb)confirmSheet('Start a new theme? It replaces “My theme” on this device.',()=>{closeSheet();fresh()});else fresh();break}
   case 'thmanage':themeManager();break;
   case 'threname':{const t=DBTHEMES.find(x=>x.dbid===id);if(!t)break;nameSheet('Rename theme','Theme name',t.name,async n=>{n=n.trim().slice(0,40);if(!n)return;try{await sbf('/rest/v1/sky_themes?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},json:{name:n}});await loadDbThemes();if(DEFID===id)await setDefaultTheme(id);toast('Renamed');render(true);themeManager()}catch(e){toast(niceErr(e.message))}});break}
   case 'thdel':{const t=DBTHEMES.find(x=>x.dbid===id);if(!t)break;if(DEFID===id){toast('That’s the default. Make another theme the default first.');break}confirmSheet('Delete “'+t.name+'” for everyone?',async()=>{closeSheet();try{await deleteTheme(id);if(ST.theme&&ST.theme.dbid===id){delete ST.theme;save();applyTheme()}render(true);if(DBTHEMES.length)themeManager()}catch(e){toast(niceErr(e.message))}});break}
@@ -304,6 +308,11 @@ go('home');
 
 /* drag to move the theme photo */
 let CROP=null;
+let SCROP=null;
+document.addEventListener('pointerdown',e=>{const bx=e.target.closest&&e.target.closest('#scrop');if(!bx)return;const t=customBase();const r=bx.getBoundingClientRect();SCROP={sx:e.clientX,sy:e.clientY,px:t.spx??50,py:t.spy??50,w:r.width,h:r.height,cur:{px:t.spx??50,py:t.spy??50}};try{bx.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{if(!SCROP)return;const k=1.6;const px=Math.max(0,Math.min(100,SCROP.px-(e.clientX-SCROP.sx)/SCROP.w*100*k)),py=Math.max(0,Math.min(100,SCROP.py-(e.clientY-SCROP.sy)/SCROP.h*100*k));SCROP.cur={px,py};const v=`${px}% ${py}%`;const cl=document.querySelector('#scrop .cl');if(cl)cl.style.setProperty('--bgpos',v);document.documentElement.style.setProperty('--spos',v)});
+const endS=()=>{if(!SCROP)return;const c=SCROP.cur;SCROP=null;setTheme(ST.myTheme={...customBase(),spx:c.px,spy:c.py,id:'custom'})};
+document.addEventListener('pointerup',endS);document.addEventListener('pointercancel',endS);
 document.addEventListener('pointerdown',e=>{const bx=e.target.closest&&e.target.closest('#crop');if(!bx)return;const t=customBase();const r=bx.getBoundingClientRect();CROP={sx:e.clientX,sy:e.clientY,px:t.px??50,py:t.py??50,w:r.width,h:r.height,cur:{px:t.px??50,py:t.py??50}};try{bx.setPointerCapture(e.pointerId)}catch(_){}});
 document.addEventListener('pointermove',e=>{if(!CROP)return;const k=1.6;const px=Math.max(0,Math.min(100,CROP.px-(e.clientX-CROP.sx)/CROP.w*100*k)),py=Math.max(0,Math.min(100,CROP.py-(e.clientY-CROP.sy)/CROP.h*100*k));CROP.cur={px,py};const v=`${px}% ${py}%`;const cl=document.querySelector('.crop .cl');if(cl)cl.style.setProperty('--bgpos',v);document.documentElement.style.setProperty('--bgpos',v)});
 const endCrop=()=>{if(!CROP)return;const c=CROP.cur;CROP=null;setTheme(ST.myTheme={...customBase(),px:c.px,py:c.py,id:'custom'})};
