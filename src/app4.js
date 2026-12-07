@@ -19,7 +19,7 @@ function newBuildSheet(cid){
   <button class="btn mt" data-act="nbcreate" data-id="${cid}">Create build &amp; add card</button>`,'newb')}
 function nameSheet(title,ph,val,cb){window._nameCb=cb;sheet(title,`<label class="inp"><input id="nmi" placeholder="${esc(ph)}" value="${esc(val||'')}" autocomplete="off"></label><button class="btn mt" data-act="namesave">Save</button>`,'name');setTimeout(()=>{const i=$('#nmi');i&&i.focus()},50)}
 function confirmSheet(msg,cb){window._cf=cb;sheet('Are you sure?',`<p style="font-size:16px;line-height:1.5">${esc(msg)}</p><div class="acts2"><button class="btn sec" data-act="closesheet">Cancel</button><button class="btn danger" data-act="confirmgo">Yes</button></div>`,'confirm')}
-function openList(id){const l=listById(id);if(l.type==='loop'){go('loop',{id});return}if(l.type==='deck'){DTAB='cards';HAND=null;go('gallery',{id})}else go('simple',{id})}
+function openList(id){const l=listById(id);if(l.type==='loop'){go('loop',{id});return}if(l.type==='deck'){DTAB='cards';HAND=null;DCHK=false;go('deck',{id})}else go('simple',{id})}
 function curId(){return stack[stack.length-1].p.id}
 const lockCols=(addTo,tagTo)=>{const l=addTo&&listById(addTo);if(l&&l.type==='deck'&&BY[l.leader])return BY[l.leader].col.split('');if(tagTo&&BY[tagTo])return BY[tagTo].col.split('');return[]};
 function setSearch(extra){S=Object.assign(newS(),extra||{})}
