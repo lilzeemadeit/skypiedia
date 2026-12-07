@@ -120,6 +120,8 @@ document.addEventListener('click',e=>{
   case 'lqcol':{const i=LQCOL.indexOf(d.k);i<0?LQCOL.push(d.k):LQCOL.splice(i,1);$('#lqf').innerHTML=lqFiltHTML();lqPaint(LOOPCUR);break}
   case 'lqcost':{const n=+d.k,i=LQCOST.indexOf(n);i<0?LQCOST.push(n):LQCOST.splice(i,1);$('#lqf').innerHTML=lqFiltHTML();lqPaint(LOOPCUR);break}
   case 'lqleg':{LQALL=d.v==='0';document.querySelectorAll('[data-act=lqleg]').forEach(b=>b.classList.toggle('on',(b.dataset.v==='0')===LQALL));lqPaint(LOOPCUR);break}
+  case 'viewlist':{closeSheet&&document.querySelectorAll('.sheetbg').forEach(x=>x.remove());const i=stack.map((x,j)=>x.p&&x.p.id===id&&['gallery','deck','loop','simple'].includes(x.name)?j:-1).filter(j=>j>=0).pop();
+    if(i!=null&&i>=0){stack.length=i+1;render()}else openList(id);break}
   case 'legal':S.legal=d.v==='1';if($('#fsres')){fsResults(FSL);break}if($('#rows')&&!$('#ebody')){render(true);break}refreshSearch();break;
   case 'vers':S.versions=d.v==='1';if($('#fsres')){fsResults(FSL);break}if($('#rows')){if($('#ebody'))refreshSearch();else render(true)}else refreshSearch();break;
   case 'mode':{const g=S.groups[+d.g];g.mode=g.mode==='or'?'and':'or';refreshSearch();break}

@@ -485,3 +485,4 @@ html.themed :is(.cwadd,.cwb){background:rgba(var(--panelrgb),var(--panelop,.6));
 .cardsheet .efx:not(.ownrow),html.themed .cardsheet .efx:not(.ownrow){background:rgba(128,128,128,.07);border:1px solid var(--line,rgba(128,128,128,.25))}
 
 .seg2row{display:flex;gap:8px}.seg2row .seg{flex:1;min-width:0}.seg2row .seg button{font-size:14px;height:36px;padding:0 4px;white-space:nowrap}
+.viewlist{display:flex;justify-content:flex-end;margin-top:8px}.viewlist .btn{width:auto;padding:0 16px}.viewlist .btn span{opacity:.75;font-weight:500;margin-left:4px}
