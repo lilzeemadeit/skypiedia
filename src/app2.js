@@ -70,7 +70,7 @@ function rangeSheet(k){
   const sel=(id,v)=>`<select id="${id}" class="dd" style="flex:1;appearance:none">${opts.map(o=>`<option value="${o}" ${o===v?'selected':''}>${fmt(o)}</option>`).join('')}</select>`;
   sheet(k==='cost'?'Cost':'Power',`<div style="display:flex;gap:10px;align-items:center"><span class="hint">From</span>${sel('r0',cur[0])}<span class="hint">To</span>${sel('r1',cur[1])}</div>
   <p class="hint">Same number twice means exactly that.${k==='power'?' Events and Stages have no power, so they drop out.':''}</p>
-  <div class="acts2 mt"><button class="btn sec" data-act="rangeclear" data-k="${k}">Clear</button><button class="btn" data-act="rangedone" data-k="${k}">Done</button></div>`)}
+  <div class="acts2 mt"><button class="btn sec" data-act="rangeclear" data-k="${k}">Clear</button><button class="btn" data-act="rangedone" data-k="${k}">Done</button></div>`,'rng')}
 function termsBox(){
   return S.groups.map((g,gi)=>{
     const tm=g.terms.map((t,i)=>(i?`<button class="word" data-act="mode" data-g="${gi}">${g.mode}</button>`:'')+`<span class="term tk"><span>${termLabel(t)}:</span><b>${esc(termVal(t))}</b><button data-act="rm" data-g="${gi}" data-i="${i}" aria-label="Remove ${esc(termVal(t))}">×</button></span>`).join('');

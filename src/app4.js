@@ -4,7 +4,7 @@ function hvSum(){return;const e=document.getElementById('hvsum');if(!e||!HD)retu
 function refreshSearch(focus){
   const sb=$('#sbody');if(sb)sb.innerHTML=searchBody();
   const eb=$('#ebody');if(eb)eb.innerHTML=searchBody().replace(/<div class="hint mt" id="count">.*?<\/div>/,'');
-  updateCount();if($('#advbody'))advPaint();
+  updateCount();if($('#advbody'))advPaint();const sbn=$('#showbtn');if(sbn&&FSL)sbn.textContent='Show '+runSearch(S).length.toLocaleString()+' cards';
   if(focus){const i=document.querySelector(`input[data-in="q"][data-g="${S.gi||0}"]`);if(i)i.focus()}}
 function repaintResults(){const scr=$('.screen',app());const r=resultsInner();$('#tabs',scr).innerHTML=r.tabs;SHOWN=60;paintRows(scr)}
 const autoBuildName=L=>{const k=ST.lists.filter(x=>x.type==='deck'&&x.leader===L).length;return BY[L].name+' build'+(k?' '+(k+1):'')};
@@ -113,8 +113,8 @@ document.addEventListener('click',e=>{
   /* search */
   case 'color':{const i=S.colors.indexOf(d.k);i<0?S.colors.push(d.k):S.colors.splice(i,1);refreshSearch();break}
   case 'panel':rangeSheet(d.k);break;
-  case 'rangedone':{let a0=+$('#r0').value,a1=+$('#r1').value;if(a0>a1)[a0,a1]=[a1,a0];if(d.k==='cost')S.cost=[a0,a1];else S.power=(a0===0&&a1>=13000)?null:[a0,a1];closeSheet('s');refreshSearch();break}
-  case 'rangeclear':{if(d.k==='cost')S.cost=[0,10];else S.power=null;closeSheet('s');refreshSearch();break}
+  case 'rangedone':{let a0=+$('#r0').value,a1=+$('#r1').value;if(a0>a1)[a0,a1]=[a1,a0];if(d.k==='cost')S.cost=[a0,a1];else S.power=(a0===0&&a1>=13000)?null:[a0,a1];closeSheet('rng');refreshSearch();break}
+  case 'rangeclear':{if(d.k==='cost')S.cost=[0,10];else S.power=null;closeSheet('rng');refreshSearch();break}
   case 'lqfull':addTab(d.l,'full');break;
   case 'lqdir':{LQDIR=-LQDIR;A.textContent=lqDirArrow();A.title=A.ariaLabel=lqDirLabel();toast(lqDirLabel().slice(2));lqPaint(LOOPCUR);break}
   case 'lqart':{LQART=d.v==='1';document.querySelectorAll('[data-act=lqart]').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===LQART));lqPaint(LOOPCUR);break}
