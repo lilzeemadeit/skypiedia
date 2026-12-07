@@ -53,25 +53,33 @@ function cardPopup(id,v,ctx={}){CURCARD={id,v,ctx};
   const tg=Object.entries(ST.tags).filter(([l,a])=>a.includes(id)).map(([l])=>l);
   const dseq=ctx.deck?[listById(ctx.deck).leader,...deckCards(listById(ctx.deck)).map(x=>x.c.id)]:[];const di=dseq.indexOf(id);
   const nav=(dseq.length>1||(!ctx.deck&&CARDSEQ&&CARDSEQ.length>1))?`<button class="cnav l" data-act="cnav" data-d="-1" aria-label="Previous card">‹</button><button class="cnav r" data-act="cnav" data-d="1" aria-label="Next card">›</button>`:'';
-  const html=`<div class="cwrap">${nav}<img referrerpolicy="no-referrer" class="cardimg" id="pimg" src="${img(v)}" alt="${esc(c.name)}" onerror="this.style.opacity=.3"></div>
-  ${(()=>{const T=PTGT&&listById(PTGT);return T&&T.type==='loop'?`<button class="btn line loopbtn" data-act="loopadd" data-id="${id}">🔁 Add to loop${loopsWith(id)?` · in ${loopsWith(id)}`:''}</button>`:''})()}
-  ${c.cat!=='Leader'?addBar(id,ctx):''}
-  ${c.ver.length>1?`<div class="hint">${c.ver.length} versions — ${ctx.deck?'tap one to use it in this deck':'tap to switch'}</div><div class="vers">${c.ver.map(x=>`<button class="ver ${x[0]===v?'on':''}" data-act="pv" data-id="${id}" data-v="${x[0]}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(x[0])}" alt=""><small>${tcgPid(x[0])||EXNAME[x[0]]?esc(artLabel(x[0]).split(' · ').slice(0,2).join(' · ')):esc(x[1]||'')}<br>${esc(x[2]||'')}</small></button>`).join('')}</div>`:''}
-  <div style="font-size:12px;color:var(--muted)">${c.id} · ${c.cat}</div>
-  <h3 style="margin:2px 0 6px;font-size:22px">${esc(c.name)}</h3>
-  <div class="stats">${c.col.split('').map(x=>`<span class="pill" style="background:${HEX[x]};color:#fff">${CNAME[x]}</span>`).join('')}${c.cost!=null?`<span class="pill">Cost ${c.cost}</span>`:''}${c.power?`<span class="pill">Power ${c.power}</span>`:''}${c.counter?`<span class="pill">Counter +${c.counter}</span>`:''}${c.attrs.map(a=>tl('attr',a,esc(a),'pill')).join('')}<span class="pill" style="${legal(c)?'color:#1D7F45':'color:#B42318'}">${BANNED.has(c.id)?'Banned':legal(c)?'Legal':'Not legal'}</span></div>
-  ${c.types.length?`<div class="hint">${typeLinks(c.types)}</div>`:''}
-  ${(()=>{const w=legalWhy(c);return `<div class="${w.ok?'good':'warn'}" style="margin:8px 0">${w.ok?'✓':'✗'} ${esc(w.t)}</div>`})()}
-  ${c.text?`<div class="efx">${linkText(c.text)}</div>`:''}${c.trig?`<div class="efx">${linkText(c.trig)}</div>`:''}
+  const T=PTGT&&listById(PTGT)&&!listById(PTGT).archived?listById(PTGT):null;
+  const vlab=x=>{const p=priceOf(x[0]);return p&&p.m!=null?money(p.m):(artLabel(x[0])||'').split(' · ')[0]||x[1]||''};
+  const thumb=x=>`<button class="cwt ${x[0]===v?'on':''}" data-act="pv" data-id="${id}" data-v="${x[0]}" aria-label="${esc(artLabel(x[0])||'Version')}"><img referrerpolicy="no-referrer" loading="lazy" src="${img(x[0])}" alt=""><small>${esc(vlab(x))}</small></button>`;
+  const vs=c.ver,show=vs.length>4?vs.slice(0,3):vs;
+  const w=legalWhy(c);
+  const html=`<div class="cw2">
+   <div class="cwl"><div class="cwrap">${nav}<img referrerpolicy="no-referrer" class="cardimg" id="pimg" src="${img(v)}" alt="${esc(c.name)}" onerror="this.style.opacity=.3"></div>
+    ${T&&T.type==='loop'?`<button class="btn line loopbtn" data-act="loopadd" data-id="${id}">🔁 Add to loop${loopsWith(id)?` · in ${loopsWith(id)}`:''}</button>`:''}
+    ${c.cat!=='Leader'?(T?`<div class="cwadd"><div class="lft"><small>Adding to</small><b>${esc(T.name)}</b></div><span class="pst lg"><button data-act="pstep" data-l="${T.id}" data-id="${id}" data-d="-1" aria-label="Remove one">−</button><b data-pn="${T.id}">${qtyIn(T,id)}</b><button data-act="pstep" data-l="${T.id}" data-id="${id}" data-d="1" aria-label="Add one">+</button></span></div>`:'')+`<div class="cwbtns"><button class="cwb" data-act="cwother" aria-expanded="${T?'false':'true'}">${T?'Add to other builds':'Add to a build or list'}</button><button class="cwb" data-act="cardnewbuild" data-id="${id}">＋ Add to new</button></div>`:`<button class="btn" data-act="leader" data-id="${id}">See cards for this Leader</button>`}
+   </div>
+   <div class="cwr">
+    ${vs.length>1?`<div class="cwths">${show.map(thumb).join('')}${vs.length>4?`<button class="cwt cwall" data-act="cwall">View all<br>${vs.length}</button>`:''}</div>`:''}
+    ${c.text?`<div class="efx">${linkText(c.text)}</div>`:''}${c.trig?`<div class="efx">${linkText(c.trig)}</div>`:''}
+    ${c.types.length?`<div class="hint cwtypes">${typeLinks(c.types)}</div>`:''}
+   </div></div>
+  ${vs.length>4?`<div class="cwallg" id="cwallg" hidden>${vs.map(thumb).join('')}</div>`:''}
+  ${c.cat!=='Leader'?`<div class="addpanel" id="apanel" ${T?'hidden':''}>${(()=>{if(T&&T.type!=='deck')PTAB=T.type;else if(T)PTAB='deck';const pp=pickerParts(id,'inline',T&&T.leader);return pp.th+'<div class="pbody">'+pp.body+'</div>'})()}</div>`:''}
+  ${w.ok?'':`<div class="warn" style="margin:8px 0">✗ ${esc(w.t)}</div>`}
   ${c.alias.length?`<div class="hint">Also counts as: ${c.alias.map(esc).join(', ')}</div>`:''}
   <div class="efx ownrow"><span>I own</span><span class="v stepper"><button data-act="own" data-id="${id}" data-d="-1">−</button><b id="ownn">${own}</b><button data-act="own" data-id="${id}" data-d="1">+</button></span></div>
   ${tg.length?`<div class="hint mt">Tagged to: ${tg.map(l=>`<a href="#" data-act="leader" data-id="${l}">${esc(BY[l].name)}</a>`).join(', ')}</div>`:''}
   <div class="acts">
-    ${c.cat==='Leader'?`<button class="btn" data-act="leader" data-id="${id}">See cards for this Leader</button>`:`<button class="btn" data-act="addlist" data-id="${id}">Add to a list</button><button class="btn sec" data-act="tagleader" data-id="${id}">Tag to a Leader</button>`}
+    ${c.cat==='Leader'?'':`<button class="btn sec" data-act="tagleader" data-id="${id}">Tag to a Leader</button>`}
     ${ctx.deck?`<button class="btn sec" data-act="cover" data-deck="${ctx.deck}" data-v="${v}">Use this art as the deck cover</button>`:''}
     <a class="btn sec" href="${tcg(c)}" target="_blank" rel="noopener">TCGplayer ›</a>
   </div>`;
-  const sh=sheet('Card',html,'card');sh.querySelector('.sheet').classList.add('glass','cardsheet');
+  const sh=sheet(c.name,html,'card');sh.querySelector('.sheet').classList.add('glass','cardsheet');{const h=sh.querySelector('.hd h2');if(h)h.innerHTML=`${esc(c.name)} <small class="cnum">${c.id}</small>`}
   const bd=$('.sheetbg[data-sheet="card"] .bd');bd.dataset.ctx=JSON.stringify(ctx)}
 let CARDSEQ=null,CSI=0;
 function cardNav(dir){

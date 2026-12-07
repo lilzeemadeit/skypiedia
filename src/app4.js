@@ -80,6 +80,8 @@ document.addEventListener('click',e=>{
   case 'open':openList(id);break;
   case 'editdeck':DTAB='cards';HAND=null;go('deck',{id});break
   case 'tlink':{const t={k:d.k,v:d.v};const snap=takeSnap();closeSheet();setSearch({addTo:S.addTo,tagTo:S.tagTo,legal:S.legal,colors:lockCols(S.addTo,S.tagTo),groups:[{terms:[t],mode:'and'}]});S.tab='all';go('results',{snap});break}
+  case 'cwother':{const p=$('#apanel');if(p){p.hidden=!p.hidden;A.setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)setTimeout(()=>p.scrollIntoView({behavior:'smooth',block:'nearest'}),30)}break}
+  case 'cwall':{const g=$('#cwallg');if(g){g.hidden=!g.hidden;A.innerHTML=g.hidden?'View all<br>'+g.children.length:'Hide';if(!g.hidden)setTimeout(()=>g.scrollIntoView({behavior:'smooth',block:'nearest'}),30)}break}
   case 'addtoggle':{const p=$('#apanel');if(p){p.hidden=!p.hidden;A.classList.toggle('open',!p.hidden);A.setAttribute('aria-expanded',String(!p.hidden))}break}
   case 'atab':{PTAB=d.v;const pp=pickerParts(id,'inline',(PTGT&&listById(PTGT)||{}).leader);const p=$('#apanel');if(p)p.innerHTML=pp.th+'<div class="pbody">'+pp.body+'</div>';break}
   case 'tstep':{if(!PTGT)break;const n=addCard(PTGT,id,+d.d);const e=$('#tnum');if(e)e.textContent=n;const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');let cx={};try{cx=JSON.parse(bd.dataset.ctx||'{}')}catch(x){}
@@ -148,7 +150,7 @@ document.addEventListener('click',e=>{
     else listPicker(id);if($('#fsres'))render(true);break}
   /* popup */
   case 'cnav':cardNav(+d.d);break
-  case 'pv':{$('#pimg').src=img(d.v);{const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');let cx={};try{cx=JSON.parse(bd.dataset.ctx||'{}')}catch(e){}if(cx.deck){const l=listById(cx.deck);if(l){(l.vers=l.vers||{})[d.id]=d.v;l.ts=Date.now();save();render(true)}}}document.querySelectorAll('.ver').forEach(x=>x.classList.toggle('on',x.dataset.v===d.v));const cb=document.querySelector('[data-act="cover"]');if(cb)cb.dataset.v=d.v;break}
+  case 'pv':{$('#pimg').src=img(d.v);{const bd=document.querySelector('.sheetbg[data-sheet="card"] .bd');let cx={};try{cx=JSON.parse(bd.dataset.ctx||'{}')}catch(e){}if(cx.deck){const l=listById(cx.deck);if(l){(l.vers=l.vers||{})[d.id]=d.v;l.ts=Date.now();save();render(true)}}}document.querySelectorAll('.ver,.cwt[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===d.v));const cb=document.querySelector('[data-act="cover"]');if(cb)cb.dataset.v=d.v;break}
   case 'own':{const n=Math.max(0,ownedN(id)+(+d.d));if(n)ST.owned[id]=n;else delete ST.owned[id];save();$('#ownn').textContent=n;break}
   case 'addlist':listPicker(id);break;
   case 'tagleader':leaderPicker(l=>{const arr=ST.tags[l]=ST.tags[l]||[];if(!arr.includes(id))arr.push(id);save();closeSheet('leader');toast('Tagged to '+BY[l].name)},'Tag to which Leader?');break;
