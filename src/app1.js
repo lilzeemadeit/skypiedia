@@ -158,6 +158,19 @@ function go(name,p={},replace){
   if(replace)stack.pop();
   stack.push({name,p});render()}
 function back(){if(stack.length>1){const t=stack.pop();render();if(t.p&&t.p.snap)restoreSnap(t.p.snap)}}
+/* keep the browser's back button and swipe-back in step with the app's screens */
+let HIGN=0;
+function syncHist(){try{const st=history.state,d=st&&st.sky?st.d:0;
+  if(!d){history.replaceState({sky:1,d:1},'');for(let i=2;i<=stack.length;i++)history.pushState({sky:1,d:i},'');return}
+  if(d===stack.length)return;
+  if(d<stack.length){for(let i=d+1;i<=stack.length;i++)history.pushState({sky:1,d:i},'')}
+  else{HIGN++;history.go(stack.length-d)}}catch(e){}}
+window.addEventListener('popstate',e=>{if(HIGN>0){HIGN--;return}
+  const d=e.state&&e.state.sky?e.state.d:1;
+  const sh=document.querySelectorAll('.sheetbg');
+  if(sh.length&&d<stack.length){sh[sh.length-1].remove();history.pushState({sky:1,d:stack.length},'');return}
+  if(d<stack.length){let t=null;while(stack.length>Math.max(1,d))t=stack.pop();render();if(t&&t.p&&t.p.snap)restoreSnap(t.p.snap)}
+  else if(d>stack.length){try{history.replaceState({sky:1,d:stack.length},'')}catch(_){}}});
 /* tapping a tag on a card opens a new search; keep what you were doing so Back returns to the same place */
 function takeSnap(){const sc=$('.screen',app());return{S:JSON.parse(JSON.stringify(S)),sc:sc?sc.scrollTop:0,shown:SHOWN,card:CURCARD,seq:CARDSEQ,si:CSI,ptgt:PTGT}}
 function restoreSnap(n){

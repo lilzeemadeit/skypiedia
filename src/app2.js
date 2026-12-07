@@ -20,7 +20,8 @@ function render(keep){
   const scr=document.createElement('div');scr.className='screen';
   const f=SCREENS[t.name];scr.innerHTML=(t.name==='home'?'':'<button class="homelink" data-act="gohome" aria-label="Home"><span>⌂</span> Skypiedia</button>')+f(t.p);
   if(old)old.remove();app().appendChild(scr);if(sc)scr.scrollTop=sc;
-  const after=AFTER[t.name];if(after)after(scr,t.p)}
+  const after=AFTER[t.name];if(after)after(scr,t.p);
+  if(typeof syncHist==='function')syncHist()}
 const SCREENS={},AFTER={};
 /* ---------- Home ---------- */
 SCREENS.home=()=>{
