@@ -83,7 +83,7 @@ async function loadDefaultTheme(){
       if(!ST.theme)applyTheme()}
     else{DEFID=null;DEFTHEME=null;try{localStorage.removeItem('skypiedia.deftheme')}catch(e){};if(!ST.theme)applyTheme()}}catch(e){}}
 async function setDefaultTheme(dbid){
-  const t=DBTHEMES.find(x=>x.dbid===dbid);if(!t)return;
+  const t=DBTHEMES.find(x=>x.dbid===dbid)||THEMES.find(x=>x.id===dbid);if(!t)return;
   const {id,dbid:_d,name,...spec}=t;
   await sbf('/rest/v1/sky_settings?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},json:{key:'default_theme',value:{id:dbid,name,spec},updated_at:new Date().toISOString()}});
   await loadDefaultTheme();toast('Now the default for everyone');render(true)}

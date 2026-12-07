@@ -208,6 +208,8 @@ document.addEventListener('click',e=>{
   case 'spreview':popPreview();break;
   case 'thnew':{const fresh=()=>{ST.myTheme={id:'custom',name:'My theme',bg:'#444',dim:.25,panel:'20,20,24',op:.6,text:'light',accent:'#0066CC'};setTheme(ST.myTheme);render();setTimeout(()=>{const m=$('#mkown');if(m)m.scrollIntoView({behavior:'smooth'})},60)};
     const my=ST.myTheme;if(my&&(my.img||my.simg||my.accent!=='#0066CC')&&!my.srcDb)confirmSheet('Start a new theme? It replaces “My theme” on this device.',()=>{closeSheet();fresh()});else fresh();break}
+  case 'defpick':defPicker();break;
+  case 'defset':{if(id===DEFID){closeSheet('defp');break}confirmSheet('Make “'+d.n+'” the site default for everyone?',()=>{closeSheet();setDefaultTheme(id).catch(e=>toast(niceErr(e.message)))});break}
   case 'thmanage':themeManager();break;
   case 'threname':{const t=DBTHEMES.find(x=>x.dbid===id);if(!t)break;nameSheet('Rename theme','Theme name',t.name,async n=>{n=n.trim().slice(0,40);if(!n)return;try{await sbf('/rest/v1/sky_themes?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},json:{name:n}});await loadDbThemes();if(DEFID===id)await setDefaultTheme(id);toast('Renamed');render(true);themeManager()}catch(e){toast(niceErr(e.message))}});break}
   case 'thdel':{const t=DBTHEMES.find(x=>x.dbid===id);if(!t)break;if(DEFID===id){toast('That’s the default. Make another theme the default first.');break}confirmSheet('Delete “'+t.name+'” for everyone?',async()=>{closeSheet();try{await deleteTheme(id);if(ST.theme&&ST.theme.dbid===id){delete ST.theme;save();applyTheme()}render(true);if(DBTHEMES.length)themeManager()}catch(e){toast(niceErr(e.message))}});break}
