@@ -510,3 +510,9 @@ html.themed .hvbox button{background:rgba(var(--panelrgb),1);border-color:var(--
 .lkban{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13px;padding:8px 12px;border-radius:12px;background:rgba(128,128,128,.12)}.lkban .link{padding:0;font-size:13px;flex:none}
 .acts2 .btn{white-space:nowrap;padding-left:6px;padding-right:6px}
 html.themed .hvbox input,.hvbox input{background:#fff;color:#1D1D1F;-webkit-text-fill-color:#1D1D1F;opacity:1}
+
+.lqctl{display:flex;gap:6px;align-items:center;margin-top:8px}
+.lqctl .seg.mini{flex:none;padding:2px;border-radius:9px}.lqctl .seg.mini button{flex:none;height:30px;padding:0 9px;font-size:12.5px;border-radius:7px;white-space:nowrap}
+.lqctl .dd.lqsort.mini{flex:1;min-width:0;height:34px;margin:0;padding:0 8px 0 10px;font-size:13px;border-radius:9px}.lqctl .dd.lqsort.mini b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lqctl .lqdir.mini{flex:none;width:34px;height:34px;padding:0;font-size:16px;border-radius:9px}
+.lqctl .seg.mini,html.themed .lqctl .seg.mini{background:rgba(128,128,128,.22)}
