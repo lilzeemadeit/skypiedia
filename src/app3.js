@@ -506,7 +506,7 @@ function customBase(){return ST.myTheme||{id:'custom',name:'My theme',bg:'#444',
 function updateCustom(patch){const t={...customBase(),...patch,id:'custom'};ST.myTheme=t;setTheme(t);const keep=$('.screen',app()).scrollTop;render();$('.screen',app()).scrollTop=keep}
 function photoToTheme(file,field){field=field||'img';
   const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    let u=c.toDataURL('image/jpeg',.78);try{updateCustom(field==='simg'?{simg:u,sov:customBase().sov??.72}:{img:u,px:50,py:50,zoom:1,dim:Math.max(customBase().dim,.2)})}catch(e){toast('That photo is too big to save')}};im.src=r.result};r.readAsDataURL(file)}
+    const keepAlpha=field==='simg'&&/png|svg|webp|gif/.test(file.type);let u=keepAlpha?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.78);try{updateCustom(field==='simg'?{simg:u,sov:customBase().sov??.72}:{img:u,px:50,py:50,zoom:1,dim:Math.max(customBase().dim,.2)})}catch(e){toast('That photo is too big to save')}};im.src=r.result};r.readAsDataURL(file)}
 SCREENS.settings=()=>`<div class="top"><button class="back" data-act="back">‹</button><h1>Settings</h1></div><div class="pad mt">
   <div class="lbl">You</div><label class="inp plain"><input id="nm" placeholder="Your name" value="${esc(ST.name)}"></label>
   <div class="lbl">Account</div><div class="cell" data-act="account"><span>${AUTH?'Signed in':'Sign in to sync'}</span><span class="v">${AUTH?esc(AUTH.user.email):'optional'} ›</span></div>
