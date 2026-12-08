@@ -1,4 +1,4 @@
-/* ---- accounts, sync, shared themes (Supabase: Deck Lab project, tables prefixed sky_) ---- */
+/* ---- accounts, sync, shared themes (Supabase: Bounty Board project, tables prefixed sky_) ---- */
 const SB_URL='https://ebsgqefxokkgihfjrvvh.supabase.co',SB_KEY='sb_publishable_NW0xhb1zRJ4DNj-zLc80xg_9AnJaZGK';
 /* Dec 8 2026: moved from the "Deck Lab" Supabase project to "Bounty Board". Old logins don't carry over; photos get copied by the admin on first sign-in. */
 const OLD_SB='https://zibtxtcuexvrtjarqujp.supabase.co',OLD_PHOTOS=OLD_SB+'/storage/v1/object/public/sky-themes/',NEW_PHOTOS=SB_URL+'/storage/v1/object/public/sky-themes/';
@@ -156,9 +156,9 @@ SCREENS.account=()=>{
    <div class="cell" style="cursor:default"><span>Sync</span><span class="v">${esc(SYNCMSG||'…')}</span></div>
    ${ISADMIN?'<div class="cell" style="cursor:default"><span>Role</span><span class="v">Admin</span></div><div class="cell" data-act="artreqs"><span>Art requests</span><span class="v">Review ›</span></div>':''}
    <div class="acts mt"><button class="btn" data-act="syncnow">Sync now</button><button class="btn sec" data-act="signout">Sign out</button></div>
-   <div class="hint mt">Your lists, owned cards and theme save to this account and follow you to any device. This is the same account you use for Deck Lab.</div></div>`;
+   <div class="hint mt">Your lists, owned cards and theme save to this account and follow you to any device.</div></div>`;
   return `<div class="top"><button class="back" data-act="back">‹</button><h1>Sign in</h1></div><div class="pad mt">
-   <div class="hint">Optional. Everything works without an account. Signing in saves your lists, owned cards and theme to the cloud so they follow you to any device. <b>It’s the same account as Deck Lab.</b></div>
+   <div class="hint">Optional. Everything works without an account. Signing in saves your lists, owned cards and theme to the cloud so they follow you to any device.</div>
    <label class="inp plain mt"><input id="aem" type="email" autocomplete="email" placeholder="Email"></label>
    <label class="inp plain mt"><input id="apw" type="password" autocomplete="current-password" placeholder="Password"></label>
    ${AUTHMSG?`<div class="warn mt">${esc(AUTHMSG)}</div>`:''}
