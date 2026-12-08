@@ -1,8 +1,15 @@
 /* ---- accounts, sync, shared themes (Supabase: Deck Lab project, tables prefixed sky_) ---- */
-const SB_URL='https://zibtxtcuexvrtjarqujp.supabase.co',SB_KEY='sb_publishable_jjSTvIHU1F2ZG78CXw-pzg_P0o422jc';
+const SB_URL='https://ebsgqefxokkgihfjrvvh.supabase.co',SB_KEY='sb_publishable_NW0xhb1zRJ4DNj-zLc80xg_9AnJaZGK';
+/* Dec 8 2026: moved from the "Deck Lab" Supabase project to "Bounty Board". Old logins don't carry over; photos get copied by the admin on first sign-in. */
+const OLD_SB='https://zibtxtcuexvrtjarqujp.supabase.co',OLD_PHOTOS=OLD_SB+'/storage/v1/object/public/sky-themes/',NEW_PHOTOS=SB_URL+'/storage/v1/object/public/sky-themes/';
 let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem('skypiedia.auth')||'null')}catch(e){}
+if(AUTH&&AUTH.sb!==SB_URL){AUTH=null;try{localStorage.removeItem('skypiedia.auth')}catch(e){}}
+if(!AUTH&&localStorage.getItem('skypiedia.v1')&&!localStorage.getItem('skypiedia.movedsync')){ST.syncedAt=null;ST.dirty=true}
+try{localStorage.setItem('skypiedia.movedsync','1')}catch(e){}
+try{const j=JSON.stringify(ST);if(j.includes(OLD_PHOTOS))Object.assign(ST,JSON.parse(j.split(OLD_PHOTOS).join(NEW_PHOTOS)));localStorage.setItem('skypiedia.v1',JSON.stringify(ST));
+  const v=localStorage.getItem('skypiedia.deftheme');if(v&&v.includes(OLD_PHOTOS))localStorage.setItem('skypiedia.deftheme',v.split(OLD_PHOTOS).join(NEW_PHOTOS))}catch(e){}
 let DEFID=null,ISADMIN=false,SYNCMSG='',DBTHEMES=[],BUSY=false,SYNCERR=false;
-const saveAuth=()=>{try{localStorage.setItem('skypiedia.auth',JSON.stringify(AUTH))}catch(e){}};
+const saveAuth=()=>{try{if(AUTH)AUTH.sb=SB_URL;localStorage.setItem('skypiedia.auth',JSON.stringify(AUTH))}catch(e){}};
 const nowS=()=>Math.floor(Date.now()/1000);
 const niceErr=m=>{m=String(m||'');
   if(/invalid login/i.test(m))return 'That email and password don’t match.';
@@ -58,7 +65,7 @@ async function syncNow(first){
     else if(new Date(cloud.updated_at)>new Date(ST.syncedAt)){Object.assign(ST,cloud.data||{});ST.syncedAt=cloud.updated_at;save0();applyTheme();SYNCMSG='Synced just now'}
     else SYNCMSG='Synced just now';
     try{const a=await sbf('/rest/v1/sky_admins?select=user_id');ISADMIN=a.length>0}catch(e){ISADMIN=false}
-    if(ISADMIN)setTimeout(ensureOgImage,1500);
+    if(ISADMIN){setTimeout(movePhotos,800);setTimeout(ensureOgImage,1500)}
   }catch(e){SYNCMSG='Couldn’t sync: '+niceErr(e.message);SYNCERR=true}
   BUSY=false;updateChips();const s=document.querySelector('.screen');if(s&&['account','home','lists','settings','theme'].includes(stack[stack.length-1].name))render(true)}
 const save0=()=>{try{localStorage.setItem('skypiedia.v1',JSON.stringify(ST))}catch(e){}};
@@ -93,6 +100,15 @@ async function makeOgImage(spec,forId){
   const r=await fetch(`${SB_URL}/storage/v1/object/sky-themes/og-default.jpg`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+AUTH.access,'Content-Type':'image/jpeg','x-upsert':'true','cache-control':'max-age=300'},body:blob});
   if(!r.ok)throw new Error('Preview image upload failed');
   await sbf('/rest/v1/sky_settings?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},json:{key:'og_image',value:{for:forId,at:new Date().toISOString()},updated_at:new Date().toISOString()}})}
+const OLD_FILES=['1796360794451-82oz2.jpg','1796364041625-9pfbc.jpg','1796620324391-3wegs.jpg','1796620324884-p56f4f.jpg','1796620358234-pvo4lo.jpg','1796620543165-p4oast.jpg','1796620597699-ppglu4.jpg','1796620611549-plf713.jpg','1796620643332-pay188.jpg','1796621554918-jrqc1.jpg','1796621555334-pdyxo7.jpg','1796654620549-skghb.jpg','1796654621000-pyp2ea.jpg','1796654949248-p5xhki.jpg','1796655789447-ptxtj8.jpg','1796656114878-pz4rhk.png','og-default.jpg'];
+async function movePhotos(){if(!ISADMIN)return;try{if(localStorage.getItem('skypiedia.moved')==='1')return}catch(e){}
+  let ok=0,fail=0;await refreshAuth();
+  for(const f of OLD_FILES){try{const h=await fetch(NEW_PHOTOS+f,{method:'HEAD',cache:'no-store'});if(h.ok){ok++;continue}
+      const r=await fetch(OLD_PHOTOS+f,{cache:'no-store'});if(!r.ok){fail++;continue}const b=await r.blob();
+      const u=await fetch(`${SB_URL}/storage/v1/object/sky-themes/${f}`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+AUTH.access,'Content-Type':b.type||'image/jpeg','x-upsert':'true'},body:b});if(u.ok)ok++;else fail++}catch(e){fail++}}
+  try{const th=await sbf('/rest/v1/sky_themes?select=id,spec&is_builtin=eq.true');for(const t of th){const j=JSON.stringify(t.spec);if(j.includes(OLD_PHOTOS))await sbf('/rest/v1/sky_themes?id=eq.'+t.id,{method:'PATCH',json:{spec:JSON.parse(j.split(OLD_PHOTOS).join(NEW_PHOTOS))}})}
+    const st=await sbf('/rest/v1/sky_settings?select=key,value');for(const x of st){const j=JSON.stringify(x.value);if(j.includes(OLD_PHOTOS))await sbf('/rest/v1/sky_settings?key=eq.'+x.key,{method:'PATCH',json:{value:JSON.parse(j.split(OLD_PHOTOS).join(NEW_PHOTOS))}})}}catch(e){fail++}
+  if(!fail){try{localStorage.setItem('skypiedia.moved','1')}catch(e){}toast('Theme photos moved over ✓')}else toast('Moved '+ok+' photos · '+fail+' to retry next time')}
 async function ensureOgImage(){if(!ISADMIN||!DEFTHEME)return;try{const r=await sbf('/rest/v1/sky_settings?select=value&key=eq.og_image');const v=r[0]&&r[0].value;if(v&&v.for===DEFID)return;const {id,name,...spec}=DEFTHEME;await makeOgImage(spec,DEFID)}catch(e){}}
 async function setDefaultTheme(dbid){
   const t=DBTHEMES.find(x=>x.dbid===dbid)||THEMES.find(x=>x.id===dbid);if(!t)return;

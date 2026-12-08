@@ -13,13 +13,13 @@ html='''<!doctype html>
 <meta property="og:title" content="Skypiedia · One Piece TCG deck builder">
 <meta property="og:description" content="Search every card, build decks, track loops, and make buy lists with TCGplayer prices.">
 <meta property="og:url" content="https://lilzeemadeit.github.io/skypiedia/">
-<meta property="og:image" content="https://zibtxtcuexvrtjarqujp.supabase.co/storage/v1/object/public/sky-themes/og-default.jpg">
+<meta property="og:image" content="https://ebsgqefxokkgihfjrvvh.supabase.co/storage/v1/object/public/sky-themes/og-default.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Skypiedia, One Piece TCG deck builder">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Skypiedia · One Piece TCG deck builder">
 <meta name="twitter:description" content="Search every card, build decks, track loops, and make buy lists with TCGplayer prices.">
-<meta name="twitter:image" content="https://zibtxtcuexvrtjarqujp.supabase.co/storage/v1/object/public/sky-themes/og-default.jpg">
+<meta name="twitter:image" content="https://ebsgqefxokkgihfjrvvh.supabase.co/storage/v1/object/public/sky-themes/og-default.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>%s</style></head><body><div id="app"></div>
 <script>window.BUILD='%s';</script>
